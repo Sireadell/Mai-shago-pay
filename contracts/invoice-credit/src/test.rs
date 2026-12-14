@@ -396,3 +396,194 @@ fn uninstall_keeps_invoices_and_reinstall_keeps_numbering() {
     assert_eq!(s.c.get_invoice(&s.account, &id).amount, 100);
     assert_eq!(s.invoice(5, 7), id + 1);
 }
+
+// ---------- property checks ----------
+//
+// Random runs of record / confirm / reject / pay / write-off / time passing,
+// checked after every step against a plain model of what the shop owes.
+// No extra crates: a fixed xorshift generator keeps every run reproducible.
+
+struct Rng(u64);
+impl Rng {
+    fn next(&mut self) -> u64 {
+        let mut x = self.0;
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        self.0 = x;
+        x
+    }
+    fn below(&mut self, n: u64) -> u64 {
+        self.next() % n
+    }
+}
+
+#[derive(Clone)]
+struct ModelInvoice {
+    id: u32,
+    amount: i128,
+    paid: i128,
+    due: u64,
+    status: InvoiceStatus,
+}
+
+fn model_owed(m: &[ModelInvoice]) -> i128 {
+    m.iter()
+        .filter(|i| i.status == InvoiceStatus::Confirmed)
+        .map(|i| i.amount - i.paid)
+        .sum()
+}
+
+fn model_open(m: &[ModelInvoice]) -> std::vec::Vec<u32> {
+    let mut open: std::vec::Vec<&ModelInvoice> =
+        m.iter().filter(|i| i.status == InvoiceStatus::Confirmed).collect();
+    open.sort_by_key(|i| (i.due, i.id));
+    open.iter().map(|i| i.id).collect()
+}
+
+fn check(s: &Setup, m: &[ModelInvoice], step: usize, seed: u64) {
+    let at = |what: &str| std::format!("seed {seed} step {step}: {what}");
+    let owed = s.c.owed(&s.account, &s.supplier);
+    assert!(owed >= 0, "{}", at("owed went negative"));
+    assert_eq!(owed, model_owed(m), "{}", at("owed differs from model"));
+
+    let open: std::vec::Vec<u32> = s.c.open_invoices(&s.account, &s.supplier).iter().collect();
+    assert_eq!(open, model_open(m), "{}", at("open list not the confirmed invoices by due date"));
+
+    let mut settled = 0u32;
+    let mut paid_total = 0i128;
+    for mi in m {
+        let inv = s.c.get_invoice(&s.account, &mi.id);
+        assert!(inv.paid >= 0 && inv.paid <= inv.amount, "{}", at("paid outside 0..=amount"));
+        assert_eq!(inv.paid, mi.paid, "{}", at("paid differs from model"));
+        assert_eq!(inv.status, mi.status, "{}", at("status differs from model"));
+        if inv.status == InvoiceStatus::Settled {
+            settled += 1;
+            assert_eq!(inv.paid, inv.amount, "{}", at("settled but not fully paid"));
+        }
+        paid_total += inv.paid;
+    }
+    let cr = s.c.credit_record(&s.account, &s.supplier);
+    assert_eq!(cr.owed, owed, "{}", at("credit record owed differs"));
+    assert_eq!(cr.paid_total, paid_total, "{}", at("paid_total differs from sum of payments"));
+    assert_eq!(cr.settled, settled, "{}", at("settled count differs"));
+    assert_eq!(cr.on_time + cr.late, cr.settled, "{}", at("on_time + late != settled"));
+}
+
+fn run_property(seed: u64, steps: usize) {
+    let s = setup();
+    let mut rng = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+    let mut m: std::vec::Vec<ModelInvoice> = std::vec::Vec::new();
+
+    for step in 0..steps {
+        match rng.below(10) {
+            // record a new invoice
+            0 | 1 => {
+                let amount = 1 + rng.below(1_000) as i128;
+                let days = 1 + rng.below(30);
+                // Due is measured from the current ledger time, since time moves on.
+                let due = s.e.ledger().timestamp() + days * DAY;
+                let id = s.c.record_invoice(&s.account, &s.supplier, &amount, &due, &s.memo("stock"));
+                m.push(ModelInvoice { id, amount, paid: 0, due, status: InvoiceStatus::Pending });
+            }
+            // confirm a pending invoice (refused once the open list is full)
+            2 | 3 => {
+                let pending: std::vec::Vec<usize> =
+                    (0..m.len()).filter(|&i| m[i].status == InvoiceStatus::Pending).collect();
+                if let Some(&i) = pending.get(rng.below(pending.len().max(1) as u64) as usize) {
+                    let full = model_open(&m).len() as u32 >= MAX_OPEN_PER_SUPPLIER;
+                    let r = s.c.try_confirm_invoice(&s.account, &m[i].id);
+                    if full {
+                        assert!(r.is_err(), "seed {seed} step {step}: confirm past the open limit");
+                    } else {
+                        assert!(r.is_ok(), "seed {seed} step {step}: confirm refused");
+                        m[i].status = InvoiceStatus::Confirmed;
+                    }
+                }
+            }
+            // reject a pending invoice
+            4 => {
+                let pending: std::vec::Vec<usize> =
+                    (0..m.len()).filter(|&i| m[i].status == InvoiceStatus::Pending).collect();
+                if let Some(&i) = pending.get(rng.below(pending.len().max(1) as u64) as usize) {
+                    s.c.reject_invoice(&s.account, &m[i].id);
+                    m[i].status = InvoiceStatus::Rejected;
+                }
+            }
+            // plain payment: allowed only for 0 < amount <= owed, oldest due first
+            5 | 6 => {
+                let owed = model_owed(&m);
+                let amount = rng.below(owed as u64 + 200) as i128 - 50;
+                let r = s.pay(amount);
+                if amount > 0 && amount <= owed {
+                    assert!(r.is_ok(), "seed {seed} step {step}: valid pay {amount} refused");
+                    let mut left = amount;
+                    for id in model_open(&m) {
+                        if left == 0 {
+                            break;
+                        }
+                        let mi = m.iter_mut().find(|i| i.id == id).unwrap();
+                        let part = left.min(mi.amount - mi.paid);
+                        mi.paid += part;
+                        left -= part;
+                        if mi.paid == mi.amount {
+                            mi.status = InvoiceStatus::Settled;
+                        }
+                    }
+                } else {
+                    assert!(r.is_err(), "seed {seed} step {step}: bad pay {amount} allowed (owed {owed})");
+                }
+            }
+            // payment to one invoice's own address
+            7 => {
+                if m.is_empty() {
+                    continue;
+                }
+                let i = rng.below(m.len() as u64) as usize;
+                let left = m[i].amount - m[i].paid;
+                let amount = rng.below(left.max(0) as u64 + 100) as i128 - 20;
+                let to = <soroban_sdk::MuxedAddress as MuxedTest>::new(s.supplier.clone(), m[i].id as u64);
+                let ctx = transfer_val(&s.e, &s.token, &s.account, to.into_val(&s.e), amount);
+                let r = s.c.try_enforce(&ctx, &s.signers, &s.rule, &s.account);
+                let ok = m[i].status == InvoiceStatus::Confirmed && amount > 0 && amount <= left;
+                if ok {
+                    assert!(r.is_ok(), "seed {seed} step {step}: valid invoice pay refused");
+                    m[i].paid += amount;
+                    if m[i].paid == m[i].amount {
+                        m[i].status = InvoiceStatus::Settled;
+                    }
+                } else {
+                    assert!(r.is_err(), "seed {seed} step {step}: bad invoice pay allowed");
+                }
+            }
+            // supplier writes off what is left
+            8 => {
+                if m.is_empty() {
+                    continue;
+                }
+                let i = rng.below(m.len() as u64) as usize;
+                let r = s.c.try_write_off(&s.account, &m[i].id);
+                match m[i].status {
+                    InvoiceStatus::Pending | InvoiceStatus::Confirmed => {
+                        assert!(r.is_ok(), "seed {seed} step {step}: write-off refused");
+                        m[i].status = InvoiceStatus::WrittenOff;
+                    }
+                    _ => assert!(r.is_err(), "seed {seed} step {step}: write-off of closed invoice"),
+                }
+            }
+            // time passes (some invoices become late)
+            _ => {
+                let t = s.e.ledger().timestamp() + rng.below(10) * DAY;
+                s.e.ledger().set_timestamp(t);
+            }
+        }
+        check(&s, &m, step, seed);
+    }
+}
+
+#[test]
+fn property_random_runs_keep_the_books_straight() {
+    for seed in 1..=60 {
+        run_property(seed, 80);
+    }
+}

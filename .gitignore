@@ -4,3 +4,6 @@ target
 # Local settings
 .soroban
 .stellar
+
+# Random property runs write one snapshot per run; not useful to keep
+contracts/*/test_snapshots/test/property_*
