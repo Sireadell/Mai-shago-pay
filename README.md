@@ -1,23 +1,26 @@
-# Soroban Project
+# Mai Shago Pay
 
-## Project Structure
+Supplier credit for small shops on Stellar. The shop owner sets the rules once with a passkey; Mai Shago, an AI shopkeeper, restocks and pays suppliers only inside those rules; every rule is enforced on-chain by the shop's smart account, not by a server.
 
-This repository uses the recommended structure for a Soroban project:
+Entry for **Stellar Hacks: Full Orbit** (Dec 2026). Work in progress: this README only claims what is in the repo today.
 
-```text
-.
-├── contracts
-│   └── hello_world
-│       ├── src
-│       │   ├── lib.rs
-│       │   └── test.rs
-│       └── Cargo.toml
-├── Cargo.toml
-├── AGENTS.md
-└── README.md
+## What's here now
+
+- `contracts/supplier-allowlist`: a policy contract for OpenZeppelin Stellar smart accounts (`stellar-accounts` 0.8.0). Attached to the agent's `CallContract(USDC)` rule, it only lets the agent `transfer` to suppliers the owner approved. Adding or removing a supplier needs the smart account's own authorization, so the agent can't approve a supplier for itself. Every payment emits a `SupplierPaid` event for the payment book. 16 unit tests.
+
+## Not done yet
+
+Testnet deploy, the owner's passkey account, the spending limit, the supplier tab over MPP sessions, fee sponsoring, the agent tool and the demo. Mai Shago itself is earlier work and lives in its own repo.
+
+## How to run
+
+```sh
+cargo test
+stellar contract build
 ```
 
-- New Soroban contracts can be put in `contracts`, each in their own directory. There is already a `hello_world` contract in there to get you started.
-- If you initialized this project with any other example contracts via `--with-example`, those contracts will be in the `contracts` directory as well.
-- Contracts should have their own `Cargo.toml` files that rely on the top-level `Cargo.toml` workspace for their dependencies.
-- Frontend libraries can be added to the top-level directory as well. If you initialized this project with a frontend template via `--frontend-template` you will have those files already included.
+Needs Rust with the `wasm32v1-none` target and Stellar CLI 30.
+
+## Warning
+
+Testnet only. Smart Account Kit and this policy are unaudited.

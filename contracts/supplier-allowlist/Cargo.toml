@@ -1,8 +1,9 @@
 [package]
-name = "hello"
-version = "0.0.0"
+name = "supplier-allowlist"
+version = "0.1.0"
 edition = "2021"
 publish = false
+description = "Smart account policy: the agent may only pay suppliers the owner approved"
 
 [lib]
 crate-type = ["lib", "cdylib"]
@@ -10,6 +11,7 @@ doctest = false
 
 [dependencies]
 soroban-sdk = { workspace = true }
+stellar-accounts = { workspace = true }
 
 [dev-dependencies]
 soroban-sdk = { workspace = true, features = ["testutils"] }
