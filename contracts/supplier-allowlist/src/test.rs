@@ -69,15 +69,25 @@ fn pays_approved_supplier_and_emits_event() {
     let s = setup();
     let ctx = transfer(&s.e, &s.token, &s.account, &s.supplier, 2_500_0000000);
     s.client.enforce(&ctx, &s.signers, &s.rule, &s.account);
-    // Events of the last call only: exactly one SupplierPaid.
+    // Events of the last call only: exactly one TransferApproved.
     assert_eq!(s.e.events().all().events().len(), 1);
 }
 
 #[test]
-fn zero_amount_to_approved_supplier_passes() {
+fn refuses_zero_amount() {
     let s = setup();
     let ctx = transfer(&s.e, &s.token, &s.account, &s.supplier, 0);
-    s.client.enforce(&ctx, &s.signers, &s.rule, &s.account);
+    let r = s.client.try_enforce(&ctx, &s.signers, &s.rule, &s.account);
+    assert_eq!(r.map(|_| ()), err(AllowlistError::AmountNotPositive));
+}
+
+#[test]
+fn refuses_transfer_from_another_payer() {
+    let s = setup();
+    let someone_else = Address::generate(&s.e);
+    let ctx = transfer(&s.e, &s.token, &someone_else, &s.supplier, 10);
+    let r = s.client.try_enforce(&ctx, &s.signers, &s.rule, &s.account);
+    assert_eq!(r.map(|_| ()), err(AllowlistError::PayerNotAccount));
 }
 
 #[test]
@@ -126,7 +136,7 @@ fn refuses_negative_amount() {
     let s = setup();
     let ctx = transfer(&s.e, &s.token, &s.account, &s.supplier, -1);
     let r = s.client.try_enforce(&ctx, &s.signers, &s.rule, &s.account);
-    assert_eq!(r.map(|_| ()), err(AllowlistError::NegativeAmount));
+    assert_eq!(r.map(|_| ()), err(AllowlistError::AmountNotPositive));
 }
 
 #[test]

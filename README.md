@@ -6,7 +6,7 @@ Entry for **Stellar Hacks: Full Orbit** (Dec 2026). Work in progress: this READM
 
 ## What's here now
 
-- `contracts/supplier-allowlist`: a policy contract for OpenZeppelin Stellar smart accounts (`stellar-accounts` 0.8.0). Attached to the agent's `CallContract(USDC)` rule, it only lets the agent `transfer` to suppliers the owner approved. Adding or removing a supplier needs the smart account's own authorization, so the agent can't approve a supplier for itself. Every payment emits a `SupplierPaid` event for the payment book. 16 unit tests.
+- `contracts/supplier-allowlist`: a policy contract for OpenZeppelin Stellar smart accounts (`stellar-accounts` 0.8.0). Attached to the agent's `CallContract(USDC)` rule, it only lets the agent `transfer` to suppliers the owner approved. Adding or removing a supplier needs the smart account's own authorization, so the agent can't approve a supplier for itself. Every payment emits a `TransferApproved` event for the payment book. 16 unit tests.
 
 ## Not done yet
 

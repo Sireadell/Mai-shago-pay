@@ -464,7 +464,7 @@
           "v0": {
             "topics": [
               {
-                "symbol": "supplier_paid"
+                "symbol": "transfer_approved"
               },
               {
                 "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4"

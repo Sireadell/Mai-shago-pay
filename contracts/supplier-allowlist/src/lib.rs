@@ -54,8 +54,10 @@ pub enum AllowlistError {
     SupplierExists = 3209,
     /// The supplier is not on the list.
     SupplierMissing = 3210,
-    /// A negative amount was sent.
-    NegativeAmount = 3211,
+    /// The amount is zero or negative.
+    AmountNotPositive = 3211,
+    /// The transfer is not from the smart account that owns the rule.
+    PayerNotAccount = 3212,
 }
 
 #[contracttype]
@@ -118,11 +120,12 @@ pub struct SupplierRemoved {
     pub context_rule_id: u32,
 }
 
-/// Published every time the agent pays an approved supplier, so the shop's
-/// payment book can be rebuilt from chain events alone.
+/// Published when the policy approves a transfer to a supplier. This is not
+/// proof that the money moved: the payment book is built from the token's own
+/// `transfer` events. This event records which rule allowed it.
 #[contractevent]
 #[derive(Clone, Debug)]
-pub struct SupplierPaid {
+pub struct TransferApproved {
     #[topic]
     pub smart_account: Address,
     #[topic]
@@ -168,7 +171,16 @@ fn recipient(e: &Env, val: &Val) -> Address {
 
 /// Checks one authorization context. Pure validation, no state change, so it
 /// can be fuzzed and unit-tested on its own.
-pub fn check_transfer(e: &Env, data: &AllowlistData, context: &Context) -> (Address, i128) {
+///
+/// A muxed recipient (M... or W... address) is matched by its base address on
+/// purpose: it lets each invoice get its own payment address that still belongs
+/// to an approved supplier.
+pub fn check_transfer(
+    e: &Env,
+    data: &AllowlistData,
+    context: &Context,
+    smart_account: &Address,
+) -> (Address, i128) {
     match context {
         Context::Contract(ContractContext { contract, fn_name, args }) => {
             if contract != &data.token {
@@ -180,13 +192,20 @@ pub fn check_transfer(e: &Env, data: &AllowlistData, context: &Context) -> (Addr
             if args.len() != 3 {
                 panic_with_error!(e, AllowlistError::MalformedTransfer)
             }
+            let from = match Address::try_from_val(e, &args.get_unchecked(0)) {
+                Ok(a) => a,
+                Err(_) => panic_with_error!(e, AllowlistError::MalformedTransfer),
+            };
+            if &from != smart_account {
+                panic_with_error!(e, AllowlistError::PayerNotAccount)
+            }
             let to = recipient(e, &args.get_unchecked(1));
             let amount = match i128::try_from_val(e, &args.get_unchecked(2)) {
                 Ok(a) => a,
                 Err(_) => panic_with_error!(e, AllowlistError::MalformedTransfer),
             };
-            if amount < 0 {
-                panic_with_error!(e, AllowlistError::NegativeAmount)
+            if amount <= 0 {
+                panic_with_error!(e, AllowlistError::AmountNotPositive)
             }
             if !data.suppliers.contains(&to) {
                 panic_with_error!(e, AllowlistError::SupplierNotApproved)
@@ -216,8 +235,8 @@ impl Policy for SupplierAllowlist {
             panic_with_error!(e, AllowlistError::NoSigners)
         }
         let data = load(e, &smart_account, context_rule.id);
-        let (supplier, amount) = check_transfer(e, &data, &context);
-        SupplierPaid {
+        let (supplier, amount) = check_transfer(e, &data, &context, &smart_account);
+        TransferApproved {
             smart_account,
             supplier,
             context_rule_id: context_rule.id,
