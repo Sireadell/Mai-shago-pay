@@ -1,0 +1,19 @@
+[package]
+name = "shop-account"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "The shop's smart account: owner rule plus an agent rule guarded by Mai Shago Pay policies"
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+stellar-accounts = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+invoice-credit = { path = "../invoice-credit" }
+supplier-allowlist = { path = "../supplier-allowlist" }
