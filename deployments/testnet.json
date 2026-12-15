@@ -1,0 +1,10 @@
+{
+  "network": "testnet",
+  "commit": "355601f",
+  "deployed_at": "2026-12-15T09:33:05Z",
+  "deployer": "GCTK3K4VZDCQ7TPSKSPTV5SADCPVHM5TMV4NSE7KBRHCL2VHLLDFLZBJ",
+  "contracts": {
+    "invoice_credit": { "contract_id": "CBVSGRPP6WQIPTOVYAFDEKNT4T4OPIPVJ2BU5ECYMQXUKKS4SZNXSFNB", "wasm_hash": "2f3c3ab5a46061366682d2b59b9bcd316819589db2465fe7ba8e607cf47ae322" },
+    "supplier_allowlist": { "contract_id": "CAV2QEOTLGJ25RGYU4UEVSCC2CRTLKSUZR2KTFVXWA5JI5LYDRVGNCEB", "wasm_hash": "61ac52c6bf3606a6447d7294f6e39e205a26cadc5da2b199d5284141c602f1b3" }
+  }
+}
