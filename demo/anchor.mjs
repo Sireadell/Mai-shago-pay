@@ -154,11 +154,12 @@ if (!wd.account_id) {
       for (let round = 0; round < 4; round++) {
         await dump(round);
         const did = await page.evaluate((amt) => {
+          // Test values only: this is Stellar's test anchor and a simulated bank.
+          const vals = { amount: amt, name: 'Test', surname: 'Supplier', email: 'test-supplier@example.com', bank: '058', account: '0123456789' };
+          const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
           for (const i of document.querySelectorAll('input')) {
-            if (/amount/i.test(i.name + i.id + (i.placeholder || '')) && !i.value) {
-              const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
-              set.call(i, amt); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true }));
-            }
+            const v = vals[i.name] ?? vals[i.id];
+            if (v && !i.value) { set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }
           }
           const b = [...document.querySelectorAll('button')].find((x) => /submit|continue|confirm|next|withdraw/i.test(x.innerText) && !x.disabled);
           if (b) { b.click(); return b.innerText.trim(); }
