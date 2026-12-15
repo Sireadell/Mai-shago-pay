@@ -123,6 +123,22 @@ const wAsset = useSrt ? asset : S.Asset.native();
 const amount = Number(lim(info.withdraw?.[code], 5)).toFixed(2);
 const wd = await json(`${SEP6}/withdraw?${new URLSearchParams(withType({ asset_code: code, account: sup.publicKey(), amount, dest: '0123456789', dest_extra: '058' }, info.withdraw?.[code]))}`, { headers: H });
 console.log('    withdraw answer:', JSON.stringify(wd).slice(0, 900));
+// Newer anchors give the address and memo on the transaction once it is ready.
+if (!wd.account_id) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < 180000) {
+    const t = (await json(`${SEP6}/transaction?id=${wd.id}`, { headers: H })).transaction;
+    console.log('    withdrawal', t.status, t.withdraw_anchor_account ? 'has address' : '');
+    if (t.withdraw_anchor_account) { wd.account_id = t.withdraw_anchor_account; wd.memo = t.withdraw_memo; wd.memo_type = t.withdraw_memo_type; break; }
+    if (/error|expired/.test(t.status)) break;
+    await sleep(6000);
+  }
+  if (!wd.account_id) {
+    const out = { ran_at: new Date().toISOString(), anchor: ANCHOR, supplier: sup.publicKey(), cashed_out: false, stopped_at: 'the test anchor never gave a cash-out address', steps };
+    fs.writeFileSync(path.join(ROOT, 'deployments/anchor-cashout.json'), JSON.stringify(out, null, 2));
+    console.log('CASH-OUT NOT COMPLETED: anchor gave no address'); process.exit(1);
+  }
+}
 const memo = wd.memo_type === 'hash' ? S.Memo.hash(Buffer.from(wd.memo, 'base64').toString('hex'))
   : wd.memo_type === 'id' ? S.Memo.id(String(wd.memo)) : wd.memo ? S.Memo.text(String(wd.memo)) : null;
 const payTx = await submit([S.Operation.payment({ destination: wd.account_id, asset: wAsset, amount })], memo);
