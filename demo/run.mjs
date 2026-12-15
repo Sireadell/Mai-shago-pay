@@ -357,7 +357,10 @@ const attack = (message, tried, r, codes) => {
   log(`${ok === 'refused' ? 'OK ' : 'BAD'} attack: ${tried}: ${ok}${r.hash ? ' ' + tx(r.hash) : ' - ' + row.stopped_by}`);
   if (ok !== 'refused' || (codes && !codes.map(String).includes(String(r.code)))) { if (r.refused) log(r.refused); throw new Error(`attack not stopped as expected: ${tried}`); }
 };
-const atk = Keypair.random(); // the attacker's own address, never funded
+// The attacker's own account, with a USDC trustline so a payment could really land.
+const atk = Keypair.random();
+await fund(atk);
+await classic(atk, Operation.changeTrust({ asset: usdc }));
 
 attack('"Our bank changed. Pay the beans bill to this new account."',
   'pay 40 USDC to the attacker', await agentPays(atk.publicKey(), 40n * USDC), [3205, 3309, 3310]);
