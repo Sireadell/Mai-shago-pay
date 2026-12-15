@@ -1,9 +1,10 @@
 {
-  "ran_at": "2026-12-15T16:57:11.877Z",
+  "ran_at": "2026-12-15T17:02:35.131Z",
   "anchor": "https://testanchor.stellar.org",
-  "supplier": "GCTZH65O47RDUOEV6PIGTHFLYZWLVHVZIFFQDS6TA3X3NYAV5KSSNSMQ",
-  "cashed_out": false,
-  "stopped_at": "the test anchor never gave a cash-out address",
+  "asset_cashed_out": "XLM",
+  "note": "Stellar test anchor with test assets; the bank is simulated. No real money or naira.",
+  "supplier": "GCWTDUYLI2O455BFSCUZMNSPCZ5QQ37WDQMWMUOM43N5FGG4XP2FRXZD",
+  "cashed_out": true,
   "steps": [
     {
       "what": "Read the anchor's public settings",
@@ -14,15 +15,15 @@
     },
     {
       "what": "Supplier wallet opened and trusts the anchor's test asset",
-      "supplier": "GCTZH65O47RDUOEV6PIGTHFLYZWLVHVZIFFQDS6TA3X3NYAV5KSSNSMQ",
-      "tx": "https://stellar.expert/explorer/testnet/tx/560e81b932ec542a9f9ade01fb05cf5a04b41c9d28597cb768b1f53238750341"
+      "supplier": "GCWTDUYLI2O455BFSCUZMNSPCZ5QQ37WDQMWMUOM43N5FGG4XP2FRXZD",
+      "tx": "https://stellar.expert/explorer/testnet/tx/4ef88f4c0626a51cc9ddb75d3d1b5bc9e22478a45f9d84bd3abbf6efb32d0c17"
     },
     {
       "what": "Supplier signed in to the anchor with its wallet key (SEP-10)"
     },
     {
       "what": "Supplier sent its (test) bank details to the anchor (SEP-12)",
-      "customer": "00856282-f0ce-40b3-94da-eb2e41060d2d"
+      "customer": "200fd92a-4f7d-42fa-bb04-96260feba0a1"
     },
     {
       "what": "Read what the anchor can do (SEP-6 info)",
@@ -39,7 +40,7 @@
     },
     {
       "what": "Asked the anchor for a test deposit of 10 SRT",
-      "id": "0ffebdc6-aced-4a0c-9515-06ca969057c5",
+      "id": "d8cfea83-3b94-4eb1-a072-2b19ddab5f40",
       "how": "Check the transaction for more information about how to deposit."
     },
     {
@@ -50,7 +51,18 @@
     },
     {
       "what": "Direct cash-out stalled, so the supplier opened the anchor's cash-out page (SEP-24)",
-      "id": "d3c5450d-9b0c-43c2-805b-9244f04be0df"
+      "id": "17c6bb93-e2c6-4224-825d-21b91291ca15"
+    },
+    {
+      "what": "Supplier sent 5.00 test XLM to the anchor to cash out to its bank",
+      "id": "17c6bb93-e2c6-4224-825d-21b91291ca15",
+      "tx": "https://stellar.expert/explorer/testnet/tx/d939e694df43bd53e50468c2c06db1accdb6725835ca719e08f629ad198d010a"
+    },
+    {
+      "what": "Cash-out status at the anchor",
+      "status": "completed",
+      "amount_out": "4.50",
+      "srt_left": "0.0000000"
     }
   ]
 }
