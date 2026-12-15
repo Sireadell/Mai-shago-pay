@@ -1137,3 +1137,52 @@ fn receipt_confirm_refuses_bad_states_and_amounts() {
     );
 }
 
+
+// ---------- financeable invoices ----------
+
+#[test]
+fn financeable_lists_only_receipt_confirmed_unpaid_not_yet_due() {
+    let s = setup();
+    let receipt = |n: u8| BytesN::from_array(&s.e, &[n; 32]);
+    // Owner-confirmed only: left out, nobody else checked the stock.
+    s.confirmed(100, 10);
+    // Counted in by the stock app, due in 20 days: in.
+    let later = s.invoice(80, 20);
+    s.c.confirm_by_receipt(&s.account, &later, &receipt(1), &80);
+    // Counted in short, due in 5 days: in, at what arrived.
+    let sooner = s.invoice(50, 5);
+    s.c.confirm_by_receipt(&s.account, &sooner, &receipt(2), &30);
+    // Still pending: left out.
+    s.invoice(40, 7);
+    // Counted in, due tomorrow, but will be overdue: left out once late.
+    let soon_late = s.invoice(20, 1);
+    s.c.confirm_by_receipt(&s.account, &soon_late, &receipt(3), &20);
+
+    let f = s.c.financeable_invoices(&s.account, &s.supplier);
+    let ids: std::vec::Vec<u32> = f.invoices.iter().map(|i| i.id).collect();
+    assert_eq!(ids, std::vec![soon_late, sooner, later]);
+    assert_eq!(f.unpaid_total, 20 + 30 + 80);
+    assert_eq!(f.as_of, NOW);
+
+    // Two days later the 1-day bill is overdue and drops out.
+    s.e.ledger().set_timestamp(NOW + 2 * DAY);
+    let f = s.c.financeable_invoices(&s.account, &s.supplier);
+    let ids: std::vec::Vec<u32> = f.invoices.iter().map(|i| i.id).collect();
+    assert_eq!(ids, std::vec![sooner, later]);
+    assert_eq!(f.unpaid_total, 30 + 80);
+}
+
+#[test]
+fn financeable_shrinks_as_the_shop_pays() {
+    let s = setup();
+    let id = s.invoice(80, 20);
+    s.c.confirm_by_receipt(&s.account, &id, &BytesN::from_array(&s.e, &[9; 32]), &80);
+    assert_eq!(s.pay(50), Ok(()));
+    let f = s.c.financeable_invoices(&s.account, &s.supplier);
+    assert_eq!(f.unpaid_total, 30);
+    assert_eq!(s.pay(30), Ok(()));
+    let f = s.c.financeable_invoices(&s.account, &s.supplier);
+    assert_eq!(f.invoices.len(), 0);
+    assert_eq!(f.unpaid_total, 0);
+    assert_eq!(f.record.settled, 1);
+}

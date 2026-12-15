@@ -184,6 +184,21 @@ pub struct CreditRecord {
     pub owed: i128,
 }
 
+/// What a lender or supplier-finance pool can fund today for one supplier.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Financeable {
+    /// Confirmed by a stock receipt (not just the owner's word), unpaid,
+    /// and not yet due, oldest due first.
+    pub invoices: Vec<Invoice>,
+    /// Sum of what is still unpaid on those invoices.
+    pub unpaid_total: i128,
+    /// The shop's repayment history with this supplier.
+    pub record: CreditRecord,
+    /// Ledger time the answer was read at (Unix seconds).
+    pub as_of: u64,
+}
+
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct InstallParams {
@@ -944,6 +959,34 @@ impl InvoiceCredit {
             out.push_back(invoice(e, &smart_account, id));
         }
         out
+    }
+
+    /// Invoices a lender could fund today: confirmed by a stock receipt from
+    /// the shop's independent counter (Price Keeper), unpaid, and not yet due.
+    /// Owner-only confirmations and overdue bills are left out, so a funder
+    /// only sees debt that a second party has checked against stock.
+    pub fn financeable_invoices(e: &Env, smart_account: Address, supplier: Address) -> Financeable {
+        let now = e.ledger().timestamp();
+        let mut invoices = Vec::new(e);
+        let mut unpaid_total: i128 = 0;
+        for id in open_ids(e, &smart_account, &supplier).iter() {
+            let inv = invoice(e, &smart_account, id);
+            let left = inv.payable - inv.paid;
+            if inv.status == InvoiceStatus::Confirmed
+                && inv.confirmation == Confirmation::Receipt
+                && left > 0
+                && inv.due >= now
+            {
+                unpaid_total += left;
+                invoices.push_back(inv);
+            }
+        }
+        Financeable {
+            invoices,
+            unpaid_total,
+            record: credit(e, &smart_account, &supplier),
+            as_of: now,
+        }
     }
 
     /// What the shop still owes a supplier on confirmed invoices.
