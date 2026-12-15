@@ -16,6 +16,13 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Unit and property tests
         run: cargo test --locked
-      - name: Contracts compile to WASM
-        # Compile check only. Deployable builds use `stellar contract build`.
-        run: cargo build --locked --release --target wasm32v1-none
+      - name: Install Stellar CLI
+        run: |
+          curl -sSL -o stellar.tgz https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz
+          tar xzf stellar.tgz stellar
+          sudo mv stellar /usr/local/bin/stellar
+          stellar --version
+      - name: Build contracts to WASM
+        run: stellar contract build
+      - name: Show WASM sizes
+        run: ls -l target/wasm32v1-none/release/*.wasm
