@@ -1,0 +1,8 @@
+{
+  "name": "mai-shago-pay-web",
+  "private": true,
+  "type": "module",
+  "description": "Live page test: runs the whole page in headless Chrome with a virtual passkey against Stellar testnet.",
+  "scripts": { "test": "node test/live.mjs" },
+  "devDependencies": { "puppeteer-core": "24.10.0" }
+}

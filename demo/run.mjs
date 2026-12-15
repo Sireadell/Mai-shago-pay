@@ -23,7 +23,8 @@ const IC = deployed.contracts?.invoice_credit?.contract_id;
 const AL = deployed.contracts?.supplier_allowlist?.contract_id;
 const SC = deployed.contracts?.spending_cap?.contract_id;
 const VF = deployed.contracts?.ed25519_verifier?.contract_id;
-if (![IC, AL, SC, VF].every((c) => /^C[A-Z0-9]{55}$/.test(c ?? ''))) throw new Error('contract ids not found in deployments file');
+const WV = deployed.contracts?.webauthn_verifier?.contract_id;
+if (![IC, AL, SC, VF, WV].every((c) => /^C[A-Z0-9]{55}$/.test(c ?? ''))) throw new Error('contract ids not found in deployments file');
 
 const USDC = 10_000_000n; // 7 decimals
 const ERRORS = {
@@ -62,7 +63,29 @@ const map = (pairs) =>
   );
 const delegated = (g) => vec([sym('Delegated'), addr(g)]);
 // An Ed25519 key checked by our verifier contract: it needs no Stellar account.
-const external = (kp) => vec([sym('External'), addr(VF), xdr.ScVal.scvBytes(kp.rawPublicKey())]);
+const external = (kp) => kp.passkey ? kp.scval : vec([sym('External'), addr(VF), xdr.ScVal.scvBytes(kp.rawPublicKey())]);
+
+// A passkey like the one a phone makes for Face ID or a fingerprint: a P-256 key
+// whose signature comes wrapped in WebAuthn data. In the browser the phone makes
+// this; here Node does the same maths so CI can prove the chain accepts it.
+const N_P256 = BigInt('0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551');
+function makePasskey({ flags = 0x05 } = {}) {
+  const { privateKey, publicKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const j = publicKey.export({ format: 'jwk' });
+  const raw = Buffer.concat([Buffer.from([4]), Buffer.from(j.x, 'base64url'), Buffer.from(j.y, 'base64url')]);
+  const scval = vec([sym('External'), addr(WV), xdr.ScVal.scvBytes(raw)]);
+  const assert = (digest32) => {
+    const auth = Buffer.alloc(37); auth[32] = flags;
+    const client = Buffer.from(JSON.stringify({ type: 'webauthn.get', challenge: Buffer.from(digest32).toString('base64url'), origin: 'https://sireadell.github.io', crossOrigin: false }));
+    const msg = Buffer.concat([auth, crypto.createHash('sha256').update(client).digest()]);
+    const rs = crypto.sign('sha256', msg, { key: privateKey, dsaEncoding: 'ieee-p1363' });
+    let sv = BigInt('0x' + rs.subarray(32).toString('hex'));
+    if (sv > N_P256 / 2n) sv = N_P256 - sv; // the network only takes low-S signatures
+    const sig = Buffer.concat([rs.subarray(0, 32), Buffer.from(sv.toString(16).padStart(64, '0'), 'hex')]);
+    return xdr.ScVal.scvBytes(struct({ authenticator_data: xdr.ScVal.scvBytes(auth), client_data: xdr.ScVal.scvBytes(client), signature: xdr.ScVal.scvBytes(sig) }).toXDR());
+  };
+  return { passkey: true, raw, scval, assert, publicKey: () => raw.toString('hex').slice(0, 16) + '…' };
+}
 
 // ---------- network helpers ----------
 async function fund(kp) {
@@ -162,10 +185,10 @@ async function asShop({ relayer, shop, signer, ruleId, contract, fn, args }) {
     const payload = Buffer.from(hash(S.buildAuthorizationEntryPreimage(e, exp, NET).toXdr()));
     const digest = struct({ account: addr(shop), context_rule_ids: vec(ids.map(u32)), signature_payload: xdr.ScVal.scvBytes(payload) });
     // The key signs sha256 of the digest's XDR; the verifier contract checks it.
-    const signed = signer.sign(crypto.createHash('sha256').update(digest.toXDR()).digest());
+    const h = crypto.createHash('sha256').update(digest.toXDR()).digest();
     const sig = struct({
       context_rule_ids: vec(ids.map(u32)),
-      signers: map([[external(signer), xdr.ScVal.scvBytes(signed)]]),
+      signers: map([[external(signer), signer.passkey ? signer.assert(h) : xdr.ScVal.scvBytes(signer.sign(h))]]),
     });
     out.push(await S.authorizeEntry(e, async () => ({ signatureScVal: sig }), exp, NET));
   }  const t = await build(relayer, op(out));
@@ -176,7 +199,7 @@ async function asShop({ relayer, shop, signer, ruleId, contract, fn, args }) {
     for (const ev of sim.events ?? []) {
       const j = typeof ev === 'string' ? '' : JSON.stringify(ev.toJson(), (k, v) => (typeof v === 'bigint' ? v.toString() : v));
       const m = /"error":\{"contract":(\d+)\}/.exec(j);
-      if (m && [IC, AL, SC, VF].some((c) => j.includes(c))) { code = m[1]; break; }
+      if (m && [IC, AL, SC, VF, WV].some((c) => j.includes(c))) { code = m[1]; break; }
     }
     if (!code) { const m = /Error\(Contract, #(\d+)\)/.exec(sim.error); code = m?.[1]; }
     return { refused: sim.error, code };
@@ -423,6 +446,53 @@ const bal2 = { shop: await bal(shop2), supplier_total: await bal(sp), attacker: 
 log('tricked agent balances', bal2);
 if (bal2.shop !== 960 || bal2.attacker !== 0) throw new Error('second shop balances wrong');
 
+// ---------- The owner signs with a passkey ----------
+// A fourth shop whose only owner key is a passkey. No seed phrase, no Stellar
+// account, no XLM: the owner approves with the phone's Face ID or fingerprint.
+log('passkey owner: fourth shop');
+const pk = makePasskey();
+const shop4 = (await soroban(relayer, Operation.createCustomContract({
+  address: Address.fromString(relayer.publicKey()),
+  wasmHash: Buffer.from(wasmHash),
+  salt: crypto.randomBytes(32),
+  constructorArgs: [pk.scval],
+}))).value;
+await call(issuer, sac, 'mint', [addr(shop4), i128(200n * USDC)]);
+const passkeySteps = [];
+const pstep = (what, r, expect, code) => {
+  const ok = r.hash ? 'allowed' : 'refused';
+  passkeySteps.push({ what, result: ok, ...(r.hash ? { tx: tx(r.hash) } : { reason: ({ 3117: 'the phone never checked the face or fingerprint', 3016: 'that passkey is not one of this shop\'s keys', 3002: 'that passkey is not one of this shop\'s keys' }[r.code] ?? 'refused') + (r.code ? ` (error ${r.code})` : '') }) });
+  log(`${ok === expect ? 'OK ' : 'BAD'} ${what}: ${ok}${r.hash ? ' ' + tx(r.hash) : ' ' + (r.code ?? '')}`);
+  const codes = code == null ? [] : [].concat(code).map(String);
+  if (ok !== expect || (codes.length && !codes.includes(r.code))) { if (r.refused) log(r.refused); throw new Error(`unexpected result for: ${what}`); }
+};
+const ruleArgs4 = [
+  vec([sym('CallContract'), addr(sac)]),
+  str('agent pays suppliers'),
+  xdr.ScVal.scvVoid(),
+  vec([external(agent)]),
+  map([
+    [addr(IC), struct({ receipt_confirmer: addr(priceKeeper.publicKey()) })],
+    [addr(AL), struct({ suppliers: vec([addr(sp)]) })],
+    [addr(SC), struct({ spending_limit: i128(100n * USDC), period_ledgers: u32(17280) })],
+  ]),
+];
+const thief = makePasskey();
+pstep("Someone else's passkey tries to give the agent a payment key", await asShop({ relayer, shop: shop4, signer: thief, ruleId: 0, contract: shop4, fn: 'add_context_rule', args: ruleArgs4 }), 'refused');
+const noFace = makePasskey({ flags: 0x01 });
+noFace.scval = pk.scval; // right key on paper, but the phone never checked the face or fingerprint
+pstep('The owner\'s key signs without Face ID or a fingerprint', await asShop({ relayer, shop: shop4, signer: noFace, ruleId: 0, contract: shop4, fn: 'add_context_rule', args: ruleArgs4 }), 'refused');
+const rule4 = await asShop({ relayer, shop: shop4, signer: pk, ruleId: 0, contract: shop4, fn: 'add_context_rule', args: ruleArgs4 });
+pstep('Owner approves with a passkey: the agent may pay, through all three policies', rule4, 'allowed');
+const agentRule4 = Number(rule4.value.id);
+const po4 = await asShop({ relayer, shop: shop4, signer: pk, ruleId: 0, contract: IC, fn: 'raise_order', args: [addr(shop4), addr(sp), i128(40n * USDC), str('rice, 4 bags')] });
+pstep('Owner orders 40 USDC of rice with a passkey', po4, 'allowed');
+const inv4 = await call(supplier, IC, 'record_invoice', [addr(shop4), addr(sp), u32(po4.value), i128(40n * USDC), u64(due), str('rice, 4 bags')]);
+const rec4 = { shop: shop4, invoice: Number(inv4.value), item: 'rice', bags_counted: 4, value_usdc: 40, counted_at: new Date().toISOString() };
+pstep('Price Keeper counts the rice in', await tryCall(priceKeeper, IC, 'confirm_by_receipt', [addr(shop4), u32(inv4.value), bytes(stockReceipt(rec4)), i128(40n * USDC)]), 'allowed');
+pstep('Agent pays the 40 USDC', await asShop({ relayer, shop: shop4, signer: agent, ruleId: agentRule4, contract: sac, fn: 'transfer', args: [addr(shop4), addr(sp), i128(40n * USDC)] }), 'allowed');
+const pkOut = { shop_account: { id: shop4, link: acct(shop4) }, passkey_public_key: pk.raw.toString('hex'), webauthn_verifier: WV, steps: passkeySteps };
+
 // ---------- A sample week of supplier bills (SAMPLE DATA) ----------
 // Made-up bills from samples/invoices.json, replayed on a third shop with three
 // approved suppliers. Each bill: owner orders, supplier bills, Price Keeper counts
@@ -529,6 +599,7 @@ const out = {
   sugar_stock_record: sugarRecord, sugar_receipt_sha256: sugarReceipt.toString('hex'),
   steps, balances_usdc: balances, no_xlm: noXlm,
   mai_shago_reads: reads,
+  passkey_owner: pkOut,
   sample_week: { note: SAMPLE._note, shop_account: { id: shop3, link: acct(shop3) }, suppliers: Object.fromEntries(Object.values(sup).map((x) => [x.name, x.g])), bills: week, payment_book: book, paid_per_supplier_usdc: perSupplier, shop_balance_usdc: bal3 },
   tricked_agent: { shop_account: { id: shop2, link: acct(shop2) }, attacker: atk.publicKey(), attacks, honest_payment: legit.hash ? tx(legit.hash) : null, balances_usdc: bal2 },
 };

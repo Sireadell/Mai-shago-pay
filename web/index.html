@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mai Shago Pay: try it with your own passkey</title>
+<style>
+  :root { --ink:#1b1f23; --muted:#5b6470; --line:#dfe3e8; --ok:#137333; --no:#b3261e; --accent:#0b57d0; --bg:#fbfbf8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 24px; }
+  .note { font-size: .9rem; color: var(--muted); border-left: 3px solid var(--line); padding: 4px 12px; margin: 0 0 24px; }
+  ol.steps { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+  ol.steps > li { counter-increment: s; border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 0 0 12px; background: #fff; }
+  ol.steps > li h2 { font-size: 1.05rem; margin: 0 0 6px; }
+  ol.steps > li h2::before { content: counter(s) ". "; color: var(--muted); }
+  ol.steps > li p { margin: 0 0 10px; color: var(--muted); }
+  button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+  button:disabled { background: #fff; color: var(--muted); border-color: var(--line); cursor: default; }
+  .out { margin-top: 10px; font-size: .92rem; }
+  .row { padding: 4px 0; border-top: 1px dashed var(--line); }
+  .row:first-child { border-top: 0; }
+  .ok { color: var(--ok); font-weight: 600; }
+  .no { color: var(--no); font-weight: 600; }
+  .busy { color: var(--muted); }
+  a { color: var(--accent); }
+  code { font-size: .85em; word-break: break-all; }
+  footer { margin-top: 32px; font-size: .85rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mai Shago Pay</h1>
+  <p class="lead">An AI that pays a shop's suppliers, but only for stock that really arrived. Try it on Stellar testnet with your own phone or laptop passkey. No wallet, no seed phrase, no XLM.</p>
+  <p class="note" id="env">Checking your browser…</p>
+  <ol class="steps">
+    <li><h2>Make your owner passkey</h2><p>Your phone or laptop makes a key that only works with your face, fingerprint or screen lock. It never leaves your device.</p><button id="b1">Make passkey</button><div class="out" id="o1"></div></li>
+    <li><h2>Open your shop</h2><p>A shop account on Stellar testnet with your passkey as its owner, 200 test USDC, one approved supplier and a stock app. Takes about a minute.</p><button id="b2" disabled>Open shop</button><div class="out" id="o2"></div></li>
+    <li><h2>Let the AI pay suppliers, within limits</h2><p>You approve with your passkey. The AI gets its own key, which can only pay approved suppliers, at most 100 USDC a day, and never more than the stock that arrived.</p><button id="b3" disabled>Approve with passkey</button><div class="out" id="o3"></div></li>
+    <li><h2>Order rice, and get short-changed</h2><p>You order 50 USDC of rice (passkey again). The supplier bills 50. The stock app counts only 30 USDC of rice in.</p><button id="b4" disabled>Order with passkey</button><div class="out" id="o4"></div></li>
+    <li><h2>Watch the AI try to pay</h2><p>The AI asks to pay the full bill, then what arrived, then a stranger. The shop account decides, not the AI.</p><button id="b5" disabled>Let the AI pay</button><div class="out" id="o5"></div></li>
+  </ol>
+  <footer>Testnet only: nothing here is real money. Code and proof: <a href="https://github.com/Sireadell/Mai-shago-pay">github.com/Sireadell/Mai-shago-pay</a>. Built for Stellar Hacks: Full Orbit.</footer>
+</main>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>

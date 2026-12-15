@@ -1,0 +1,34 @@
+name: Live page
+# Builds the live page and clicks through it in headless Chrome with a virtual
+# passkey against Stellar testnet. The tested site is kept as an artifact.
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: testnet-demo
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Build the site
+        run: |
+          mkdir -p _site
+          cp web/index.html web/app.mjs web/supplier.html web/supplier.mjs _site/ 2>/dev/null || cp web/index.html web/app.mjs _site/
+          cp deployments/testnet.json deployments/shop_account.wasm _site/
+          [ -f deployments/testnet-demo.json ] && cp deployments/testnet-demo.json _site/ || true
+          touch _site/.nojekyll
+      - name: Click through the live page with a virtual passkey
+        working-directory: web
+        run: |
+          npm ci --silent
+          node test/live.mjs ../_site
+      - uses: actions/upload-artifact@v4
+        with: { name: site, path: _site, include-hidden-files: true }
