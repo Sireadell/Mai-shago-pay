@@ -1,0 +1,83 @@
+name: Deploy to Stellar testnet
+
+# Runs by hand from the Actions tab, or when deploy/testnet.trigger changes.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["deploy/testnet.trigger"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-testnet
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Stellar CLI
+        run: |
+          curl -sSL -o stellar.tgz https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz
+          tar xzf stellar.tgz stellar
+          sudo mv stellar /usr/local/bin/stellar
+          rm stellar.tgz
+          stellar --version
+      - name: Test and build
+        run: |
+          cargo test --locked
+          stellar contract build
+          ls -l target/wasm32v1-none/release/*.wasm
+      - name: Make a throwaway testnet deployer (free test XLM from Friendbot)
+        run: stellar keys generate deployer --network testnet --fund
+      - name: Deploy contracts
+        run: |
+          set -euo pipefail
+          deployer=$(stellar keys address deployer)
+          sha=$(git rev-parse --short HEAD)
+          when=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          {
+            echo "{"
+            echo "  \"network\": \"testnet\","
+            echo "  \"commit\": \"$sha\","
+            echo "  \"deployed_at\": \"$when\","
+            echo "  \"deployer\": \"$deployer\","
+            echo "  \"contracts\": {"
+          } > deployments.tmp
+          first=1
+          for name in invoice_credit supplier_allowlist; do
+            wasm=target/wasm32v1-none/release/$name.wasm
+            hash=$(stellar contract upload --wasm "$wasm" --source-account deployer --network testnet)
+            id=$(stellar contract deploy --wasm-hash "$hash" --source-account deployer --network testnet --alias "$name")
+            # Read it back from the network to prove it is live.
+            stellar contract info interface --contract-id "$id" --network testnet > /dev/null
+            [ $first -eq 1 ] || echo "," >> deployments.tmp
+            first=0
+            printf '    "%s": { "contract_id": "%s", "wasm_hash": "%s" }' "$name" "$id" "$hash" >> deployments.tmp
+            echo "| $name | [$id](https://stellar.expert/explorer/testnet/contract/$id) |" >> table.md
+          done
+          { echo; echo "  }"; echo "}"; } >> deployments.tmp
+          mkdir -p deployments
+          mv deployments.tmp deployments/testnet.json
+          cat deployments/testnet.json
+          {
+            echo "## Deployed to Stellar testnet ($sha)"
+            echo
+            echo "| Contract | ID |"
+            echo "| --- | --- |"
+            cat table.md
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Save the addresses in the repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deployments/testnet.json
+          git commit -m "testnet: record deployed contract IDs [skip ci]" || exit 0
+          git push
