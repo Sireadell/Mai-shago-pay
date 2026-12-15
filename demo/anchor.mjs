@@ -91,8 +91,11 @@ const lim = (x, want) => {
   return String(Math.max(lo, Math.min(hi, want)));
 };
 const depAmount = lim(info.deposit?.SRT, 10);
-const pickType = (x) => { const t = Object.keys(x?.types || {}); return t.includes('bank_account') ? 'bank_account' : t[0]; };
-const withType = (p, x) => { const t = pickType(x); if (t) p.type = t; return p; };
+const pickType = (x) => {
+  const t = [...Object.keys(x?.types || {}), ...(x?.fields?.type?.choices || []), ...(x?.funding_methods || [])];
+  return t.includes('bank_account') ? 'bank_account' : t[0];
+};
+const withType = (p, x) => { const t = pickType(x); if (t) { p.type = t; if (x?.funding_methods) p.funding_method = t; } return p; };
 async function waitTx(id, until, ms = 240000) {
   const t0 = Date.now(); let last;
   while (Date.now() - t0 < ms) {
