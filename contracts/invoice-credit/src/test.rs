@@ -963,8 +963,12 @@ fn run_property(seed: u64, steps: usize) {
 
 #[test]
 fn property_random_runs_keep_the_books_straight() {
-    for seed in 1..=60 {
-        run_property(seed, 80);
+    // FUZZ_SEEDS / FUZZ_STEPS make this the long run in CI (see fuzz.yml).
+    let env = |k: &str, d: u64| std::env::var(k).ok().and_then(|v| v.parse().ok()).unwrap_or(d);
+    let (seeds, steps) = (env("FUZZ_SEEDS", 60), env("FUZZ_STEPS", 80) as usize);
+    let first = env("FUZZ_FIRST_SEED", 1);
+    for seed in first..first + seeds {
+        run_property(seed, steps);
     }
 }
 
@@ -1132,3 +1136,4 @@ fn receipt_confirm_refuses_bad_states_and_amounts() {
         err(InvoiceError::NotPending)
     );
 }
+

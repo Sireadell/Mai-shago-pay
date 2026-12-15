@@ -1,0 +1,31 @@
+name: Long randomized run
+
+# Thousands of random bill / confirm / reject / pay / write-off runs against
+# the invoice contract, each checked step by step against a plain model.
+on:
+  push:
+    branches: [main]
+    paths: ["contracts/invoice-credit/**", ".github/workflows/fuzz.yml"]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *"
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: 1,000 runs of 200 steps
+        env:
+          FUZZ_SEEDS: "1000"
+          FUZZ_STEPS: "200"
+        run: |
+          FUZZ_FIRST_SEED=$(( 100000 + ${{ matrix.shard }} * 1000 + $(date +%j) * 10000 )) \
+            cargo test --locked --release -p invoice-credit property_random -- --nocapture
+          echo "Shard ${{ matrix.shard }}: 1,000 random runs x 200 steps, all matched the model" >> "$GITHUB_STEP_SUMMARY"
