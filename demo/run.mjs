@@ -3,6 +3,8 @@
 // supplier. One payment is allowed; the tricks are refused by the shop's own
 // on-chain rules. Every key here is a throwaway testnet key.
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import * as S from '@stellar/stellar-sdk';
 
@@ -10,8 +12,11 @@ const { rpc, Keypair, TransactionBuilder, Networks, Operation, xdr, Address, Ass
 const RPC = process.env.RPC_URL || 'https://soroban-testnet.stellar.org';
 const NET = Networks.TESTNET;
 const server = new rpc.Server(RPC);
-const deployed = JSON.parse(fs.readFileSync(process.argv[2] || 'deployments/testnet.json', 'utf8'));
-const SHOP_WASM = process.argv[3] || 'target/wasm32v1-none/release/shop_account.wasm';
+// Paths are relative to the repo, wherever this is run from.
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const deployed = JSON.parse(fs.readFileSync(process.argv[2] || path.join(ROOT, 'deployments/testnet.json'), 'utf8'));
+// The shop account contract, built by CI and kept in the repo so no Rust is needed to run this.
+const SHOP_WASM = process.argv[3] || path.join(ROOT, 'deployments/shop_account.wasm');
 const IC = deployed.contracts?.invoice_credit?.contract_id;
 const AL = deployed.contracts?.supplier_allowlist?.contract_id;
 const SC = deployed.contracts?.spending_cap?.contract_id;
@@ -180,7 +185,7 @@ async function asShop({ relayer, shop, signer, ruleId, contract, fn, args }) {
 }
 
 function why(r) {
-  return r.code ? `${ERRORS[r.code] ?? 'refused by a shop rule'} (error ${r.code})` : 'refused';
+  return r.code ? `${ERRORS[r.code] ?? 'refused by a shop rule'} (error ${r.code})` : "the shop account would not accept the agent's signature for this";
 }
 
 // ---------- the demo ----------
@@ -398,8 +403,8 @@ const out = {
   steps, balances_usdc: balances, no_xlm: noXlm,
   tricked_agent: { shop_account: { id: shop2, link: acct(shop2) }, attacker: atk.publicKey(), attacks, honest_payment: legit.hash ? tx(legit.hash) : null, balances_usdc: bal2 },
 };
-fs.mkdirSync('deployments', { recursive: true });
-fs.writeFileSync('deployments/testnet-demo.json', JSON.stringify(out, null, 2) + '\n');
+fs.mkdirSync(path.join(ROOT, 'deployments'), { recursive: true });
+fs.writeFileSync(path.join(ROOT, 'deployments/testnet-demo.json'), JSON.stringify(out, null, 2) + '\n');
 if (process.env.GITHUB_STEP_SUMMARY) {
   const md = ['## Mai Shago Pay on Stellar testnet', '',
     `Shop account: [${shop}](${acct(shop)})`, '',

@@ -2,7 +2,11 @@
   "name": "mai-shago-pay-demo",
   "private": true,
   "type": "module",
-  "description": "Runs the Mai Shago Pay shop on Stellar testnet: one allowed agent payment, three refused.",
-  "scripts": { "testnet": "node run.mjs ../deployments/testnet.json" },
-  "dependencies": { "@stellar/stellar-sdk": "17.5.0" }
+  "description": "Runs the Mai Shago Pay shop on Stellar testnet: honest payments, refused tricks, and a tricked agent.",
+  "scripts": {
+    "testnet": "node run.mjs && node proof.mjs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0"
+  }
 }
