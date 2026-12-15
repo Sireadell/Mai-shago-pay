@@ -40,6 +40,8 @@ jobs:
         working-directory: demo
         run: npm ci
       - name: Run the shop on testnet
+        env:
+          DEBUG: "1"
         run: node demo/run.mjs deployments/testnet.json target/wasm32v1-none/release/shop_account.wasm
       - name: Save the results in the repo
         run: |

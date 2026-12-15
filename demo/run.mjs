@@ -110,27 +110,18 @@ async function asShop({ relayer, shop, signer, ruleId, contract, fn, args }) {
   const out = [];
   for (const e of entries) {
     const c = e.credentials;
-    if (c.type !== 'sorobanCredentialsAddress' ||
-        Address.fromScAddress(c.address.address).toString() !== shop) { out.push(e); continue; }
-    const creds = c.address;
-    creds.signatureExpirationLedger = exp;
-    const inv = e.rootInvocation;
-    const ids = Array(countNodes(inv)).fill(ruleId);
-    const pre = xdr.HashIdPreimage.envelopeTypeSorobanAuthorization(
-      new xdr.HashIdPreimageSorobanAuthorization({
-        networkId: hash(Buffer.from(NET)),
-        nonce: creds.nonce,
-        signatureExpirationLedger: exp,
-        invocation: inv,
-      }),
-    );
-    const payload = Buffer.from(hash(pre.toXDR()));
+    const a = c.address ?? c.addressV2;
+    if (!a || Address.fromScAddress(a.address).toString() !== shop) { out.push(e); continue; }
+    log(`  shop signs as ${c.type}`);
+    const ids = Array(countNodes(e.rootInvocation)).fill(ruleId);
+    // The 32 bytes the network hands to the shop's __check_auth.
+    const payload = Buffer.from(hash(S.buildAuthorizationEntryPreimage(e, exp, NET).toXdr()));
     const digest = struct({ account: addr(shop), context_rule_ids: vec(ids.map(u32)), signature_payload: xdr.ScVal.scvBytes(payload) });
-    creds.signature = struct({
+    const sig = struct({
       context_rule_ids: vec(ids.map(u32)),
       signers: map([[delegated(signer.publicKey()), xdr.ScVal.scvBytes(Buffer.alloc(0))]]),
     });
-    out.push(e);
+    out.push(await S.authorizeEntry(e, async () => ({ signatureScVal: sig }), exp, NET));
     const nested = new xdr.SorobanAuthorizationEntry({
       credentials: xdr.SorobanCredentials.sorobanCredentialsAddress(new xdr.SorobanAddressCredentials({
         address: Address.fromString(signer.publicKey()).toScAddress(),
@@ -151,7 +142,10 @@ async function asShop({ relayer, shop, signer, ruleId, contract, fn, args }) {
   }
   const t = await build(relayer, op(out));
   const sim = await server.simulateTransaction(t, undefined, 'enforce');
-  if (rpc.Api.isSimulationError(sim)) return { refused: sim.error };
+  if (rpc.Api.isSimulationError(sim)) {
+    if (process.env.DEBUG) for (const ev of sim.events ?? []) log('  event', typeof ev === 'string' ? ev : ev.toXdr('base64'));
+    return { refused: sim.error };
+  }
   const ready = rpc.assembleTransaction(t, sim).build();
   ready.sign(relayer);
   return submit(ready);
