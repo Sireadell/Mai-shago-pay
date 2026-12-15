@@ -1,0 +1,19 @@
+{
+  "checked_at": "2026-12-15T17:21:30.637Z",
+  "contract": "CCSSOHTBL3LEWUCBBEB5NJFC2OKFRC74OWEIJIZLRJBGAAU4VMU5NV4W",
+  "assets": [
+    "EUR",
+    "GBP",
+    "CHF",
+    "CAD",
+    "MXN",
+    "ARS",
+    "BRL",
+    "THB",
+    "XAU"
+  ],
+  "ngn_listed": false,
+  "ngn_lastprice": null,
+  "decimals": 14,
+  "ngn_live": false
+}
