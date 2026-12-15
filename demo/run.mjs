@@ -177,7 +177,9 @@ function why(r) {
 const relayer = Keypair.random(), owner = Keypair.random(), agent = Keypair.random();
 const supplier = Keypair.random(), stranger = Keypair.random(), issuer = Keypair.random();
 log('funding throwaway testnet accounts');
-for (const k of [relayer, owner, agent, supplier, stranger, issuer]) await fund(k);
+// The owner's and agent's keys are never funded: they hold no XLM and don't even
+// exist on the ledger. The relayer pays every fee.
+for (const k of [relayer, supplier, stranger, issuer]) await fund(k);
 
 const usdc = new Asset('USDC', issuer.publicKey());
 const steps = [];
@@ -262,6 +264,23 @@ const bal = async (who) => Number(BigInt((await (async () => {
 })())) / USDC);
 const balances = { shop: await bal(shop), supplier: await bal(sp), stranger: await bal(stranger.publicKey()) };
 log('balances (USDC)', balances);
+
+// Fee check: the shop, its owner and its agent never held any XLM.
+const xlmSac = Asset.native().contractId(NET);
+const xlmOf = async (who) => {
+  const t = await build(relayer, Operation.invokeContractFunction({ contract: xlmSac, function: 'balance', args: [addr(who)] }));
+  const sim = await server.simulateTransaction(t);
+  return rpc.Api.isSimulationError(sim) ? 0n : BigInt(scValToNative(sim.result.retval));
+};
+const exists = async (g) => { try { await server.getAccount(g); return true; } catch { return false; } };
+const noXlm = {
+  shop_account_xlm: Number(await xlmOf(shop)),
+  owner_key_on_ledger: await exists(owner.publicKey()),
+  agent_key_on_ledger: await exists(agent.publicKey()),
+  fees_paid_by: relayer.publicKey(),
+};
+log('no XLM for the shop', noXlm);
+if (noXlm.shop_account_xlm !== 0 || noXlm.owner_key_on_ledger || noXlm.agent_key_on_ledger) throw new Error('shop side held XLM');
 if (balances.supplier !== 70 || balances.shop !== 930 || balances.stranger !== 0) throw new Error('balances wrong');
 
 const out = {
@@ -272,7 +291,7 @@ const out = {
   owner: owner.publicKey(), agent: agent.publicKey(), supplier: sp, stranger: stranger.publicKey(),
   agent_rule_id: agentRule,
   policies: { invoice_credit: IC, supplier_allowlist: AL, spending_cap: SC },
-  steps, balances_usdc: balances,
+  steps, balances_usdc: balances, no_xlm: noXlm,
 };
 fs.mkdirSync('deployments', { recursive: true });
 fs.writeFileSync('deployments/testnet-demo.json', JSON.stringify(out, null, 2) + '\n');
@@ -281,7 +300,8 @@ if (process.env.GITHUB_STEP_SUMMARY) {
     `Shop account: [${shop}](${acct(shop)})`, '',
     '| Step | Result | Proof |', '|---|---|---|',
     ...steps.map((r) => `| ${r.what} | ${r.result} | ${r.tx ? `[tx](${r.tx})` : r.reason} |`), '',
-    `Balances after: shop ${balances.shop} USDC, supplier ${balances.supplier} USDC, stranger ${balances.stranger} USDC.`];
+    `Balances after: shop ${balances.shop} USDC, supplier ${balances.supplier} USDC, stranger ${balances.stranger} USDC.`, '',
+    `XLM: the shop account holds ${noXlm.shop_account_xlm}, the owner's and agent's keys were never funded, and every fee was paid by the relayer [${noXlm.fees_paid_by.slice(0, 8)}…](${acct(noXlm.fees_paid_by)}).`];
   fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md.join('\n') + '\n');
 }
 log('done');
