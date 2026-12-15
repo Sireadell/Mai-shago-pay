@@ -1,0 +1,51 @@
+name: Testnet demo
+
+# Sets up a test shop on Stellar testnet and lets its AI agent try to pay.
+# One payment is allowed; the tricks are refused by the shop's own rules.
+# Runs by hand from the Actions tab, or when demo/ changes.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["demo/**", "contracts/shop-account/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: testnet-demo
+  cancel-in-progress: false
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Stellar CLI
+        run: |
+          curl -sSL -o stellar.tgz https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz
+          tar xzf stellar.tgz stellar
+          sudo mv stellar /usr/local/bin/stellar
+          rm stellar.tgz
+      - name: Build the shop account contract
+        run: stellar contract build --package shop-account
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the demo
+        working-directory: demo
+        run: npm ci
+      - name: Run the shop on testnet
+        run: node demo/run.mjs deployments/testnet.json target/wasm32v1-none/release/shop_account.wasm
+      - name: Save the results in the repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deployments/testnet-demo.json
+          git commit -m "testnet: record demo run [skip ci]" || exit 0
+          git pull --rebase
+          git push
