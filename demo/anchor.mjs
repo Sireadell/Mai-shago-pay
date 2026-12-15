@@ -102,29 +102,35 @@ async function waitTx(id, until, ms = 240000) {
     last = (await json(`${SEP6}/transaction?id=${id}`, { headers: H })).transaction;
     console.log('   ', last.kind, last.status);
     if (until.includes(last.status) || /error|expired|refunded/.test(last.status)) return last;
+    if (Date.now() - t0 < 7000) console.log('    detail:', JSON.stringify(last).slice(0, 900));
     await sleep(6000);
   }
   return last;
 }
 const dep = await json(`${SEP6}/deposit?${new URLSearchParams(withType({ asset_code: 'SRT', account: sup.publicKey(), amount: depAmount }, info.deposit?.SRT))}`, { headers: H });
 log(`Asked the anchor for a test deposit of ${depAmount} SRT`, { id: dep.id || null, how: dep.how || null });
-const depDone = dep.id ? await waitTx(dep.id, ['completed']) : null;
+console.log('    deposit answer:', JSON.stringify(dep).slice(0, 900));
+const depDone = dep.id ? await waitTx(dep.id, ['completed'], 60000) : null;
+if (KYC) console.log('    customer:', JSON.stringify(await json(`${KYC}/customer?account=${sup.publicKey()}&type=sep6-deposit`, { headers: H }).catch((e) => String(e))).slice(0, 900));
 const bal = async () => (await horizon.loadAccount(sup.publicKey())).balances.find((b) => b.asset_code === 'SRT')?.balance || '0';
 log('Test deposit status', { status: depDone?.status || 'none', srt_balance: await bal(), tx: depDone?.stellar_transaction_id ? `${EXPERT}/tx/${depDone.stellar_transaction_id}` : null });
 
 // 6. Cash out: withdraw SRT to the (simulated) bank account (SEP-6 withdraw).
-const have = Number(await bal());
-if (have <= 0) throw new Error('no SRT arrived, so there is nothing to cash out');
-const amount = Number(lim(info.withdraw?.SRT, Math.min(have, 5))).toFixed(2);
-const wd = await json(`${SEP6}/withdraw?${new URLSearchParams(withType({ asset_code: 'SRT', account: sup.publicKey(), amount, dest: '0123456789', dest_extra: '058' }, info.withdraw?.SRT))}`, { headers: H });
+// If the test deposit didn't arrive, cash out test XLM instead (the anchor lists it too).
+const useSrt = Number(await bal()) > 0;
+const code = useSrt ? 'SRT' : 'native';
+const wAsset = useSrt ? asset : S.Asset.native();
+const amount = Number(lim(info.withdraw?.[code], 5)).toFixed(2);
+const wd = await json(`${SEP6}/withdraw?${new URLSearchParams(withType({ asset_code: code, account: sup.publicKey(), amount, dest: '0123456789', dest_extra: '058' }, info.withdraw?.[code]))}`, { headers: H });
+console.log('    withdraw answer:', JSON.stringify(wd).slice(0, 900));
 const memo = wd.memo_type === 'hash' ? S.Memo.hash(Buffer.from(wd.memo, 'base64').toString('hex'))
   : wd.memo_type === 'id' ? S.Memo.id(String(wd.memo)) : wd.memo ? S.Memo.text(String(wd.memo)) : null;
-const payTx = await submit([S.Operation.payment({ destination: wd.account_id, asset, amount })], memo);
-log(`Supplier sent ${amount} SRT to the anchor to cash out to its bank`, { id: wd.id, tx: payTx });
+const payTx = await submit([S.Operation.payment({ destination: wd.account_id, asset: wAsset, amount })], memo);
+log(`Supplier sent ${amount} ${useSrt ? 'SRT' : 'test XLM'} to the anchor to cash out to its bank`, { id: wd.id, tx: payTx });
 const wdDone = await waitTx(wd.id, ['completed']);
 log('Cash-out status at the anchor', { status: wdDone?.status, amount_out: wdDone?.amount_out || null, srt_left: await bal() });
 
-const out = { ran_at: new Date().toISOString(), anchor: ANCHOR, note: 'Stellar test anchor and its test asset SRT; the bank is simulated. No real money or naira.', supplier: sup.publicKey(), cashed_out: wdDone?.status === 'completed', steps };
+const out = { ran_at: new Date().toISOString(), anchor: ANCHOR, asset_cashed_out: useSrt ? 'SRT' : 'XLM', note: 'Stellar test anchor with test assets; the bank is simulated. No real money or naira.', supplier: sup.publicKey(), cashed_out: wdDone?.status === 'completed', steps };
 fs.writeFileSync(path.join(ROOT, 'deployments/anchor-cashout.json'), JSON.stringify(out, null, 2));
 console.log(out.cashed_out ? 'CASH-OUT COMPLETED' : 'CASH-OUT NOT COMPLETED: ' + wdDone?.status);
 if (!out.cashed_out) process.exit(1);
