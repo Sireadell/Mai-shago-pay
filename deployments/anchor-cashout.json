@@ -1,7 +1,7 @@
 {
-  "ran_at": "2026-12-15T16:49:15.149Z",
+  "ran_at": "2026-12-15T16:57:11.877Z",
   "anchor": "https://testanchor.stellar.org",
-  "supplier": "GAL4U5VSDOIC4O473FPR3KJZNPUESODJOPCNDPENSTOHLZDSP5DYYIFI",
+  "supplier": "GCTZH65O47RDUOEV6PIGTHFLYZWLVHVZIFFQDS6TA3X3NYAV5KSSNSMQ",
   "cashed_out": false,
   "stopped_at": "the test anchor never gave a cash-out address",
   "steps": [
@@ -14,15 +14,15 @@
     },
     {
       "what": "Supplier wallet opened and trusts the anchor's test asset",
-      "supplier": "GAL4U5VSDOIC4O473FPR3KJZNPUESODJOPCNDPENSTOHLZDSP5DYYIFI",
-      "tx": "https://stellar.expert/explorer/testnet/tx/76031c663cbc7d042f09b8eb1756a626d5c563b4f1737a3b89fa0f26b2df6229"
+      "supplier": "GCTZH65O47RDUOEV6PIGTHFLYZWLVHVZIFFQDS6TA3X3NYAV5KSSNSMQ",
+      "tx": "https://stellar.expert/explorer/testnet/tx/560e81b932ec542a9f9ade01fb05cf5a04b41c9d28597cb768b1f53238750341"
     },
     {
       "what": "Supplier signed in to the anchor with its wallet key (SEP-10)"
     },
     {
       "what": "Supplier sent its (test) bank details to the anchor (SEP-12)",
-      "customer": "76c6a8f7-46c3-4b7c-a17f-e1005252a05c"
+      "customer": "00856282-f0ce-40b3-94da-eb2e41060d2d"
     },
     {
       "what": "Read what the anchor can do (SEP-6 info)",
@@ -39,7 +39,7 @@
     },
     {
       "what": "Asked the anchor for a test deposit of 10 SRT",
-      "id": "388b6533-795e-4a63-bcc4-01644d9c98c2",
+      "id": "0ffebdc6-aced-4a0c-9515-06ca969057c5",
       "how": "Check the transaction for more information about how to deposit."
     },
     {
@@ -47,6 +47,10 @@
       "status": "incomplete",
       "srt_balance": "0.0000000",
       "tx": null
+    },
+    {
+      "what": "Direct cash-out stalled, so the supplier opened the anchor's cash-out page (SEP-24)",
+      "id": "d3c5450d-9b0c-43c2-805b-9244f04be0df"
     }
   ]
 }
