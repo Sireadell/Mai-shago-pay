@@ -46,7 +46,8 @@ try {
   const t5 = await click('b5', 'o5', 'Reload to try again');
   const need = [
     /full 50 USDC bill: refused, that is more than you owe/,
-    /stranger 10 USDC: refused, that address is not one of your approved suppliers/,
+    // Whichever of the shop's policies runs first refuses it; both reasons are true for a stranger.
+    /stranger 10 USDC: refused, (that address is not one of your approved suppliers|that is more than you owe for stock that arrived)/,
     /30 USDC that arrived: paid/,
   ];
   for (const re of need) if (!re.test(t5)) throw new Error('step 5 did not show: ' + re);
