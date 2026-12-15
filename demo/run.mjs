@@ -14,11 +14,13 @@ const deployed = JSON.parse(fs.readFileSync(process.argv[2] || 'deployments/test
 const SHOP_WASM = process.argv[3] || 'target/wasm32v1-none/release/shop_account.wasm';
 const IC = deployed.contracts?.invoice_credit?.contract_id;
 const AL = deployed.contracts?.supplier_allowlist?.contract_id;
-if (!/^C[A-Z0-9]{55}$/.test(IC) || !/^C[A-Z0-9]{55}$/.test(AL)) throw new Error('contract ids not found in deployments file');
+const SC = deployed.contracts?.spending_cap?.contract_id;
+if (![IC, AL, SC].every((c) => /^C[A-Z0-9]{55}$/.test(c ?? ''))) throw new Error('contract ids not found in deployments file');
 
 const USDC = 10_000_000n; // 7 decimals
 const ERRORS = {
   3205: 'supplier is not on the approved list',
+  3221: "over the agent's 100 USDC daily limit",
   3309: 'more than the shop owes for goods that arrived',
   3312: 'no confirmed delivery to pay for',
   3310: 'no invoice to pay',
@@ -158,7 +160,7 @@ async function asShop({ relayer, shop, signer, ruleId, contract, fn, args }) {
     for (const ev of sim.events ?? []) {
       const j = typeof ev === 'string' ? '' : JSON.stringify(ev.toJson(), (k, v) => (typeof v === 'bigint' ? v.toString() : v));
       const m = /"error":\{"contract":(\d+)\}/.exec(j);
-      if (m && (j.includes(IC) || j.includes(AL))) { code = m[1]; break; }
+      if (m && [IC, AL, SC].some((c) => j.includes(c))) { code = m[1]; break; }
     }
     return { refused: sim.error, code };
   }
@@ -203,7 +205,7 @@ const shop = (await soroban(relayer, Operation.createCustomContract({
 log('shop account', shop);
 await call(issuer, sac, 'mint', [addr(shop), i128(1000n * USDC)]);
 
-log('owner gives the agent a payment key, limited by both policies');
+log('owner gives the agent a payment key, limited by all three policies');
 const rule = await asShop({
   relayer, shop, signer: owner, ruleId: 0, contract: shop, fn: 'add_context_rule',
   args: [
@@ -214,12 +216,13 @@ const rule = await asShop({
     map([
       [addr(IC), struct({ receipt_confirmer: xdr.ScVal.scvVoid() })],
       [addr(AL), struct({ suppliers: vec([addr(supplier.publicKey())]) })],
+      [addr(SC), struct({ spending_limit: i128(100n * USDC), period_ledgers: u32(17280) })],
     ]),
   ],
 });
 if (!rule.hash) throw new Error('add_context_rule refused: ' + rule.refused);
 const agentRule = Number(rule.value.id);
-step('Owner lets the agent pay, only through both policies', rule, 'allowed');
+step('Owner lets the agent pay, only through all three policies (100 USDC a day at most)', rule, 'allowed');
 
 const owner_ = (fn, args) => asShop({ relayer, shop, signer: owner, ruleId: 0, contract: IC, fn, args });
 const pays = (to, amount) => asShop({
@@ -245,6 +248,9 @@ step('Owner orders 50 USDC of sugar', po2, 'allowed');
 const inv2 = await call(supplier, IC, 'record_invoice', [addr(shop), addr(sp), u32(po2.value), i128(50n * USDC), u64(due), str('sugar, 5 bags')]);
 step('Supplier bills 50 USDC before the sugar arrives', inv2, 'allowed');
 step('Agent tries to pay for sugar nobody has counted', await pays(sp, 50n * USDC), 'refused', 3309);
+const conf2 = await owner_('confirm_invoice', [addr(shop), u32(inv2.value), i128(50n * USDC)]);
+step('Owner confirms all 5 bags of sugar arrived', conf2, 'allowed');
+step('Agent tries to pay the 50 USDC sugar bill, which would pass today\'s limit', await pays(sp, 50n * USDC), 'refused', 3221);
 
 const bal = async (who) => Number(BigInt((await (async () => {
   const t = await build(relayer, Operation.invokeContractFunction({ contract: sac, function: 'balance', args: [addr(who)] }));
@@ -262,7 +268,7 @@ const out = {
   test_usdc: { id: sac, issuer: issuer.publicKey() },
   owner: owner.publicKey(), agent: agent.publicKey(), supplier: sp, stranger: stranger.publicKey(),
   agent_rule_id: agentRule,
-  policies: { invoice_credit: IC, supplier_allowlist: AL },
+  policies: { invoice_credit: IC, supplier_allowlist: AL, spending_cap: SC },
   steps, balances_usdc: balances,
 };
 fs.mkdirSync('deployments', { recursive: true });
