@@ -15,7 +15,8 @@ const SHOP_WASM = process.argv[3] || 'target/wasm32v1-none/release/shop_account.
 const IC = deployed.contracts?.invoice_credit?.contract_id;
 const AL = deployed.contracts?.supplier_allowlist?.contract_id;
 const SC = deployed.contracts?.spending_cap?.contract_id;
-if (![IC, AL, SC].every((c) => /^C[A-Z0-9]{55}$/.test(c ?? ''))) throw new Error('contract ids not found in deployments file');
+const VF = deployed.contracts?.ed25519_verifier?.contract_id;
+if (![IC, AL, SC, VF].every((c) => /^C[A-Z0-9]{55}$/.test(c ?? ''))) throw new Error('contract ids not found in deployments file');
 
 const USDC = 10_000_000n; // 7 decimals
 const ERRORS = {
@@ -49,6 +50,8 @@ const map = (pairs) =>
       .map(({ k, v }) => new xdr.ScMapEntry({ key: k, val: v })),
   );
 const delegated = (g) => vec([sym('Delegated'), addr(g)]);
+// An Ed25519 key checked by our verifier contract: it needs no Stellar account.
+const external = (kp) => vec([sym('External'), addr(VF), xdr.ScVal.scvBytes(kp.rawPublicKey())]);
 
 // ---------- network helpers ----------
 async function fund(kp) {
@@ -129,30 +132,14 @@ async function asShop({ relayer, shop, signer, ruleId, contract, fn, args }) {
     // The 32 bytes the network hands to the shop's __check_auth.
     const payload = Buffer.from(hash(S.buildAuthorizationEntryPreimage(e, exp, NET).toXdr()));
     const digest = struct({ account: addr(shop), context_rule_ids: vec(ids.map(u32)), signature_payload: xdr.ScVal.scvBytes(payload) });
+    // The key signs sha256 of the digest's XDR; the verifier contract checks it.
+    const signed = signer.sign(crypto.createHash('sha256').update(digest.toXDR()).digest());
     const sig = struct({
       context_rule_ids: vec(ids.map(u32)),
-      signers: map([[delegated(signer.publicKey()), xdr.ScVal.scvBytes(Buffer.alloc(0))]]),
+      signers: map([[external(signer), xdr.ScVal.scvBytes(signed)]]),
     });
     out.push(await S.authorizeEntry(e, async () => ({ signatureScVal: sig }), exp, NET));
-    const nested = new xdr.SorobanAuthorizationEntry({
-      credentials: xdr.SorobanCredentials.sorobanCredentialsAddress(new xdr.SorobanAddressCredentials({
-        address: Address.fromString(signer.publicKey()).toScAddress(),
-        nonce: BigInt.asIntN(64, crypto.randomBytes(8).readBigUInt64BE()),
-        signatureExpirationLedger: 0,
-        signature: xdr.ScVal.scvVoid(),
-      })),
-      rootInvocation: new xdr.SorobanAuthorizedInvocation({
-        function: xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeContractFn(new xdr.InvokeContractArgs({
-          contractAddress: Address.fromString(shop).toScAddress(),
-          functionName: '__check_auth',
-          args: [digest],
-        })),
-        subInvocations: [],
-      }),
-    });
-    out.push(await S.authorizeEntry(nested, signer, exp, NET));
-  }
-  const t = await build(relayer, op(out));
+  }  const t = await build(relayer, op(out));
   const sim = await server.simulateTransaction(t, undefined, 'enforce');
   if (rpc.Api.isSimulationError(sim)) {
     // Find which shop rule said no: the first contract error the policies raised.
@@ -160,7 +147,7 @@ async function asShop({ relayer, shop, signer, ruleId, contract, fn, args }) {
     for (const ev of sim.events ?? []) {
       const j = typeof ev === 'string' ? '' : JSON.stringify(ev.toJson(), (k, v) => (typeof v === 'bigint' ? v.toString() : v));
       const m = /"error":\{"contract":(\d+)\}/.exec(j);
-      if (m && [IC, AL, SC].some((c) => j.includes(c))) { code = m[1]; break; }
+      if (m && [IC, AL, SC, VF].some((c) => j.includes(c))) { code = m[1]; break; }
     }
     return { refused: sim.error, code };
   }
@@ -204,7 +191,7 @@ const shop = (await soroban(relayer, Operation.createCustomContract({
   address: Address.fromString(relayer.publicKey()),
   wasmHash: Buffer.from(wasmHash),
   salt: crypto.randomBytes(32),
-  constructorArgs: [delegated(owner.publicKey())],
+  constructorArgs: [external(owner)],
 }))).value;
 log('shop account', shop);
 await call(issuer, sac, 'mint', [addr(shop), i128(1000n * USDC)]);
@@ -216,7 +203,7 @@ const rule = await asShop({
     vec([sym('CallContract'), addr(sac)]),
     str('agent pays suppliers'),
     xdr.ScVal.scvVoid(),
-    vec([delegated(agent.publicKey())]),
+    vec([external(agent)]),
     map([
       [addr(IC), struct({ receipt_confirmer: xdr.ScVal.scvVoid() })],
       [addr(AL), struct({ suppliers: vec([addr(supplier.publicKey())]) })],
@@ -290,7 +277,7 @@ const out = {
   test_usdc: { id: sac, issuer: issuer.publicKey() },
   owner: owner.publicKey(), agent: agent.publicKey(), supplier: sp, stranger: stranger.publicKey(),
   agent_rule_id: agentRule,
-  policies: { invoice_credit: IC, supplier_allowlist: AL, spending_cap: SC },
+  policies: { invoice_credit: IC, supplier_allowlist: AL, spending_cap: SC }, ed25519_verifier: VF,
   steps, balances_usdc: balances, no_xlm: noXlm,
 };
 fs.mkdirSync('deployments', { recursive: true });
