@@ -199,7 +199,7 @@ const rule = await asShop({
   relayer, shop, signer: owner, ruleId: 0, contract: shop, fn: 'add_context_rule',
   args: [
     vec([sym('CallContract'), addr(sac)]),
-    str('agent pays approved suppliers'),
+    str('agent pays suppliers'),
     xdr.ScVal.scvVoid(),
     vec([delegated(agent.publicKey())]),
     map([
