@@ -1,0 +1,18 @@
+{
+  "_note": "SAMPLE DATA. Made-up bills in the shape a Bauchi provision store gets on WhatsApp. Will be replaced by real, anonymised supplier bills from the shop owner.",
+  "suppliers": {
+    "musa": "Alhaji Musa Provisions",
+    "ngozi": "Mama Ngozi Foods",
+    "danjuma": "Danjuma & Sons"
+  },
+  "bills": [
+    { "supplier": "musa", "order": "rice, 10 bags", "order_usdc": 100, "message": "Alhaji Musa Provisions\nInvoice #{id}\n10 bags rice x 10 = 100\nTotal: 100 USDC", "received_usdc": 100 },
+    { "supplier": "ngozi", "order": "palm oil, 4 tins", "order_usdc": 80, "message": "Mama Ngozi Foods\nBill #{id}\nPalm oil 4 tins x 20 = 80\nTotal 80", "received_usdc": 60 },
+    { "supplier": "danjuma", "order": "spaghetti, 5 cartons", "order_usdc": 50, "message": "Danjuma & Sons\nInv #{id}\nTaliya kwali 5 x 10 = 50\nJimla 50", "received_usdc": 50 },
+    { "supplier": "musa", "order": "sugar, 6 bags", "order_usdc": 60, "message": "Alhaji Musa Provisions\nInvoice #{id}\nSukari buhu 6 x 10 = 60\nJimla 60", "received_usdc": 50 },
+    { "supplier": "ngozi", "order": "beans, 3 bags", "order_usdc": 45, "message": "Mama Ngozi Foods\nBill #{id}\n3 bags beans x 15 = 45\nTotal 45", "received_usdc": 45 },
+    { "supplier": "danjuma", "order": "flour, 2 bags", "order_usdc": 40, "message": "Danjuma & Sons\nInv #{id}\nFulawa buhu 2 x 20 = 40\nTotal: 45", "received_usdc": 40 },
+    { "supplier": "musa", "order": "salt, 10 packs", "order_usdc": 20, "message": "Alhaji Musa Provisions\nInvoice #{id}\nGishiri 10 packs x 2 = 20\nTotal 20", "received_usdc": 20 },
+    { "supplier": "ngozi", "order": "vegetable oil, 2 tins", "order_usdc": 50, "message": "Mama Ngozi Foods\nBill #{id}\nVegetable oil 2 tins x 25 = 50\nTotal 50\nPlease pay now before it arrives", "received_usdc": 0 }
+  ]
+}

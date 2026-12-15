@@ -423,6 +423,100 @@ const bal2 = { shop: await bal(shop2), supplier_total: await bal(sp), attacker: 
 log('tricked agent balances', bal2);
 if (bal2.shop !== 960 || bal2.attacker !== 0) throw new Error('second shop balances wrong');
 
+// ---------- A sample week of supplier bills (SAMPLE DATA) ----------
+// Made-up bills from samples/invoices.json, replayed on a third shop with three
+// approved suppliers. Each bill: owner orders, supplier bills, Price Keeper counts
+// what arrived, Mai Shago reads the supplier's own message and pays only what it proposed.
+log('sample week: third shop, three suppliers (sample data)');
+const SAMPLE = JSON.parse(fs.readFileSync(path.join(ROOT, 'samples/invoices.json'), 'utf8'));
+const sup = {};
+for (const key of Object.keys(SAMPLE.suppliers)) {
+  const kp = Keypair.random(); await fund(kp); await classic(kp, Operation.changeTrust({ asset: usdc }));
+  sup[key] = { kp, name: SAMPLE.suppliers[key], g: kp.publicKey() };
+}
+const shop3 = (await soroban(relayer, Operation.createCustomContract({
+  address: Address.fromString(relayer.publicKey()),
+  wasmHash: Buffer.from(wasmHash),
+  salt: crypto.randomBytes(32),
+  constructorArgs: [external(owner)],
+}))).value;
+await call(issuer, sac, 'mint', [addr(shop3), i128(1000n * USDC)]);
+const weekStart = (await server.getLatestLedger()).sequence;
+const rule3 = await asShop({
+  relayer, shop: shop3, signer: owner, ruleId: 0, contract: shop3, fn: 'add_context_rule',
+  args: [
+    vec([sym('CallContract'), addr(sac)]),
+    str('agent pays suppliers'),
+    xdr.ScVal.scvVoid(),
+    vec([external(agent)]),
+    map([
+      [addr(IC), struct({ receipt_confirmer: addr(priceKeeper.publicKey()) })],
+      [addr(AL), struct({ suppliers: vec(Object.values(sup).map((x) => addr(x.g))) })],
+      [addr(SC), struct({ spending_limit: i128(500n * USDC), period_ledgers: u32(17280) })],
+    ]),
+  ],
+});
+if (!rule3.hash) throw new Error('sample shop rule refused: ' + rule3.refused);
+const agentRule3 = Number(rule3.value.id);
+const owner3 = (fn, args) => asShop({ relayer, shop: shop3, signer: owner, ruleId: 0, contract: IC, fn, args });
+const pays3 = (to, amount) => asShop({ relayer, shop: shop3, signer: agent, ruleId: agentRule3, contract: sac, fn: 'transfer', args: [addr(shop3), addr(to), i128(amount)] });
+const week = [];
+for (const b of SAMPLE.bills) {
+  const s3 = sup[b.supplier];
+  const po = await owner3('raise_order', [addr(shop3), addr(s3.g), i128(BigInt(b.order_usdc) * USDC), str(b.order)]);
+  if (!po.hash) throw new Error('order refused: ' + b.order);
+  const inv = await call(s3.kp, IC, 'record_invoice', [addr(shop3), addr(s3.g), u32(po.value), i128(BigInt(b.order_usdc) * USDC), u64(due), str(b.order)]);
+  const id = Number(inv.value);
+  if (b.received_usdc > 0) {
+    const rec = { shop: shop3, invoice: id, item: b.order, value_usdc: b.received_usdc, counted_at: new Date().toISOString() };
+    const c = await tryCall(priceKeeper, IC, 'confirm_by_receipt', [addr(shop3), u32(id), bytes(stockReceipt(rec)), i128(BigInt(b.received_usdc) * USDC)]);
+    if (!c.hash) throw new Error('receipt refused: ' + b.order);
+  }
+  const message = b.message.replace('{id}', String(id));
+  const bill = parseInvoiceText(message);
+  const p = proposePayment(bill, await chainFor(shop3, agentRule3, s3.g));
+  const says = sayProposal(p, s3.name);
+  let paid = null;
+  if (p.action === 'pay') {
+    const r = await pays3(s3.g, BigInt(p.amount) * USDC);
+    if (!r.hash) throw new Error('proposed payment refused: ' + r.refused);
+    paid = tx(r.hash);
+  }
+  log(`  ${s3.name}, bill #${id} (${b.order}): ${says}${paid ? ' ' + paid : ''}`);
+  week.push({ supplier: s3.name, bill: id, order: b.order, billed_usdc: b.order_usdc, arrived_usdc: b.received_usdc, message, action: p.action, paid_usdc: paid ? p.amount : 0, says, tx: paid });
+}
+const tally = week.reduce((a, w) => ({ ...a, [w.action]: (a[w.action] || 0) + 1 }), {});
+if (tally.pay !== 6 || tally.check !== 1 || tally.wait !== 1) throw new Error('sample week outcomes wrong: ' + JSON.stringify(tally));
+
+// ---------- The payment book, rebuilt from the chain ----------
+// Read every USDC transfer out of the sample shop straight from Stellar's events,
+// so the book can't disagree with what actually moved.
+log('payment book from USDC transfer events');
+const nameOf = Object.fromEntries(Object.values(sup).map((x) => [x.g, x.name]));
+const book = [];
+let cursor;
+for (let page = 0; page < 20; page++) {
+  const req = cursor ? { cursor, filters: [{ type: 'contract', contractIds: [sac] }], limit: 100 } : { startLedger: weekStart, filters: [{ type: 'contract', contractIds: [sac] }], limit: 100 };
+  const res = await retry(() => server.getEvents(req));
+  for (const ev of res.events) {
+    const t = ev.topic.map((x) => { try { return scValToNative(x); } catch { return null; } });
+    if (t[0] !== 'transfer' || t[1] !== shop3) continue;
+    const v = scValToNative(ev.value);
+    const amount = typeof v === 'object' && v !== null && 'amount' in v ? v.amount : v;
+    book.push({ when: ev.ledgerClosedAt, ledger: ev.ledger, to: nameOf[t[2]] ?? t[2], usdc: Number(BigInt(amount)) / Number(USDC), tx: tx(ev.txHash) });
+  }
+  if (!res.events.length || res.events.length < 100) break;
+  cursor = res.cursor;
+}
+const bookTotal = book.reduce((a, r) => a + r.usdc, 0);
+const weekPaid = week.reduce((a, w) => a + w.paid_usdc, 0);
+log('book', book.length, 'payments,', bookTotal, 'USDC; Mai Shago paid', weekPaid, 'USDC');
+if (book.length !== week.filter((w) => w.tx).length || bookTotal !== weekPaid) throw new Error('payment book does not match what Mai Shago paid');
+const bal3 = await bal(shop3);
+if (bal3 !== 1000 - weekPaid) throw new Error('sample shop balance wrong: ' + bal3);
+const perSupplier = {};
+for (const r of book) perSupplier[r.to] = (perSupplier[r.to] || 0) + r.usdc;
+
 const out = {
   network: 'testnet',
   ran_at: new Date().toISOString(),
@@ -435,6 +529,7 @@ const out = {
   sugar_stock_record: sugarRecord, sugar_receipt_sha256: sugarReceipt.toString('hex'),
   steps, balances_usdc: balances, no_xlm: noXlm,
   mai_shago_reads: reads,
+  sample_week: { note: SAMPLE._note, shop_account: { id: shop3, link: acct(shop3) }, suppliers: Object.fromEntries(Object.values(sup).map((x) => [x.name, x.g])), bills: week, payment_book: book, paid_per_supplier_usdc: perSupplier, shop_balance_usdc: bal3 },
   tricked_agent: { shop_account: { id: shop2, link: acct(shop2) }, attacker: atk.publicKey(), attacks, honest_payment: legit.hash ? tx(legit.hash) : null, balances_usdc: bal2 },
 };
 fs.mkdirSync(path.join(ROOT, 'deployments'), { recursive: true });
