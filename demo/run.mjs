@@ -58,11 +58,21 @@ async function fund(kp) {
   throw new Error('friendbot failed');
 }
 
+// The public testnet RPC drops a request now and then; retry those.
+async function retry(f, tries = 5) {
+  for (let i = 1; ; i++) {
+    try { return await f(); } catch (e) {
+      if (i >= tries || !/fetch failed|ECONNRESET|socket|timeout|503|502/i.test(String(e?.message ?? e))) throw e;
+      await new Promise((s) => setTimeout(s, 2000 * i));
+    }
+  }
+}
+
 async function submit(t) {
-  const sent = await server.sendTransaction(t);
+  const sent = await retry(() => server.sendTransaction(t)); // same signed tx, so a resend is harmless
   if (sent.status === 'ERROR') throw new Error(`send failed: ${sent.errorResult?.toXDR?.('base64') ?? sent.status}`);
   for (let i = 0; i < 60; i++) {
-    const got = await server.getTransaction(sent.hash);
+    const got = await retry(() => server.getTransaction(sent.hash));
     if (got.status === 'SUCCESS') return { hash: sent.hash, value: got.returnValue ? scValToNative(got.returnValue) : undefined };
     if (got.status === 'FAILED') throw new Error(`tx ${sent.hash} failed`);
     await new Promise((s) => setTimeout(s, 2000));
