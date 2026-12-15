@@ -72,12 +72,12 @@ log('Supplier signed in to the anchor with its wallet key (SEP-10)');
 
 // 4. SEP-12: the anchor's know-your-customer details. Test values only.
 if (KYC) {
-  const form = new URLSearchParams({
+  const form = {
     account: sup.publicKey(), first_name: 'Test', last_name: 'Supplier', email_address: 'test-supplier@example.com',
-    bank_number: '058', bank_account_number: '0123456789', type: 'sep6-withdraw',
-  });
+    bank_number: '058', bank_account_number: '0123456789',
+  };
   try {
-    const k = await json(`${KYC}/customer`, { method: 'PUT', headers: { ...H, 'Content-Type': 'application/x-www-form-urlencoded' }, body: form });
+    const k = await json(`${KYC}/customer`, { method: 'PUT', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
     log('Supplier sent its (test) bank details to the anchor (SEP-12)', { customer: k.id || null });
   } catch (e) { log('Anchor did not take bank details by SEP-12', { note: String(e.message).slice(0, 200) }); }
 }
@@ -85,6 +85,14 @@ if (KYC) {
 // 5. Get SRT: deposit from the anchor's simulated bank (SEP-6).
 const info = await json(`${SEP6}/info`);
 log('Read what the anchor can do (SEP-6 info)', { deposit: Object.keys(info.deposit || {}), withdraw: Object.keys(info.withdraw || {}) });
+console.log('    SRT deposit:', JSON.stringify(info.deposit?.SRT), 'withdraw:', JSON.stringify(info.withdraw?.SRT));
+const lim = (x, want) => {
+  const lo = Number(x?.min_amount || 0), hi = Number(x?.max_amount || want);
+  return String(Math.max(lo, Math.min(hi, want)));
+};
+const depAmount = lim(info.deposit?.SRT, 10);
+const pickType = (x) => { const t = Object.keys(x?.types || {}); return t.includes('bank_account') ? 'bank_account' : t[0]; };
+const withType = (p, x) => { const t = pickType(x); if (t) p.type = t; return p; };
 async function waitTx(id, until, ms = 240000) {
   const t0 = Date.now(); let last;
   while (Date.now() - t0 < ms) {
@@ -95,8 +103,8 @@ async function waitTx(id, until, ms = 240000) {
   }
   return last;
 }
-const dep = await json(`${SEP6}/deposit?${new URLSearchParams({ asset_code: 'SRT', account: sup.publicKey(), amount: '100', type: 'bank_account' })}`, { headers: H });
-log('Asked the anchor for a test deposit of 100 SRT', { id: dep.id || null, how: dep.how || null });
+const dep = await json(`${SEP6}/deposit?${new URLSearchParams(withType({ asset_code: 'SRT', account: sup.publicKey(), amount: depAmount }, info.deposit?.SRT))}`, { headers: H });
+log(`Asked the anchor for a test deposit of ${depAmount} SRT`, { id: dep.id || null, how: dep.how || null });
 const depDone = dep.id ? await waitTx(dep.id, ['completed']) : null;
 const bal = async () => (await horizon.loadAccount(sup.publicKey())).balances.find((b) => b.asset_code === 'SRT')?.balance || '0';
 log('Test deposit status', { status: depDone?.status || 'none', srt_balance: await bal(), tx: depDone?.stellar_transaction_id ? `${EXPERT}/tx/${depDone.stellar_transaction_id}` : null });
@@ -104,8 +112,8 @@ log('Test deposit status', { status: depDone?.status || 'none', srt_balance: awa
 // 6. Cash out: withdraw SRT to the (simulated) bank account (SEP-6 withdraw).
 const have = Number(await bal());
 if (have <= 0) throw new Error('no SRT arrived, so there is nothing to cash out');
-const amount = Math.min(have, 60).toFixed(2);
-const wd = await json(`${SEP6}/withdraw?${new URLSearchParams({ asset_code: 'SRT', account: sup.publicKey(), amount, type: 'bank_account', dest: '0123456789', dest_extra: '058' })}`, { headers: H });
+const amount = Number(lim(info.withdraw?.SRT, Math.min(have, 5))).toFixed(2);
+const wd = await json(`${SEP6}/withdraw?${new URLSearchParams(withType({ asset_code: 'SRT', account: sup.publicKey(), amount, dest: '0123456789', dest_extra: '058' }, info.withdraw?.SRT))}`, { headers: H });
 const memo = wd.memo_type === 'hash' ? S.Memo.hash(Buffer.from(wd.memo, 'base64').toString('hex'))
   : wd.memo_type === 'id' ? S.Memo.id(String(wd.memo)) : wd.memo ? S.Memo.text(String(wd.memo)) : null;
 const payTx = await submit([S.Operation.payment({ destination: wd.account_id, asset, amount })], memo);
