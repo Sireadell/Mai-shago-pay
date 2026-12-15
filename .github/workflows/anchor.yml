@@ -26,6 +26,9 @@ jobs:
       - name: Install
         working-directory: demo
         run: npm ci
+      - name: Install the browser driver (for the anchor's web flow)
+        working-directory: web
+        run: npm ci
       - name: Cash out through the test anchor
         run: node demo/anchor.mjs
       - name: Save the result

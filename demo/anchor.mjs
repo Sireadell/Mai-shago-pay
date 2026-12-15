@@ -134,6 +134,52 @@ if (!wd.account_id) {
     await sleep(6000);
   }
   if (!wd.account_id) {
+    // Fall back to the anchor's web flow (SEP-24), driven in headless Chrome.
+    const SEP24 = get('TRANSFER_SERVER_SEP0024');
+    if (SEP24) {
+      const it = await json(`${SEP24}/transactions/withdraw/interactive`, {
+        method: 'POST', headers: { ...H, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ asset_code: code, account: sup.publicKey(), amount }),
+      });
+      log('Direct cash-out stalled, so the supplier opened the anchor\'s cash-out page (SEP-24)', { id: it.id });
+      const { default: puppeteer } = await import('../web/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js');
+      const browser = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+      const page = await browser.newPage();
+      await page.goto(it.url, { waitUntil: 'networkidle2', timeout: 60000 });
+      const dump = async (tag) => console.log(`    page ${tag}:`, JSON.stringify(await page.evaluate(() => ({
+        text: document.body.innerText.slice(0, 600),
+        inputs: [...document.querySelectorAll('input,select')].map((i) => [i.name || i.id, i.type, i.value]),
+        buttons: [...document.querySelectorAll('button')].map((b) => b.innerText.trim()),
+      }))));
+      for (let round = 0; round < 4; round++) {
+        await dump(round);
+        const did = await page.evaluate((amt) => {
+          for (const i of document.querySelectorAll('input')) {
+            if (/amount/i.test(i.name + i.id + (i.placeholder || '')) && !i.value) {
+              const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+              set.call(i, amt); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+          }
+          const b = [...document.querySelectorAll('button')].find((x) => /submit|continue|confirm|next|withdraw/i.test(x.innerText) && !x.disabled);
+          if (b) { b.click(); return b.innerText.trim(); }
+          return null;
+        }, amount);
+        console.log('    pressed:', did);
+        if (!did) break;
+        await sleep(5000);
+      }
+      await browser.close();
+      const t0 = Date.now();
+      while (Date.now() - t0 < 120000) {
+        const t = (await json(`${SEP24}/transaction?id=${it.id}`, { headers: H })).transaction;
+        console.log('    web withdrawal', t.status, t.withdraw_anchor_account ? 'has address' : '');
+        if (t.withdraw_anchor_account) { wd.id = it.id; wd.sep24 = true; wd.account_id = t.withdraw_anchor_account; wd.memo = t.withdraw_memo; wd.memo_type = t.withdraw_memo_type; break; }
+        if (/error|expired/.test(t.status)) break;
+        await sleep(6000);
+      }
+    }
+  }
+  if (!wd.account_id) {
     const out = { ran_at: new Date().toISOString(), anchor: ANCHOR, supplier: sup.publicKey(), cashed_out: false, stopped_at: 'the test anchor never gave a cash-out address', steps };
     fs.writeFileSync(path.join(ROOT, 'deployments/anchor-cashout.json'), JSON.stringify(out, null, 2));
     console.log('CASH-OUT NOT COMPLETED: anchor gave no address'); process.exit(1);
@@ -143,7 +189,9 @@ const memo = wd.memo_type === 'hash' ? S.Memo.hash(Buffer.from(wd.memo, 'base64'
   : wd.memo_type === 'id' ? S.Memo.id(String(wd.memo)) : wd.memo ? S.Memo.text(String(wd.memo)) : null;
 const payTx = await submit([S.Operation.payment({ destination: wd.account_id, asset: wAsset, amount })], memo);
 log(`Supplier sent ${amount} ${useSrt ? 'SRT' : 'test XLM'} to the anchor to cash out to its bank`, { id: wd.id, tx: payTx });
-const wdDone = await waitTx(wd.id, ['completed']);
+const wdDone = wd.sep24
+  ? await (async () => { const t0 = Date.now(); let t; while (Date.now() - t0 < 240000) { t = (await json(`${get('TRANSFER_SERVER_SEP0024')}/transaction?id=${wd.id}`, { headers: H })).transaction; console.log('    web withdrawal', t.status); if (t.status === 'completed' || /error|expired|refunded/.test(t.status)) break; await sleep(6000); } return t; })()
+  : await waitTx(wd.id, ['completed']);
 log('Cash-out status at the anchor', { status: wdDone?.status, amount_out: wdDone?.amount_out || null, srt_left: await bal() });
 
 const out = { ran_at: new Date().toISOString(), anchor: ANCHOR, asset_cashed_out: useSrt ? 'SRT' : 'XLM', note: 'Stellar test anchor with test assets; the bank is simulated. No real money or naira.', supplier: sup.publicKey(), cashed_out: wdDone?.status === 'completed', steps };
