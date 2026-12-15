@@ -8,9 +8,24 @@ Why small shops: in Nigeria 31.6% of firms pay for stock with supplier or custom
 
 Entry for **Stellar Hacks: Full Orbit** (Dec 2026). Work in progress: this README only claims what is in the repo today.
 
+## How it works
+
+1. **Order.** The owner raises a purchase order for a supplier from the shop's smart account.
+2. **Invoice.** The supplier records an invoice against that order on-chain. It can never bill more than was ordered.
+3. **Receipt.** When the stock arrives, the owner (or Price Keeper, the shop's stock app) confirms how much actually came. One delivery receipt confirms one invoice.
+4. **Pay.** Mai Shago's agent key can now pay that supplier in USDC, up to the lowest of ordered, invoiced and received. Every other payment fails inside the smart account, whatever the agent was told.
+
+## Stellar features used
+
+- **OpenZeppelin smart accounts** (`stellar-accounts` 0.8.0): context rules give the agent its own key, limited to `transfer` on the USDC contract.
+- **Custom account policies**: `invoice-credit` and `supplier-allowlist` run inside the account's `__check_auth`, so the rules hold on-chain, not on a server.
+- **Stellar Asset Contract for USDC**: payments are ordinary token transfers; the payment book reads the token's own `transfer` events.
+- **Muxed addresses**: each invoice can get its own payment address (supplier plus invoice number), so a payment can target one invoice only.
+- **Soroban events**: orders, invoices, confirmations and payments are all public events a lender or auditor can follow.
+
 ## What's here now
 
-- `contracts/invoice-credit`: the centre of the entry. A policy for OpenZeppelin Stellar smart accounts that runs a three-way match. The owner raises a purchase order for a supplier (`raise_order`, needs the smart account's own authorization); the supplier records invoices against it (amount, due date, note), and the total invoiced can never pass the order. The owner confirms an invoice through the smart account, or a receipt confirmer chosen at install (Price Keeper, when stock arrives) confirms it with a receipt hash; either way they state the value actually received, and the invoice becomes payable only up to the lower of that and the invoice. On the agent's `CallContract(USDC)` rule, the policy lets the agent `transfer` to a supplier only up to what is payable and unpaid on that supplier's confirmed invoices. A short delivery is paid short. Rejecting or writing off a pending invoice frees its share of the order. `verified_unpaid` lists a supplier's confirmed, unpaid invoices for anyone (a lender, say) to read. Plain payments settle the oldest due invoice first; a muxed recipient whose id is an invoice number pays that invoice only. Overpaying, paying twice, paying an unconfirmed invoice and paying a supplier with nothing owed all fail. Each supplier gets an on-time / late record anyone can read, and only the supplier can write off a debt. 31 unit tests plus a property test (60 random runs of 80 steps, with short and over-counted deliveries) that checks the books against a simple model. CI runs them on every push.
+- `contracts/invoice-credit`: the centre of the entry. A policy for OpenZeppelin Stellar smart accounts that runs a three-way match. The owner raises a purchase order for a supplier (`raise_order`, needs the smart account's own authorization); the supplier records invoices against it (amount, due date, note), and the total invoiced can never pass the order. The owner confirms an invoice through the smart account, or a receipt confirmer chosen at install (Price Keeper, when stock arrives) confirms it with a receipt hash; either way they state the value actually received, and the invoice becomes payable only up to the lower of that and the invoice. On the agent's `CallContract(USDC)` rule, the policy lets the agent `transfer` to a supplier only up to what is payable and unpaid on that supplier's confirmed invoices. A short delivery is paid short. Rejecting or writing off a pending invoice frees its share of the order. `verified_unpaid` lists a supplier's confirmed, unpaid invoices for anyone (a lender, say) to read. Plain payments settle the oldest due invoice first; a muxed recipient whose id is an invoice number pays that invoice only. Overpaying, paying twice, paying an unconfirmed invoice and paying a supplier with nothing owed all fail. Each supplier gets an on-time / late record anyone can read, and only the supplier can write off a debt. One delivery receipt can confirm only one invoice, so a replayed receipt can't unlock a second payment (`receipt_invoice` shows which invoice a receipt confirmed). 36 unit tests plus a property test (60 random runs of 80 steps, with short and over-counted deliveries) that checks the books against a simple model. CI runs them on every push.
 - `contracts/shop-account`: the shop owner's OpenZeppelin smart account. It starts with one owner rule; the owner adds a `CallContract(USDC)` rule for Mai Shago's agent key with both policies attached. Three end-to-end tests use a real Stellar asset contract and real auth entries for the agent's payment: the agent pays exactly what arrived, can't pay more, can't pay twice, can't pay a stranger and can't pay before the stock is confirmed.
 - `contracts/supplier-allowlist`: a policy contract for OpenZeppelin Stellar smart accounts (`stellar-accounts` 0.8.0). Attached to the agent's `CallContract(USDC)` rule, it only lets the agent `transfer` to suppliers the owner approved. Adding or removing a supplier needs the smart account's own authorization, so the agent can't approve a supplier for itself. It also refuses transfers that are not from the smart account and zero amounts. Each approval emits a `TransferApproved` event; the payment book itself reads the USDC contract's own `transfer` events. Muxed recipients match by base address on purpose, so each invoice can get its own payment address. 17 unit tests.
 
@@ -40,7 +55,7 @@ Balances after: shop 930 USDC, supplier 70 USDC, stranger 0 USDC. A blocked paym
 
 ## Not done yet
 
-The owner's passkey account, the spending limit, the Price Keeper receipt step, fee sponsoring, the agent tool and the demo video. Mai Shago itself is earlier work and lives in its own repo.
+The owner's passkey account, the spending limit, the Price Keeper receipt step, fee sponsoring, the agent tool, the tricked-agent demo, naira cash-out through a test anchor, the threat model page and the demo video. Mai Shago itself is earlier work and lives in its own repo.
 
 ## How to run
 
