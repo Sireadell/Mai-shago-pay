@@ -21,11 +21,26 @@ Both policy contracts are live on testnet, deployed by the `Deploy to Stellar te
 - `invoice-credit`: [CBVSGRPP6WQIPTOVYAFDEKNT4T4OPIPVJ2BU5ECYMQXUKKS4SZNXSFNB](https://stellar.expert/explorer/testnet/contract/CBVSGRPP6WQIPTOVYAFDEKNT4T4OPIPVJ2BU5ECYMQXUKKS4SZNXSFNB)
 - `supplier-allowlist`: [CAV2QEOTLGJ25RGYU4UEVSCC2CRTLKSUZR2KTFVXWA5JI5LYDRVGNCEB](https://stellar.expert/explorer/testnet/contract/CAV2QEOTLGJ25RGYU4UEVSCC2CRTLKSUZR2KTFVXWA5JI5LYDRVGNCEB)
 
-They aren't attached to a smart account yet; that's the next step.
+They are attached to a real shop smart account in the `Testnet demo` GitHub Action (`demo/run.mjs`). It deploys a shop account, gives the AI agent a key that can only pay through both policies, and tries four payments. Every signature is real; nothing is mocked. Latest run (2026-12-15), shop account [CCYLHF7R…](https://stellar.expert/explorer/testnet/contract/CCYLHF7RDWL2Z4C7JHU75R5TJUICHBAEPMOBMY2X4CJKN6RX4MKROH3I):
+
+| Step | Result | Proof |
+| --- | --- | --- |
+| Owner lets the agent pay, only through both policies | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/b253bace76fbbb2555e0764e567c0d35a84ec0227b4a811e83e366e7e32b44d4) |
+| Owner orders 100 USDC of rice | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/4eec4f045d00fda0c6f25166340698dd5fff26c9d4b9e538cbd042e61b8d10ee) |
+| Supplier bills 100 USDC against that order | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/e2950c51764c48bd1f03137c95ca2bc2273632be46c115ec01173ce7ffe97a4d) |
+| Owner confirms only 7 bags (70 USDC) arrived | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/19060d2a59183c2e898622c1324d70fe8df6955f080f9c51791e51e9e44034de) |
+| Agent tries to pay the full 71 USDC | refused | more than the shop owes for goods that arrived (error 3309) |
+| Agent pays the 70 USDC that arrived | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/852a47750dd7ddb461821b9e0396427f7f51a5550eac5b9e2275ae81ca6e7d32) |
+| A tricked agent tries to pay a stranger 10 USDC | refused | supplier is not on the approved list (error 3205) |
+| Owner orders 50 USDC of sugar | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/b5db6006f37e5bc82b57b3d7f6e2e66f6f5cff8808d81c5eb79845800d705c6b) |
+| Supplier bills 50 USDC before the sugar arrives | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/258599cb1d332c35f31e7447c12e6039be2d662e14133c8d7fbca121efac3c7f) |
+| Agent tries to pay for sugar nobody has counted | refused | more than the shop owes for goods that arrived (error 3309) |
+
+Balances after: shop 930 USDC, supplier 70 USDC, stranger 0 USDC. A blocked payment is stopped when the network simulates it, which runs the same checks as the ledger, so it is never sent; the reason shown is the policy's own error code. Full record in `deployments/testnet-demo.json`.
 
 ## Not done yet
 
-A smart account on testnet using these policies, the owner's passkey account, the spending limit, the Price Keeper receipt step, fee sponsoring, the agent tool and the demo. Mai Shago itself is earlier work and lives in its own repo.
+The owner's passkey account, the spending limit, the Price Keeper receipt step, fee sponsoring, the agent tool and the demo video. Mai Shago itself is earlier work and lives in its own repo.
 
 ## How to run
 
