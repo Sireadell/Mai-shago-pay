@@ -1,0 +1,40 @@
+name: Supplier cash-out via test anchor
+
+# The supplier cashes out to a (simulated) bank through Stellar's test anchor,
+# using SEP-10 sign-in, SEP-12 details and SEP-6 withdraw. Testnet only.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["demo/anchor.mjs", ".github/workflows/anchor.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: testnet-demo
+  cancel-in-progress: false
+
+jobs:
+  cashout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        working-directory: demo
+        run: npm ci
+      - name: Cash out through the test anchor
+        run: node demo/anchor.mjs
+      - name: Save the result
+        if: always()
+        run: |
+          [ -f deployments/anchor-cashout.json ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deployments/anchor-cashout.json
+          git commit -m "testnet: record anchor cash-out [skip ci]" || exit 0
+          git pull --rebase
+          git push
