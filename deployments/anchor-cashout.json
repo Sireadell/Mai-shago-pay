@@ -1,0 +1,52 @@
+{
+  "ran_at": "2026-12-15T16:49:15.149Z",
+  "anchor": "https://testanchor.stellar.org",
+  "supplier": "GAL4U5VSDOIC4O473FPR3KJZNPUESODJOPCNDPENSTOHLZDSP5DYYIFI",
+  "cashed_out": false,
+  "stopped_at": "the test anchor never gave a cash-out address",
+  "steps": [
+    {
+      "what": "Read the anchor's public settings",
+      "auth": "https://testanchor.stellar.org/auth",
+      "transfer": "https://testanchor.stellar.org/sep6",
+      "kyc": "https://testanchor.stellar.org/sep12",
+      "asset": "SRT:GCDNJUBQSX7AJWLJACMJ7I4BC3Z47BQUTMHEICZLE6MU4KQBRYG5JY6B"
+    },
+    {
+      "what": "Supplier wallet opened and trusts the anchor's test asset",
+      "supplier": "GAL4U5VSDOIC4O473FPR3KJZNPUESODJOPCNDPENSTOHLZDSP5DYYIFI",
+      "tx": "https://stellar.expert/explorer/testnet/tx/76031c663cbc7d042f09b8eb1756a626d5c563b4f1737a3b89fa0f26b2df6229"
+    },
+    {
+      "what": "Supplier signed in to the anchor with its wallet key (SEP-10)"
+    },
+    {
+      "what": "Supplier sent its (test) bank details to the anchor (SEP-12)",
+      "customer": "76c6a8f7-46c3-4b7c-a17f-e1005252a05c"
+    },
+    {
+      "what": "Read what the anchor can do (SEP-6 info)",
+      "deposit": [
+        "SRT",
+        "native",
+        "USDC"
+      ],
+      "withdraw": [
+        "SRT",
+        "native",
+        "USDC"
+      ]
+    },
+    {
+      "what": "Asked the anchor for a test deposit of 10 SRT",
+      "id": "388b6533-795e-4a63-bcc4-01644d9c98c2",
+      "how": "Check the transaction for more information about how to deposit."
+    },
+    {
+      "what": "Test deposit status",
+      "status": "incomplete",
+      "srt_balance": "0.0000000",
+      "tx": null
+    }
+  ]
+}
