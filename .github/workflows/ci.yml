@@ -26,3 +26,9 @@ jobs:
         run: stellar contract build
       - name: Show WASM sizes
         run: ls -l target/wasm32v1-none/release/*.wasm
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Agent tests (bill reader and payment proposals)
+        working-directory: agent
+        run: npm test

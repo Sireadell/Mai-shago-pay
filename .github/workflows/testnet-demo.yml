@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["demo/**", "contracts/shop-account/**", "run-demo.sh"]
+    paths: ["demo/**", "agent/**", "contracts/shop-account/**", "run-demo.sh"]
 
 permissions:
   contents: write

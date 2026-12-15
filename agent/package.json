@@ -1,0 +1,7 @@
+{
+  "name": "mai-shago-pay-agent",
+  "private": true,
+  "type": "module",
+  "description": "Mai Shago reads a supplier's bill and proposes what to pay. Plain reader needs no AI key; Gemini is optional.",
+  "scripts": { "test": "node --test" }
+}
