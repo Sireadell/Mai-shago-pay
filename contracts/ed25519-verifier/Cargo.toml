@@ -1,0 +1,18 @@
+[package]
+name = "ed25519-verifier"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Ed25519 signature verifier for smart account signers that need no Stellar account"
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+stellar-accounts = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+ed25519-dalek = "2"
