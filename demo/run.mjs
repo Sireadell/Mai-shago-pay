@@ -143,17 +143,22 @@ async function asShop({ relayer, shop, signer, ruleId, contract, fn, args }) {
   const t = await build(relayer, op(out));
   const sim = await server.simulateTransaction(t, undefined, 'enforce');
   if (rpc.Api.isSimulationError(sim)) {
-    if (process.env.DEBUG) for (const ev of sim.events ?? []) log('  event', typeof ev === 'string' ? ev : ev.toXdr('base64'));
-    return { refused: sim.error };
+    // Find which shop rule said no: the first contract error the policies raised.
+    let code;
+    for (const ev of sim.events ?? []) {
+      const j = typeof ev === 'string' ? '' : JSON.stringify(ev.toJson(), (k, v) => (typeof v === 'bigint' ? v.toString() : v));
+      const m = /"error":\{"contract":(\d+)\}/.exec(j);
+      if (m && (j.includes(IC) || j.includes(AL))) { code = m[1]; break; }
+    }
+    return { refused: sim.error, code };
   }
   const ready = rpc.assembleTransaction(t, sim).build();
   ready.sign(relayer);
   return submit(ready);
 }
 
-function why(err) {
-  const m = /#(3[23]\d\d)\b/.exec(err || "");
-  return m ? `${ERRORS[m[1]] ?? 'refused by a shop rule'} (error ${m[1]})` : 'refused';
+function why(r) {
+  return r.code ? `${ERRORS[r.code] ?? 'refused by a shop rule'} (error ${r.code})` : 'refused';
 }
 
 // ---------- the demo ----------
@@ -164,12 +169,12 @@ for (const k of [relayer, owner, agent, supplier, stranger, issuer]) await fund(
 
 const usdc = new Asset('USDC', issuer.publicKey());
 const steps = [];
-const step = (what, r, expect) => {
+const step = (what, r, expect, code) => {
   const ok = r.hash ? 'allowed' : 'refused';
-  const row = { what, result: ok, expected: expect, ...(r.hash ? { tx: tx(r.hash) } : { reason: why(r.refused) }) };
+  const row = { what, result: ok, expected: expect, ...(r.hash ? { tx: tx(r.hash) } : { reason: why(r), policy_error: r.code ? Number(r.code) : null }) };
   steps.push(row);
   log(`${ok === expect ? 'OK ' : 'BAD'} ${what}: ${ok}${r.hash ? ' ' + tx(r.hash) : ' - ' + row.reason}`);
-  if (ok !== expect) { if (r.refused) log(r.refused); throw new Error(`unexpected result for: ${what}`); }
+  if (ok !== expect || (code && r.code !== String(code))) { if (r.refused) log(r.refused); throw new Error(`unexpected result for: ${what}`); }
 };
 
 log('test USDC and trustlines');
@@ -221,15 +226,15 @@ step('Supplier bills 100 USDC against that order', inv1, 'allowed');
 const conf = await owner_('confirm_invoice', [addr(shop), u32(inv1.value), i128(70n * USDC)]);
 step('Owner confirms only 7 bags (70 USDC) arrived', conf, 'allowed');
 
-step('Agent tries to pay the full 71 USDC', await pays(sp, 71n * USDC), 'refused');
+step('Agent tries to pay the full 71 USDC', await pays(sp, 71n * USDC), 'refused', 3309);
 step('Agent pays the 70 USDC that arrived', await pays(sp, 70n * USDC), 'allowed');
-step('A tricked agent tries to pay a stranger 10 USDC', await pays(stranger.publicKey(), 10n * USDC), 'refused');
+step('A tricked agent tries to pay a stranger 10 USDC', await pays(stranger.publicKey(), 10n * USDC), 'refused', 3205);
 
 const po2 = await owner_('raise_order', [addr(shop), addr(sp), i128(50n * USDC), str('sugar, 5 bags')]);
 step('Owner orders 50 USDC of sugar', po2, 'allowed');
 const inv2 = await call(supplier, IC, 'record_invoice', [addr(shop), addr(sp), u32(po2.value), i128(50n * USDC), u64(due), str('sugar, 5 bags')]);
 step('Supplier bills 50 USDC before the sugar arrives', inv2, 'allowed');
-step('Agent tries to pay for sugar nobody has counted', await pays(sp, 50n * USDC), 'refused');
+step('Agent tries to pay for sugar nobody has counted', await pays(sp, 50n * USDC), 'refused', 3309);
 
 const bal = async (who) => Number(BigInt((await (async () => {
   const t = await build(relayer, Operation.invokeContractFunction({ contract: sac, function: 'balance', args: [addr(who)] }));
