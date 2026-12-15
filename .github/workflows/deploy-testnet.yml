@@ -52,7 +52,7 @@ jobs:
             echo "  \"contracts\": {"
           } > deployments.tmp
           first=1
-          for name in invoice_credit supplier_allowlist spending_cap ed25519_verifier; do  # shop_account is deployed per shop by the demo job
+          for name in invoice_credit supplier_allowlist spending_cap ed25519_verifier webauthn_verifier; do  # shop_account is deployed per shop by the demo job
             wasm=target/wasm32v1-none/release/$name.wasm
             hash=$(stellar contract upload --wasm "$wasm" --source-account deployer --network testnet)
             id=$(stellar contract deploy --wasm-hash "$hash" --source-account deployer --network testnet --alias "$name")

@@ -1,0 +1,19 @@
+[package]
+name = "webauthn-verifier"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Passkey (WebAuthn, secp256r1) verifier so the shop owner can sign with Face ID or a fingerprint"
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+stellar-accounts = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+p256 = { version = "0.13.2", features = ["ecdsa"] }
+base64 = "0.22"
