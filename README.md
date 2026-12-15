@@ -75,7 +75,15 @@ Everything in this repo was written during the hackathon, from 14 Dec 2026. Mai 
 
 The owner's passkey account, the Price Keeper app sending its receipt (the demo stands in for it), the agent tool, the tricked-agent demo, naira cash-out through a test anchor, the threat model page and the demo video.
 
-## How to run
+## Run the demo yourself
+
+```sh
+./run-demo.sh
+```
+
+Needs only Node 20 or newer: no Rust, no wallet, no XLM of your own. It makes fresh throwaway testnet keys, sets up two shops against the live contracts, runs every step and attack, and writes `PROOF.md`. The `Stranger run` GitHub Action checks this works on a clean machine.
+
+## How to build and test the contracts
 
 ```sh
 cargo test

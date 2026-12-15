@@ -1,0 +1,27 @@
+name: Stranger run
+
+# Checks that someone with only Node can run the whole demo with one command:
+# no Rust, no Stellar CLI, no wallet, no XLM of their own.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["run-demo.sh", ".github/workflows/stranger-run.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testnet-demo
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: One command
+        run: ./run-demo.sh
