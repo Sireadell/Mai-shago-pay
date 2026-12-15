@@ -42,24 +42,28 @@ All four contracts are live on testnet, deployed by the `Deploy to Stellar testn
 - `spending-cap`: [CARDQ6SWMNZTHUUJA7XA3JX5J6LBP6NS5BCCYBWQSFZXRKET27H2N3FL](https://stellar.expert/explorer/testnet/contract/CARDQ6SWMNZTHUUJA7XA3JX5J6LBP6NS5BCCYBWQSFZXRKET27H2N3FL)
 - `ed25519-verifier`: [CATNBY2V2X4NCAL7TIZOIQ436XTXH45ASOUHJZS7BZJPKBUD65GZWJCP](https://stellar.expert/explorer/testnet/contract/CATNBY2V2X4NCAL7TIZOIQ436XTXH45ASOUHJZS7BZJPKBUD65GZWJCP)
 
-They are attached to a real shop smart account in the `Testnet demo` GitHub Action (`demo/run.mjs`). It deploys a shop account, gives the AI agent a key that can only pay through all three policies (at most 100 USDC a day), and tries six payments. Every signature is real; nothing is mocked. Latest run (2026-12-15), shop account [CBTLZOT7…](https://stellar.expert/explorer/testnet/contract/CBTLZOT7JDOENZLEVSCSK4DLK6YRWNMSV6ZGG7XMYEHIRJDBDLEYEUMM):
+They are attached to a real shop smart account in the `Testnet demo` GitHub Action (`demo/run.mjs`). It deploys a shop account, gives the AI agent a key that can only pay through all three policies (at most 100 USDC a day), and tries eight payments. Price Keeper, the shop's stock app, is played by its own key in the demo: when it counts stock in, it confirms the bill with the SHA-256 of its stock record, and only that hash goes on chain. Every signature is real; nothing is mocked. Latest run (2026-12-15), shop account [CCQSPQ5Y…](https://stellar.expert/explorer/testnet/contract/CCQSPQ5YVPCVNRMUONFC667RV5OS7YPF3GT3KDJU6V4NRMK3GKBCUCWE):
 
 | Step | Result | Proof |
 | --- | --- | --- |
-| Owner lets the agent pay, only through all three policies (100 USDC a day at most) | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/d9081bbb11501be26130ee3e25b3c2ecfb365d98b6779b993585bf14f79ac80a) |
-| Owner orders 100 USDC of rice | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/2f9a8b8844d094bdc1abbcac9a6ebc6f56f5d4c4b406efb6854b8186972f1681) |
-| Supplier bills 100 USDC against that order | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/c3a22cf555b3f85339553b917082d2f28fc239b0bfa43860e1a8054e9febeb94) |
-| Owner confirms only 7 bags (70 USDC) arrived | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/e0e10a422757deda6f0f2657c78d489d35051b39d5adac5e0f2d3a2a0b448add) |
+| Owner lets the agent pay, only through all three policies (100 USDC a day at most) | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/cbe03592fe6c4a7aaa1a8bbebc83c8d956d4ad9873b2f574a6de80c53df2e3b5) |
+| Owner orders 100 USDC of rice | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/93ae944eaf1b2ebcd526f357a7577bfd388ed9f2dcdaf66f444873e5ee80adf7) |
+| Supplier bills 100 USDC against that order | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/752db51aba0187d8653f21d9bc992df4a93a40456030dde5ede1de6e1f9d59d9) |
+| Owner confirms only 7 bags (70 USDC) arrived | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/f46804acc258e55372db61331c0b62a03152c7727d9bae2be1c0dcff0671196c) |
 | Agent tries to pay the full 71 USDC | refused | more than the shop owes for goods that arrived (error 3309) |
-| Agent pays the 70 USDC that arrived | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/20435b10b081f9fad7f0fd05d5319e62a7ecc790efc2f85d3dc22b6d999a73cb) |
+| Agent pays the 70 USDC that arrived | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/52f5a73f56a7e04bfd2a158ba7cc83260b1d1fcbad8660100ebf9a076c7ab1a1) |
 | A tricked agent tries to pay a stranger 10 USDC | refused | supplier is not on the approved list (error 3205) |
-| Owner orders 50 USDC of sugar | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/661e845c675bed1957fc6861ee51acf2cfe5c3e65fa6c26f29fe5cac26593a24) |
-| Supplier bills 50 USDC before the sugar arrives | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/818c44aed6c5b64d29100dd40c4121ef585ff443d10df25db6d4564ab1315081) |
+| Owner orders 50 USDC of sugar | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/60341a57822550643f65adf3c0161a9c4f6f461485dacbf5545c5c8fdb18f2c2) |
+| Supplier bills 50 USDC before the sugar arrives | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/55eca14ddd906768b59599415c8e5c81d7d66c7bd8f117cefef0bb5d91615fd2) |
 | Agent tries to pay 30 USDC toward sugar nobody has counted | refused | more than the shop owes for goods that arrived (error 3309) |
-| Owner confirms all 5 bags of sugar arrived | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/a0ea7f28645e89f1b79b0f02e300665dd2a626db95d898dbc9d1f7fbe31dbe90) |
-| Agent tries to pay the 50 USDC sugar bill, which would pass today's limit | refused | over the agent's 100 USDC daily limit (error 3221) |
+| Price Keeper counts 5 bags of sugar into stock and confirms the bill with its stock receipt | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/6b2d99aa195d304d9d2eb47a4edc061f5a210fb73ef48f23bf28c0cee708edfe) |
+| Agent pays 30 USDC toward the sugar that arrived | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/2159dd04bde462de10a06207a328d9b267146526a5c352b3ca624b644f0d2930) |
+| Agent tries to pay the other 20 USDC today, which would pass the daily limit | refused | over the agent's 100 USDC daily limit (error 3221) |
+| Owner orders 20 USDC of salt | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/51560a9ee3550c372864e97349e561a996c7c3f1c818812b628b32e6c188d629) |
+| Supplier bills 20 USDC for the salt | allowed | [transaction](https://stellar.expert/explorer/testnet/tx/c6eb672ece9c42832b235859d21e99eb2c0be82a019103704b4430194bbab794) |
+| Someone replays the sugar stock receipt to unlock the salt bill | refused | this stock receipt already confirmed another invoice (error 3323) |
 
-Balances after: shop 930 USDC, supplier 70 USDC, stranger 0 USDC. A blocked payment is stopped when the network simulates it, which runs the same checks as the ledger, so it is never sent; the reason shown is the error code of the first policy that refused it.
+Balances after: shop 900 USDC, supplier 100 USDC, stranger 0 USDC. A blocked payment is stopped when the network simulates it, which runs the same checks as the ledger, so it is never sent; the reason shown is the error code of the first policy that refused it.
 
 No XLM on the shop's side: the shop account holds 0 XLM, the owner's and agent's keys have no Stellar account at all, and every fee was paid by the relayer [GCGMJBHH…](https://stellar.expert/explorer/testnet/account/GCGMJBHHGQ3RQV4SCBSUSNGD6ZIBY5VZLIVYYWKESIXOYVN2PELTBUJM). Full record in `deployments/testnet-demo.json`.
 
@@ -69,7 +73,7 @@ Everything in this repo was written during the hackathon, from 14 Dec 2026. Mai 
 
 ## Not done yet
 
-The owner's passkey account, the Price Keeper receipt step, the agent tool, the tricked-agent demo, naira cash-out through a test anchor, the threat model page and the demo video.
+The owner's passkey account, the Price Keeper app sending its receipt (the demo stands in for it), the agent tool, the tricked-agent demo, naira cash-out through a test anchor, the threat model page and the demo video.
 
 ## How to run
 
