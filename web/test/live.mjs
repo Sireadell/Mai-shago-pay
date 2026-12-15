@@ -51,6 +51,13 @@ try {
   ];
   for (const re of need) if (!re.test(t5)) throw new Error('step 5 did not show: ' + re);
   results.shop = await page.$eval('#o2 a', (a) => a.href);
+  // The supplier record for the shop we just made.
+  const st = await page.evaluate(() => window.__st);
+  await page.goto(`http://localhost:${port}/supplier.html?shop=${st.shop}&supplier=${st.supplier}`, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__shown, { timeout: 120000 });
+  const rec = await text('out');
+  console.log('--- supplier record\n' + rec);
+  if (!/30\s*\n?\s*USDC paid so far/.test(rec) || !/Confirmed|Settled/.test(rec)) throw new Error('supplier record wrong');
   results.ok = true;
   console.log('LIVE PAGE OK', results.shop);
 } finally {

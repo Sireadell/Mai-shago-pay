@@ -1,7 +1,7 @@
 // Mai Shago Pay live page. Everything runs in your browser against Stellar testnet.
 // Throwaway testnet keys pay the fees; your passkey is the shop's only owner key.
-import * as S from 'https://esm.sh/@stellar/stellar-sdk@17.5.0';
-import { Buffer } from 'https://esm.sh/buffer@6.0.3';
+import * as S from '@stellar/stellar-sdk';
+import { Buffer } from 'buffer';
 
 const { rpc, Keypair, TransactionBuilder, Networks, Operation, xdr, Address, Asset, scValToNative, hash } = S;
 const NET = Networks.TESTNET;
@@ -223,6 +223,8 @@ async function step5() {
     b.remove();
     say('o5', r.hash ? `${what}: <span class="ok">paid</span>. ${link(r.hash)}` : `${what}: <span class="no">refused</span>, ${r.reason}.`);
   }
+  say('o5', `See this shop's <a href="./supplier.html?shop=${st.shop}&supplier=${st.supplier.publicKey()}">supplier record</a>, the history a supplier or lender can check.`);
+  window.__st = { shop: st.shop, supplier: st.supplier.publicKey() };
   say('o5', 'Your passkey never left your device, and the AI could only pay what your shop\'s rules allowed. Reload to try again.');
 }
 

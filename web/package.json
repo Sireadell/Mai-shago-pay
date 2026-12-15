@@ -2,7 +2,17 @@
   "name": "mai-shago-pay-web",
   "private": true,
   "type": "module",
-  "description": "Live page test: runs the whole page in headless Chrome with a virtual passkey against Stellar testnet.",
-  "scripts": { "test": "node test/live.mjs" },
-  "devDependencies": { "puppeteer-core": "24.10.0" }
+  "description": "Live page: built with esbuild, tested in headless Chrome with a virtual passkey against Stellar testnet.",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/live.mjs ../_site"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.5",
+    "puppeteer-core": "24.10.0"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0",
+    "buffer": "6.0.3"
+  }
 }

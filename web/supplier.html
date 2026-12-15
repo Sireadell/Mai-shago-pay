@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mai Shago Pay: supplier record</title>
+<style>
+  :root { --ink:#1b1f23; --muted:#5b6470; --line:#dfe3e8; --ok:#137333; --warn:#a15c00; --accent:#0b57d0; --bg:#fbfbf8; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 20px; }
+  form { display: grid; gap: 8px; margin-bottom: 20px; }
+  input, select { font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 8px; width: 100%; box-sizing: border-box; }
+  button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; justify-self: start; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 16px 0; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .card b { display: block; font-size: 1.4rem; }
+  .card span { color: var(--muted); font-size: .85rem; }
+  table { width: 100%; border-collapse: collapse; background: #fff; font-size: .92rem; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  .Settled { color: var(--ok); } .Pending, .Rejected { color: var(--warn); }
+  a { color: var(--accent); } .muted { color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Supplier record</h1>
+  <p class="lead">What a supplier, or a lender they show it to, can check about a shop: every bill, what the shop's stock app counted in, and what was paid. Read straight from Stellar testnet. Nobody can edit it.</p>
+  <form id="f">
+    <label>Shop account <input id="shop" placeholder="C…" required></label>
+    <label>Supplier address <input id="sup" placeholder="G…" required></label>
+    <select id="pick"><option value="">Or pick one from the sample week…</option></select>
+    <button>Show record</button>
+  </form>
+  <div id="out" class="muted">Pick a shop and supplier.</div>
+  <p class="muted"><a href="./">Try the shop with your own passkey</a></p>
+</main>
+<script type="module" src="./supplier.js"></script>
+</body>
+</html>
