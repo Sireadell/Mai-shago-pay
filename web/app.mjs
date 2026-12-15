@@ -87,7 +87,7 @@ async function makePasskey() {
     challenge: crypto.getRandomValues(new Uint8Array(32)),
     rp: { name: 'Mai Shago Pay (testnet)' },
     user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'shop-owner-' + Date.now(), displayName: 'Mai Shago shop owner' },
-    pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+    pubKeyCredParams: [{ type: 'public-key', alg: -7 }], // ES256 (P-256): the curve Stellar checks
     authenticatorSelection: { userVerification: 'required', residentKey: 'preferred' },
     timeout: 120000,
   } });
@@ -114,7 +114,7 @@ const agentSigner = () => vec([sym('External'), addr(C.ed25519_verifier), xdr.Sc
 async function asShop({ who, ruleId, contract, fn, args }) {
   const op = (auth) => Operation.invokeContractFunction({ contract, function: fn, args, auth });
   const rec = await server.simulateTransaction(await build(st.relayer, op([])));
-  if (rpc.Api.isSimulationError(rec)) return refused(rec.error);
+  if (rpc.Api.isSimulationError(rec)) return refused(rec.error, rec.events);
   const exp = (await server.getLatestLedger()).sequence + 500;
   const out = [];
   for (const e of rec.result.auth) {
@@ -131,7 +131,7 @@ async function asShop({ who, ruleId, contract, fn, args }) {
   }
   const t = await build(st.relayer, op(out));
   const sim = await server.simulateTransaction(t, undefined, 'enforce');
-  if (rpc.Api.isSimulationError(sim)) return refused(sim.error);
+  if (rpc.Api.isSimulationError(sim)) return refused(sim.error, sim.events);
   const ready = rpc.assembleTransaction(t, sim).build();
   ready.sign(st.relayer);
   return submit(ready);
@@ -142,8 +142,15 @@ const REASONS = {
   3309: 'that is more than you owe for stock that arrived',
   3310: 'there is no bill to pay', 3312: 'no delivery has been counted in yet',
 };
-function refused(err) {
-  const codes = [...String(err).matchAll(/Error\(Contract, #(\d+)\)/g)].map((m) => m[1]);
+// Which shop rule said no: the first contract error raised by one of our policies.
+function refused(err, events = []) {
+  const codes = [];
+  for (const ev of events) {
+    let j = '';
+    try { j = typeof ev === 'string' ? ev : JSON.stringify(ev.toJson ? ev.toJson() : ev, (k, v) => (typeof v === 'bigint' ? v.toString() : v)); } catch {}
+    for (const m of j.matchAll(/"error":\{"contract":(\d+)\}/g)) codes.push(m[1]);
+  }
+  for (const m of String(err).matchAll(/Error\(Contract, #(\d+)\)/g)) codes.push(m[1]);
   const code = codes.find((c) => REASONS[c]) ?? codes[0];
   return { refused: err, code, reason: REASONS[code] ?? 'the shop account said no' };
 }
