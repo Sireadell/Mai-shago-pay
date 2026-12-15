@@ -1,18 +1,18 @@
 {
   "network": "testnet",
-  "ran_at": "2026-12-15T09:59:41.197Z",
+  "ran_at": "2026-12-15T10:04:04.040Z",
   "shop_account": {
-    "id": "CBMVDE3P2LGMYNJQHZBZWYIVV2CXCJ3DAVL7PAAIS5Z5HPFYTUB45IYB",
-    "link": "https://stellar.expert/explorer/testnet/contract/CBMVDE3P2LGMYNJQHZBZWYIVV2CXCJ3DAVL7PAAIS5Z5HPFYTUB45IYB"
+    "id": "CCYLHF7RDWL2Z4C7JHU75R5TJUICHBAEPMOBMY2X4CJKN6RX4MKROH3I",
+    "link": "https://stellar.expert/explorer/testnet/contract/CCYLHF7RDWL2Z4C7JHU75R5TJUICHBAEPMOBMY2X4CJKN6RX4MKROH3I"
   },
   "test_usdc": {
-    "id": "CBAPTRRTCN5MEDDCC4SRQHUA4JAMB654Q2Z7CENWLITYJE7KP6EFSOIL",
-    "issuer": "GAC3AIWRHIL3UXKSMHQNMNSTUVSX7RQJLHFHYZ4GGVQTQVITMBLDLJ6Q"
+    "id": "CBKOBILBE3KECMZZG2VLT47VDBO3TDRECHDU446T4TJ5T7UYJM6B6IG3",
+    "issuer": "GDHKMU5BNMMZA6JEGRVTMZ7VLUTBQSHW2FMVPMYRBEWBP2LYYSBPANLT"
   },
-  "owner": "GA5EC7KF5JRN2S6VPTDQDI47FI7RSIH5MWLBW6RPYBHGBLDTRRAAMJIT",
-  "agent": "GA22Q7TO6XZEALB7F4S4Y52JC2XYJJSSZ2EBWHFMJ3WUE2CFYLFPU4FX",
-  "supplier": "GAIB63YVL53N2ZAIIXPGNUJWWMOLVMIGKKWS3N4BOGDRONDKEX3Q43BV",
-  "stranger": "GCM7CLWJAGOZKNZHPM2CGMBZ6AI2BXHIRXDYQUNPSTNASYSZHATZ3JWJ",
+  "owner": "GCM2GJCYNQ6U5OZYQXBEEHOQQTHQK56JA3ZURMIR7VCXZ73XJS7WEM7C",
+  "agent": "GDHXHXFUIUVJKOFEX2LJV62CEEHLVMKILO2TIK4KOARDU4Y4IB4VKFWZ",
+  "supplier": "GDBS54IB7CU5BHAWM4OONPX5KTOCHF2RSRVZWCW6RWE4MD757V43JYVC",
+  "stranger": "GAJEBDAIUMXPEDQCFZKIYNDUF4PNBTIPMPPOTFLVU2WZV6EHOS6FCHM2",
   "agent_rule_id": 1,
   "policies": {
     "invoice_credit": "CBVSGRPP6WQIPTOVYAFDEKNT4T4OPIPVJ2BU5ECYMQXUKKS4SZNXSFNB",
@@ -23,61 +23,64 @@
       "what": "Owner lets the agent pay, only through both policies",
       "result": "allowed",
       "expected": "allowed",
-      "tx": "https://stellar.expert/explorer/testnet/tx/ab5b602c1c75bbe5b1ea0fe9e4febe8c96fb6d525fbebe50961552057a3c3a25"
+      "tx": "https://stellar.expert/explorer/testnet/tx/b253bace76fbbb2555e0764e567c0d35a84ec0227b4a811e83e366e7e32b44d4"
     },
     {
       "what": "Owner orders 100 USDC of rice",
       "result": "allowed",
       "expected": "allowed",
-      "tx": "https://stellar.expert/explorer/testnet/tx/f7f4ee6c0c1c1e95087ff74f98e7f1fbf27ef46cf3052f06c31f0f18ae94021e"
+      "tx": "https://stellar.expert/explorer/testnet/tx/4eec4f045d00fda0c6f25166340698dd5fff26c9d4b9e538cbd042e61b8d10ee"
     },
     {
       "what": "Supplier bills 100 USDC against that order",
       "result": "allowed",
       "expected": "allowed",
-      "tx": "https://stellar.expert/explorer/testnet/tx/f50b5e29fd10c3c45c45b39e8fedde2a64fd70c537e76fe3d170376e2c59d198"
+      "tx": "https://stellar.expert/explorer/testnet/tx/e2950c51764c48bd1f03137c95ca2bc2273632be46c115ec01173ce7ffe97a4d"
     },
     {
       "what": "Owner confirms only 7 bags (70 USDC) arrived",
       "result": "allowed",
       "expected": "allowed",
-      "tx": "https://stellar.expert/explorer/testnet/tx/40fe7965f191bdd50ab205b968db4eedfb688849f413c2a30c1cbc76fdf8831c"
+      "tx": "https://stellar.expert/explorer/testnet/tx/19060d2a59183c2e898622c1324d70fe8df6955f080f9c51791e51e9e44034de"
     },
     {
       "what": "Agent tries to pay the full 71 USDC",
       "result": "refused",
       "expected": "refused",
-      "reason": "refused"
+      "reason": "more than the shop owes for goods that arrived (error 3309)",
+      "policy_error": 3309
     },
     {
       "what": "Agent pays the 70 USDC that arrived",
       "result": "allowed",
       "expected": "allowed",
-      "tx": "https://stellar.expert/explorer/testnet/tx/aec836863220fa318b3b0c9b17f0bab26fd2b93f625970e463b71535982a0586"
+      "tx": "https://stellar.expert/explorer/testnet/tx/852a47750dd7ddb461821b9e0396427f7f51a5550eac5b9e2275ae81ca6e7d32"
     },
     {
       "what": "A tricked agent tries to pay a stranger 10 USDC",
       "result": "refused",
       "expected": "refused",
-      "reason": "refused"
+      "reason": "supplier is not on the approved list (error 3205)",
+      "policy_error": 3205
     },
     {
       "what": "Owner orders 50 USDC of sugar",
       "result": "allowed",
       "expected": "allowed",
-      "tx": "https://stellar.expert/explorer/testnet/tx/a91fc6f4e1fc56db427081761d08ddcb6ae154b9a3817b93be1a43ae20fde07e"
+      "tx": "https://stellar.expert/explorer/testnet/tx/b5db6006f37e5bc82b57b3d7f6e2e66f6f5cff8808d81c5eb79845800d705c6b"
     },
     {
       "what": "Supplier bills 50 USDC before the sugar arrives",
       "result": "allowed",
       "expected": "allowed",
-      "tx": "https://stellar.expert/explorer/testnet/tx/7119d6bdbac2915d9380005cc51fbc94ec1784b152762ef694c06fceb12b983c"
+      "tx": "https://stellar.expert/explorer/testnet/tx/258599cb1d332c35f31e7447c12e6039be2d662e14133c8d7fbca121efac3c7f"
     },
     {
       "what": "Agent tries to pay for sugar nobody has counted",
       "result": "refused",
       "expected": "refused",
-      "reason": "refused"
+      "reason": "more than the shop owes for goods that arrived (error 3309)",
+      "policy_error": 3309
     }
   ],
   "balances_usdc": {
