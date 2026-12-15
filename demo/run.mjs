@@ -25,6 +25,7 @@ const ERRORS = {
   3309: 'more than the shop owes for goods that arrived',
   3312: 'no confirmed delivery to pay for',
   3310: 'no invoice to pay',
+  3323: 'this stock receipt already confirmed another invoice',
 };
 const tx = (h) => `https://stellar.expert/explorer/testnet/tx/${h}`;
 const acct = (a) => `https://stellar.expert/explorer/testnet/${a.startsWith('C') ? 'contract' : 'account'}/${a}`;
@@ -38,6 +39,7 @@ const i128 = (n) => S.nativeToScVal(BigInt(n), { type: 'i128' });
 const u64 = (n) => S.nativeToScVal(BigInt(n), { type: 'u64' });
 const str = (s) => S.nativeToScVal(s, { type: 'string' });
 const vec = (xs) => xdr.ScVal.scvVec(xs);
+const bytes = (b) => xdr.ScVal.scvBytes(Buffer.from(b));
 const struct = (obj) =>
   xdr.ScVal.scvMap(
     Object.keys(obj).sort().map((k) => new xdr.ScMapEntry({ key: sym(k), val: obj[k] })),
@@ -96,6 +98,24 @@ async function call(source, contract, fn, args = [], extraSigners = []) {
   t.sign(source, ...extraSigners);
   return submit(t);
 }
+
+// Like call, but a refusal comes back as { refused, code } instead of throwing.
+async function tryCall(source, contract, fn, args = []) {
+  const t = await build(source, Operation.invokeContractFunction({ contract, function: fn, args }));
+  const sim = await server.simulateTransaction(t);
+  if (rpc.Api.isSimulationError(sim)) {
+    const m = /Error\(Contract, #(\d+)\)/.exec(sim.error);
+    return { refused: sim.error, code: m?.[1] };
+  }
+  const ready = rpc.assembleTransaction(t, sim).build();
+  ready.sign(source);
+  return submit(ready);
+}
+
+// Price Keeper's stock receipt: the hash of what was counted into stock.
+// The record stays in Price Keeper; only its 32-byte hash goes on chain.
+const stockReceipt = (record) =>
+  crypto.createHash('sha256').update(JSON.stringify(record, Object.keys(record).sort())).digest();
 
 async function classic(source, op) {
   const t = await build(source, op);
@@ -163,10 +183,12 @@ function why(r) {
 // ---------- the demo ----------
 const relayer = Keypair.random(), owner = Keypair.random(), agent = Keypair.random();
 const supplier = Keypair.random(), stranger = Keypair.random(), issuer = Keypair.random();
+// Price Keeper is the shop's stock app; its key may confirm an invoice with a stock receipt.
+const priceKeeper = Keypair.random();
 log('funding throwaway testnet accounts');
 // The owner's and agent's keys are never funded: they hold no XLM and don't even
 // exist on the ledger. The relayer pays every fee.
-for (const k of [relayer, supplier, stranger, issuer]) await fund(k);
+for (const k of [relayer, supplier, stranger, issuer, priceKeeper]) await fund(k);
 
 const usdc = new Asset('USDC', issuer.publicKey());
 const steps = [];
@@ -205,7 +227,7 @@ const rule = await asShop({
     xdr.ScVal.scvVoid(),
     vec([external(agent)]),
     map([
-      [addr(IC), struct({ receipt_confirmer: xdr.ScVal.scvVoid() })],
+      [addr(IC), struct({ receipt_confirmer: addr(priceKeeper.publicKey()) })],
       [addr(AL), struct({ suppliers: vec([addr(supplier.publicKey())]) })],
       [addr(SC), struct({ spending_limit: i128(100n * USDC), period_ledgers: u32(17280) })],
     ]),
@@ -240,9 +262,18 @@ const inv2 = await call(supplier, IC, 'record_invoice', [addr(shop), addr(sp), u
 step('Supplier bills 50 USDC before the sugar arrives', inv2, 'allowed');
 // 30 keeps today's total at the 100 USDC limit, so only the invoice check can say no.
 step('Agent tries to pay 30 USDC toward sugar nobody has counted', await pays(sp, 30n * USDC), 'refused', 3309);
-const conf2 = await owner_('confirm_invoice', [addr(shop), u32(inv2.value), i128(50n * USDC)]);
-step('Owner confirms all 5 bags of sugar arrived', conf2, 'allowed');
-step('Agent tries to pay the 50 USDC sugar bill, which would pass today\'s limit', await pays(sp, 50n * USDC), 'refused', 3221);
+// Stock arrives: Price Keeper counts it in and confirms the invoice with a receipt hash.
+const sugarRecord = { shop, invoice: Number(inv2.value), item: 'sugar', bags_counted: 5, value_usdc: 50, counted_at: new Date().toISOString() };
+const sugarReceipt = stockReceipt(sugarRecord);
+const conf2 = await tryCall(priceKeeper, IC, 'confirm_by_receipt', [addr(shop), u32(inv2.value), bytes(sugarReceipt), i128(50n * USDC)]);
+step('Price Keeper counts 5 bags of sugar into stock and confirms the bill with its stock receipt', conf2, 'allowed');
+step('Agent pays 30 USDC toward the sugar that arrived', await pays(sp, 30n * USDC), 'allowed');
+step('Agent tries to pay the other 20 USDC today, which would pass the daily limit', await pays(sp, 20n * USDC), 'refused', 3221);
+const po3 = await owner_('raise_order', [addr(shop), addr(sp), i128(20n * USDC), str('salt, 4 bags')]);
+step('Owner orders 20 USDC of salt', po3, 'allowed');
+const inv3 = await call(supplier, IC, 'record_invoice', [addr(shop), addr(sp), u32(po3.value), i128(20n * USDC), u64(due), str('salt, 4 bags')]);
+step('Supplier bills 20 USDC for the salt', inv3, 'allowed');
+step('Someone replays the sugar stock receipt to unlock the salt bill', await tryCall(priceKeeper, IC, 'confirm_by_receipt', [addr(shop), u32(inv3.value), bytes(sugarReceipt), i128(20n * USDC)]), 'refused', 3323);
 
 const bal = async (who) => Number(BigInt((await (async () => {
   const t = await build(relayer, Operation.invokeContractFunction({ contract: sac, function: 'balance', args: [addr(who)] }));
@@ -268,7 +299,7 @@ const noXlm = {
 };
 log('no XLM for the shop', noXlm);
 if (noXlm.shop_account_xlm !== 0 || noXlm.owner_key_on_ledger || noXlm.agent_key_on_ledger) throw new Error('shop side held XLM');
-if (balances.supplier !== 70 || balances.shop !== 930 || balances.stranger !== 0) throw new Error('balances wrong');
+if (balances.supplier !== 100 || balances.shop !== 900 || balances.stranger !== 0) throw new Error('balances wrong');
 
 const out = {
   network: 'testnet',
@@ -278,6 +309,8 @@ const out = {
   owner: owner.publicKey(), agent: agent.publicKey(), supplier: sp, stranger: stranger.publicKey(),
   agent_rule_id: agentRule,
   policies: { invoice_credit: IC, supplier_allowlist: AL, spending_cap: SC }, ed25519_verifier: VF,
+  price_keeper: priceKeeper.publicKey(),
+  sugar_stock_record: sugarRecord, sugar_receipt_sha256: sugarReceipt.toString('hex'),
   steps, balances_usdc: balances, no_xlm: noXlm,
 };
 fs.mkdirSync('deployments', { recursive: true });
