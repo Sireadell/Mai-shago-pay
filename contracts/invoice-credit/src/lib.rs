@@ -99,6 +99,8 @@ pub enum InvoiceError {
     OrderClosed = 3321,
     /// Invoices on this order would add up to more than the order.
     MoreThanOrdered = 3322,
+    /// This delivery receipt already confirmed another invoice.
+    ReceiptAlreadyUsed = 3323,
 }
 
 #[contracttype]
@@ -209,6 +211,9 @@ pub enum StorageKey {
     Open(Address, Address),
     Credit(Address, Address),
     Order(Address, u32),
+    /// Which invoice a delivery receipt confirmed, so one receipt can't
+    /// confirm two invoices.
+    Receipt(Address, BytesN<32>),
 }
 
 #[contractevent]
@@ -298,7 +303,9 @@ pub struct InvoiceSettled {
 // ---------- storage helpers ----------
 
 fn bump(e: &Env, k: &StorageKey) {
-    e.storage().persistent().extend_ttl(k, TTL_THRESHOLD, TTL_EXTEND_TO);
+    e.storage()
+        .persistent()
+        .extend_ttl(k, TTL_THRESHOLD, TTL_EXTEND_TO);
 }
 
 fn config(e: &Env, account: &Address) -> AccountConfig {
@@ -362,7 +369,10 @@ fn release_order(e: &Env, account: &Address, inv: &Invoice) {
 
 fn open_ids(e: &Env, account: &Address, supplier: &Address) -> Vec<u32> {
     let k = StorageKey::Open(account.clone(), supplier.clone());
-    e.storage().persistent().get(&k).unwrap_or_else(|| Vec::new(e))
+    e.storage()
+        .persistent()
+        .get(&k)
+        .unwrap_or_else(|| Vec::new(e))
 }
 
 fn set_open_ids(e: &Env, account: &Address, supplier: &Address, ids: &Vec<u32>) {
@@ -431,8 +441,20 @@ fn confirm(
     if received <= 0 {
         panic_with_error!(e, InvoiceError::AmountNotPositive)
     }
+    if let Some(r) = &receipt {
+        let k = StorageKey::Receipt(account.clone(), r.clone());
+        if e.storage().persistent().has(&k) {
+            panic_with_error!(e, InvoiceError::ReceiptAlreadyUsed)
+        }
+        e.storage().persistent().set(&k, &id);
+        bump(e, &k);
+    }
     inv.received = received;
-    inv.payable = if received < inv.amount { received } else { inv.amount };
+    inv.payable = if received < inv.amount {
+        received
+    } else {
+        inv.amount
+    };
     inv.status = InvoiceStatus::Confirmed;
     inv.confirmation = by;
     inv.receipt = receipt;
@@ -461,7 +483,11 @@ pub struct Payment {
 /// Reads and checks one authorization context. No state change.
 pub fn read_transfer(e: &Env, token: &Address, context: &Context, account: &Address) -> Payment {
     let (contract, fn_name, args) = match context {
-        Context::Contract(ContractContext { contract, fn_name, args }) => (contract, fn_name, args),
+        Context::Contract(ContractContext {
+            contract,
+            fn_name,
+            args,
+        }) => (contract, fn_name, args),
         _ => panic_with_error!(e, InvoiceError::FunctionNotAllowed),
     };
     if contract != token {
@@ -488,7 +514,11 @@ pub fn read_transfer(e: &Env, token: &Address, context: &Context, account: &Addr
     if amount <= 0 {
         panic_with_error!(e, InvoiceError::AmountNotPositive)
     }
-    Payment { supplier, invoice_id, amount }
+    Payment {
+        supplier,
+        invoice_id,
+        amount,
+    }
 }
 
 fn recipient(e: &Env, val: &Val) -> (Address, Option<u32>) {
@@ -512,7 +542,11 @@ fn recipient(e: &Env, val: &Val) -> (Address, Option<u32>) {
 /// Applies `amount` to one invoice. Returns the part applied.
 fn pay_invoice(e: &Env, account: &Address, inv: &mut Invoice, amount: i128) -> i128 {
     let remaining = inv.payable - inv.paid;
-    let part = if amount < remaining { amount } else { remaining };
+    let part = if amount < remaining {
+        amount
+    } else {
+        remaining
+    };
     inv.paid += part;
     let left = inv.payable - inv.paid;
     let mut c = credit(e, account, &inv.supplier);
@@ -704,7 +738,14 @@ impl InvoiceCredit {
             open: true,
         };
         set_order(e, &smart_account, &o);
-        OrderRaised { smart_account, supplier, id, amount, memo }.publish(e);
+        OrderRaised {
+            smart_account,
+            supplier,
+            id,
+            amount,
+            memo,
+        }
+        .publish(e);
         id
     }
 
@@ -718,7 +759,12 @@ impl InvoiceCredit {
         }
         o.open = false;
         set_order(e, &smart_account, &o);
-        OrderClosed { smart_account, supplier: o.supplier, id }.publish(e);
+        OrderClosed {
+            smart_account,
+            supplier: o.supplier,
+            id,
+        }
+        .publish(e);
     }
 
     pub fn get_order(e: &Env, smart_account: Address, id: u32) -> PurchaseOrder {
@@ -783,7 +829,16 @@ impl InvoiceCredit {
             receipt: None,
         };
         set_invoice(e, &smart_account, &inv);
-        InvoiceRecorded { smart_account, supplier, id, order: order_id, amount, due, memo }.publish(e);
+        InvoiceRecorded {
+            smart_account,
+            supplier,
+            id,
+            order: order_id,
+            amount,
+            due,
+            memo,
+        }
+        .publish(e);
         id
     }
 
@@ -809,7 +864,21 @@ impl InvoiceCredit {
             Some(c) => c.require_auth(),
             None => panic_with_error!(e, InvoiceError::NoReceiptConfirmer),
         }
-        confirm(e, &smart_account, id, Confirmation::Receipt, Some(receipt), received);
+        confirm(
+            e,
+            &smart_account,
+            id,
+            Confirmation::Receipt,
+            Some(receipt),
+            received,
+        );
+    }
+
+    /// Which invoice a delivery receipt confirmed, if any.
+    pub fn receipt_invoice(e: &Env, smart_account: Address, receipt: BytesN<32>) -> Option<u32> {
+        e.storage()
+            .persistent()
+            .get(&StorageKey::Receipt(smart_account, receipt))
     }
 
     /// The shop owner refuses an invoice that hasn't been confirmed.

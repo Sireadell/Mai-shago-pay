@@ -54,10 +54,31 @@ fn setup<'a>() -> Setup<'a> {
     let confirmer = Address::generate(&e);
     let rule = rule(&e, 7, ContextRuleType::CallContract(token.clone()));
     let signers = vec![&e, Signer::Delegated(Address::generate(&e))];
-    c.install(&InstallParams { receipt_confirmer: Some(confirmer.clone()) }, &rule, &account);
+    c.install(
+        &InstallParams {
+            receipt_confirmer: Some(confirmer.clone()),
+        },
+        &rule,
+        &account,
+    );
     // A large standing order so tests that aren't about orders can invoice freely.
-    let order = c.raise_order(&account, &supplier, &1_000_000_000, &String::from_str(&e, "standing order"));
-    Setup { e, c, account, token, rule, supplier, confirmer, signers, order }
+    let order = c.raise_order(
+        &account,
+        &supplier,
+        &1_000_000_000,
+        &String::from_str(&e, "standing order"),
+    );
+    Setup {
+        e,
+        c,
+        account,
+        token,
+        rule,
+        supplier,
+        confirmer,
+        signers,
+        order,
+    }
 }
 
 fn transfer_val(e: &Env, token: &Address, from: &Address, to: Val, amount: i128) -> Context {
@@ -95,9 +116,15 @@ impl<'a> Setup<'a> {
         self.c.confirm_invoice(&self.account, &id, &amount);
         id
     }
-    fn pay(&self, amount: i128) -> Result<(), Result<soroban_sdk::Error, soroban_sdk::InvokeError>> {
+    fn pay(
+        &self,
+        amount: i128,
+    ) -> Result<(), Result<soroban_sdk::Error, soroban_sdk::InvokeError>> {
         let ctx = transfer(&self.e, &self.token, &self.account, &self.supplier, amount);
-        self.c.try_enforce(&ctx, &self.signers, &self.rule, &self.account).map(|_| ()).map_err(|e| e)
+        self.c
+            .try_enforce(&ctx, &self.signers, &self.rule, &self.account)
+            .map(|_| ())
+            .map_err(|e| e)
     }
 }
 
@@ -120,25 +147,30 @@ fn record_rejects_bad_input() {
     let due = NOW + DAY;
     let m = s.memo("x");
     assert_eq!(
-        s.c.try_record_invoice(&s.account, &s.supplier, &s.order, &0, &due, &m).map(|_| ()),
+        s.c.try_record_invoice(&s.account, &s.supplier, &s.order, &0, &due, &m)
+            .map(|_| ()),
         err(InvoiceError::AmountNotPositive)
     );
     assert_eq!(
-        s.c.try_record_invoice(&s.account, &s.supplier, &s.order, &10, &NOW, &m).map(|_| ()),
+        s.c.try_record_invoice(&s.account, &s.supplier, &s.order, &10, &NOW, &m)
+            .map(|_| ()),
         err(InvoiceError::DueDateInPast)
     );
     let long = String::from_str(&s.e, &"a".repeat(65));
     assert_eq!(
-        s.c.try_record_invoice(&s.account, &s.supplier, &s.order, &10, &due, &long).map(|_| ()),
+        s.c.try_record_invoice(&s.account, &s.supplier, &s.order, &10, &due, &long)
+            .map(|_| ()),
         err(InvoiceError::MemoTooLong)
     );
     assert_eq!(
-        s.c.try_record_invoice(&s.account, &s.account, &s.order, &10, &due, &m).map(|_| ()),
+        s.c.try_record_invoice(&s.account, &s.account, &s.order, &10, &due, &m)
+            .map(|_| ()),
         err(InvoiceError::SupplierIsAccount)
     );
     let other = Address::generate(&s.e);
     assert_eq!(
-        s.c.try_record_invoice(&other, &s.supplier, &s.order, &10, &due, &m).map(|_| ()),
+        s.c.try_record_invoice(&other, &s.supplier, &s.order, &10, &due, &m)
+            .map(|_| ()),
         err(InvoiceError::NotInstalled)
     );
 }
@@ -158,7 +190,10 @@ fn owner_confirm_opens_the_debt() {
     let id = s.invoice(100, 7);
     s.c.confirm_invoice(&s.account, &id, &100);
     assert_eq!(s.e.auths()[0].0, s.account);
-    assert_eq!(s.c.get_invoice(&s.account, &id).status, InvoiceStatus::Confirmed);
+    assert_eq!(
+        s.c.get_invoice(&s.account, &id).status,
+        InvoiceStatus::Confirmed
+    );
     assert_eq!(s.c.owed(&s.account, &s.supplier), 100);
     assert_eq!(s.c.open_invoices(&s.account, &s.supplier), vec![&s.e, id]);
 }
@@ -184,9 +219,22 @@ fn receipt_confirm_refused_without_a_confirmer() {
     let account = Address::generate(&e);
     let token = Address::generate(&e);
     let supplier = Address::generate(&e);
-    c.install(&InstallParams { receipt_confirmer: None }, &rule(&e, 1, ContextRuleType::CallContract(token)), &account);
+    c.install(
+        &InstallParams {
+            receipt_confirmer: None,
+        },
+        &rule(&e, 1, ContextRuleType::CallContract(token)),
+        &account,
+    );
     let po = c.raise_order(&account, &supplier, &100, &String::from_str(&e, "po"));
-    let id = c.record_invoice(&account, &supplier, &po, &10, &(NOW + DAY), &String::from_str(&e, "x"));
+    let id = c.record_invoice(
+        &account,
+        &supplier,
+        &po,
+        &10,
+        &(NOW + DAY),
+        &String::from_str(&e, "x"),
+    );
     let r = c.try_confirm_by_receipt(&account, &id, &BytesN::from_array(&e, &[0u8; 32]), &10);
     assert_eq!(r.map(|_| ()), err(InvoiceError::NoReceiptConfirmer));
 }
@@ -195,10 +243,16 @@ fn receipt_confirm_refused_without_a_confirmer() {
 fn cannot_confirm_twice_or_after_reject() {
     let s = setup();
     let id = s.confirmed(100, 7);
-    assert_eq!(s.c.try_confirm_invoice(&s.account, &id, &100).map(|_| ()), err(InvoiceError::NotPending));
+    assert_eq!(
+        s.c.try_confirm_invoice(&s.account, &id, &100).map(|_| ()),
+        err(InvoiceError::NotPending)
+    );
     let id2 = s.invoice(50, 7);
     s.c.reject_invoice(&s.account, &id2);
-    assert_eq!(s.c.try_confirm_invoice(&s.account, &id2, &50).map(|_| ()), err(InvoiceError::NotPending));
+    assert_eq!(
+        s.c.try_confirm_invoice(&s.account, &id2, &50).map(|_| ()),
+        err(InvoiceError::NotPending)
+    );
     assert_eq!(s.c.owed(&s.account, &s.supplier), 100);
 }
 
@@ -256,11 +310,20 @@ fn pays_oldest_due_first_across_invoices() {
     let s = setup();
     let later = s.confirmed(100, 20);
     let sooner = s.confirmed(50, 5);
-    assert_eq!(s.c.open_invoices(&s.account, &s.supplier), vec![&s.e, sooner, later]);
+    assert_eq!(
+        s.c.open_invoices(&s.account, &s.supplier),
+        vec![&s.e, sooner, later]
+    );
     assert_eq!(s.pay(70), Ok(()));
-    assert_eq!(s.c.get_invoice(&s.account, &sooner).status, InvoiceStatus::Settled);
+    assert_eq!(
+        s.c.get_invoice(&s.account, &sooner).status,
+        InvoiceStatus::Settled
+    );
     assert_eq!(s.c.get_invoice(&s.account, &later).paid, 20);
-    assert_eq!(s.c.open_invoices(&s.account, &s.supplier), vec![&s.e, later]);
+    assert_eq!(
+        s.c.open_invoices(&s.account, &s.supplier),
+        vec![&s.e, later]
+    );
     assert_eq!(s.c.owed(&s.account, &s.supplier), 80);
 }
 
@@ -272,7 +335,10 @@ fn muxed_id_pays_that_invoice_only() {
     let to = <soroban_sdk::MuxedAddress as MuxedTest>::new(s.supplier.clone(), later as u64);
     let ctx = transfer_val(&s.e, &s.token, &s.account, to.into_val(&s.e), 100);
     s.c.enforce(&ctx, &s.signers, &s.rule, &s.account);
-    assert_eq!(s.c.get_invoice(&s.account, &later).status, InvoiceStatus::Settled);
+    assert_eq!(
+        s.c.get_invoice(&s.account, &later).status,
+        InvoiceStatus::Settled
+    );
     assert_eq!(s.c.get_invoice(&s.account, &sooner).paid, 0);
     assert_eq!(s.c.owed(&s.account, &s.supplier), 50);
 }
@@ -285,13 +351,20 @@ fn muxed_id_refuses_overpay_wrong_supplier_and_unconfirmed() {
     let pay_to = |who: &Address, inv: u32, amt: i128| {
         let to = <soroban_sdk::MuxedAddress as MuxedTest>::new(who.clone(), inv as u64);
         let ctx = transfer_val(&s.e, &s.token, &s.account, to.into_val(&s.e), amt);
-        s.c.try_enforce(&ctx, &s.signers, &s.rule, &s.account).map(|_| ())
+        s.c.try_enforce(&ctx, &s.signers, &s.rule, &s.account)
+            .map(|_| ())
     };
     assert_eq!(pay_to(&s.supplier, id, 51), err(InvoiceError::MoreThanOwed));
     let other = <soroban_sdk::MuxedAddress as MuxedTest>::generate(&s.e).address();
     assert_eq!(pay_to(&other, id, 10), err(InvoiceError::WrongSupplier));
-    assert_eq!(pay_to(&s.supplier, pending, 10), err(InvoiceError::NotPayable));
-    assert_eq!(pay_to(&s.supplier, 999, 10), err(InvoiceError::InvoiceNotFound));
+    assert_eq!(
+        pay_to(&s.supplier, pending, 10),
+        err(InvoiceError::NotPayable)
+    );
+    assert_eq!(
+        pay_to(&s.supplier, 999, 10),
+        err(InvoiceError::InvoiceNotFound)
+    );
 }
 
 #[test]
@@ -300,7 +373,8 @@ fn refuses_wrong_payer_token_function_rule_and_amount() {
     s.confirmed(100, 7);
     let other = Address::generate(&s.e);
     let try_ctx = |ctx: &Context, rule: &ContextRule| {
-        s.c.try_enforce(ctx, &s.signers, rule, &s.account).map(|_| ())
+        s.c.try_enforce(ctx, &s.signers, rule, &s.account)
+            .map(|_| ())
     };
     assert_eq!(
         try_ctx(&transfer(&s.e, &s.token, &other, &s.supplier, 1), &s.rule),
@@ -310,17 +384,40 @@ fn refuses_wrong_payer_token_function_rule_and_amount() {
         try_ctx(&transfer(&s.e, &other, &s.account, &s.supplier, 1), &s.rule),
         err(InvoiceError::WrongContract)
     );
-    assert_eq!(try_ctx(&transfer(&s.e, &s.token, &s.account, &s.supplier, 0), &s.rule), err(InvoiceError::AmountNotPositive));
-    assert_eq!(try_ctx(&transfer(&s.e, &s.token, &s.account, &s.supplier, -5), &s.rule), err(InvoiceError::AmountNotPositive));
+    assert_eq!(
+        try_ctx(
+            &transfer(&s.e, &s.token, &s.account, &s.supplier, 0),
+            &s.rule
+        ),
+        err(InvoiceError::AmountNotPositive)
+    );
+    assert_eq!(
+        try_ctx(
+            &transfer(&s.e, &s.token, &s.account, &s.supplier, -5),
+            &s.rule
+        ),
+        err(InvoiceError::AmountNotPositive)
+    );
     let approve = Context::Contract(ContractContext {
         contract: s.token.clone(),
         fn_name: Symbol::new(&s.e, "approve"),
-        args: vec![&s.e, s.account.into_val(&s.e), s.supplier.into_val(&s.e), 1i128.into_val(&s.e)],
+        args: vec![
+            &s.e,
+            s.account.into_val(&s.e),
+            s.supplier.into_val(&s.e),
+            1i128.into_val(&s.e),
+        ],
     });
-    assert_eq!(try_ctx(&approve, &s.rule), err(InvoiceError::FunctionNotAllowed));
+    assert_eq!(
+        try_ctx(&approve, &s.rule),
+        err(InvoiceError::FunctionNotAllowed)
+    );
     let other_rule = rule(&s.e, 99, ContextRuleType::CallContract(s.token.clone()));
     assert_eq!(
-        try_ctx(&transfer(&s.e, &s.token, &s.account, &s.supplier, 1), &other_rule),
+        try_ctx(
+            &transfer(&s.e, &s.token, &s.account, &s.supplier, 1),
+            &other_rule
+        ),
         err(InvoiceError::WrongRule)
     );
 }
@@ -358,9 +455,15 @@ fn write_off_is_supplier_only_and_clears_debt() {
     s.c.write_off(&s.account, &id);
     assert_eq!(s.e.auths()[0].0, s.supplier);
     assert_eq!(s.c.owed(&s.account, &s.supplier), 0);
-    assert_eq!(s.c.get_invoice(&s.account, &id).status, InvoiceStatus::WrittenOff);
+    assert_eq!(
+        s.c.get_invoice(&s.account, &id).status,
+        InvoiceStatus::WrittenOff
+    );
     assert_eq!(s.pay(1), err(InvoiceError::MoreThanOwed));
-    assert_eq!(s.c.try_write_off(&s.account, &id).map(|_| ()), err(InvoiceError::NotPayable));
+    assert_eq!(
+        s.c.try_write_off(&s.account, &id).map(|_| ()),
+        err(InvoiceError::NotPayable)
+    );
 }
 
 #[test]
@@ -370,7 +473,10 @@ fn open_list_has_a_limit() {
         s.confirmed(1, 7);
     }
     let id = s.invoice(1, 7);
-    assert_eq!(s.c.try_confirm_invoice(&s.account, &id, &1).map(|_| ()), err(InvoiceError::TooManyOpenInvoices));
+    assert_eq!(
+        s.c.try_confirm_invoice(&s.account, &id, &1).map(|_| ()),
+        err(InvoiceError::TooManyOpenInvoices)
+    );
 }
 
 // ---------- install ----------
@@ -379,13 +485,27 @@ fn open_list_has_a_limit() {
 fn install_rules() {
     let s = setup();
     assert_eq!(
-        s.c.try_install(&InstallParams { receipt_confirmer: None }, &s.rule, &s.account).map(|_| ()),
+        s.c.try_install(
+            &InstallParams {
+                receipt_confirmer: None
+            },
+            &s.rule,
+            &s.account
+        )
+        .map(|_| ()),
         err(InvoiceError::AlreadyInstalled)
     );
     let fresh = Address::generate(&s.e);
     let bad = rule(&s.e, 3, ContextRuleType::Default);
     assert_eq!(
-        s.c.try_install(&InstallParams { receipt_confirmer: None }, &bad, &fresh).map(|_| ()),
+        s.c.try_install(
+            &InstallParams {
+                receipt_confirmer: None
+            },
+            &bad,
+            &fresh
+        )
+        .map(|_| ()),
         err(InvoiceError::OnlyCallContractAllowed)
     );
 }
@@ -397,7 +517,13 @@ fn uninstall_keeps_invoices_and_reinstall_keeps_numbering() {
     s.c.uninstall(&s.rule, &s.account);
     assert_eq!(s.pay(1), err(InvoiceError::WrongRule));
     let r2 = rule(&s.e, 8, ContextRuleType::CallContract(s.token.clone()));
-    s.c.install(&InstallParams { receipt_confirmer: None }, &r2, &s.account);
+    s.c.install(
+        &InstallParams {
+            receipt_confirmer: None,
+        },
+        &r2,
+        &s.account,
+    );
     assert_eq!(s.c.get_invoice(&s.account, &id).amount, 100);
     assert_eq!(s.invoice(5, 7), id + 1);
 }
@@ -406,11 +532,27 @@ fn uninstall_keeps_invoices_and_reinstall_keeps_numbering() {
 
 impl<'a> Setup<'a> {
     fn po(&self, amount: i128) -> u32 {
-        self.c.raise_order(&self.account, &self.supplier, &amount, &self.memo("PO: 20 bags of rice"))
+        self.c.raise_order(
+            &self.account,
+            &self.supplier,
+            &amount,
+            &self.memo("PO: 20 bags of rice"),
+        )
     }
-    fn inv_on(&self, po: u32, amount: i128) -> Result<u32, Result<soroban_sdk::Error, soroban_sdk::InvokeError>> {
+    fn inv_on(
+        &self,
+        po: u32,
+        amount: i128,
+    ) -> Result<u32, Result<soroban_sdk::Error, soroban_sdk::InvokeError>> {
         self.c
-            .try_record_invoice(&self.account, &self.supplier, &po, &amount, &(NOW + 7 * DAY), &self.memo("inv"))
+            .try_record_invoice(
+                &self.account,
+                &self.supplier,
+                &po,
+                &amount,
+                &(NOW + 7 * DAY),
+                &self.memo("inv"),
+            )
             .map(|r| r.unwrap())
             .map_err(|e| e.map(|x| x))
     }
@@ -424,8 +566,16 @@ fn raising_an_order_needs_the_owner_and_good_input() {
     let o = s.c.get_order(&s.account, &po);
     assert_eq!((o.amount, o.invoiced, o.open), (100, 0, true));
     let m = s.memo("x");
-    assert_eq!(s.c.try_raise_order(&s.account, &s.supplier, &0, &m).map(|_| ()), err(InvoiceError::AmountNotPositive));
-    assert_eq!(s.c.try_raise_order(&s.account, &s.account, &10, &m).map(|_| ()), err(InvoiceError::SupplierIsAccount));
+    assert_eq!(
+        s.c.try_raise_order(&s.account, &s.supplier, &0, &m)
+            .map(|_| ()),
+        err(InvoiceError::AmountNotPositive)
+    );
+    assert_eq!(
+        s.c.try_raise_order(&s.account, &s.account, &10, &m)
+            .map(|_| ()),
+        err(InvoiceError::SupplierIsAccount)
+    );
 }
 
 #[test]
@@ -433,24 +583,37 @@ fn order_caps_what_the_supplier_can_invoice() {
     let s = setup();
     let po = s.po(100);
     assert!(s.inv_on(po, 60).is_ok());
-    assert_eq!(s.inv_on(po, 50).map(|_| ()), err(InvoiceError::MoreThanOrdered));
+    assert_eq!(
+        s.inv_on(po, 50).map(|_| ()),
+        err(InvoiceError::MoreThanOrdered)
+    );
     assert!(s.inv_on(po, 40).is_ok());
     assert_eq!(s.c.get_order(&s.account, &po).invoiced, 100);
-    assert_eq!(s.inv_on(po, 1).map(|_| ()), err(InvoiceError::MoreThanOrdered));
+    assert_eq!(
+        s.inv_on(po, 1).map(|_| ()),
+        err(InvoiceError::MoreThanOrdered)
+    );
 }
 
 #[test]
 fn invoice_needs_a_real_open_order_for_that_supplier() {
     let s = setup();
-    assert_eq!(s.inv_on(999, 10).map(|_| ()), err(InvoiceError::OrderNotFound));
+    assert_eq!(
+        s.inv_on(999, 10).map(|_| ()),
+        err(InvoiceError::OrderNotFound)
+    );
     let po = s.po(100);
     let other = <soroban_sdk::MuxedAddress as MuxedTest>::generate(&s.e).address();
-    let r = s.c.try_record_invoice(&s.account, &other, &po, &10, &(NOW + DAY), &s.memo("x"));
+    let r =
+        s.c.try_record_invoice(&s.account, &other, &po, &10, &(NOW + DAY), &s.memo("x"));
     assert_eq!(r.map(|_| ()), err(InvoiceError::WrongSupplier));
     s.c.close_order(&s.account, &po);
     assert_eq!(s.e.auths()[0].0, s.account);
     assert_eq!(s.inv_on(po, 10).map(|_| ()), err(InvoiceError::OrderClosed));
-    assert_eq!(s.c.try_close_order(&s.account, &po).map(|_| ()), err(InvoiceError::OrderClosed));
+    assert_eq!(
+        s.c.try_close_order(&s.account, &po).map(|_| ()),
+        err(InvoiceError::OrderClosed)
+    );
 }
 
 #[test]
@@ -465,7 +628,10 @@ fn short_delivery_pays_only_what_arrived() {
     assert_eq!(s.c.owed(&s.account, &s.supplier), 70);
     assert_eq!(s.pay(71), err(InvoiceError::MoreThanOwed));
     assert_eq!(s.pay(70), Ok(()));
-    assert_eq!(s.c.get_invoice(&s.account, &id).status, InvoiceStatus::Settled);
+    assert_eq!(
+        s.c.get_invoice(&s.account, &id).status,
+        InvoiceStatus::Settled
+    );
 }
 
 #[test]
@@ -485,18 +651,25 @@ fn short_delivery_by_receipt_and_muxed_pay_use_payable() {
     let to = <soroban_sdk::MuxedAddress as MuxedTest>::new(s.supplier.clone(), id as u64);
     let pay = |amt: i128| {
         let ctx = transfer_val(&s.e, &s.token, &s.account, to.clone().into_val(&s.e), amt);
-        s.c.try_enforce(&ctx, &s.signers, &s.rule, &s.account).map(|_| ())
+        s.c.try_enforce(&ctx, &s.signers, &s.rule, &s.account)
+            .map(|_| ())
     };
     assert_eq!(pay(41), err(InvoiceError::MoreThanOwed));
     assert_eq!(pay(40), Ok(()));
-    assert_eq!(s.c.get_invoice(&s.account, &id).status, InvoiceStatus::Settled);
+    assert_eq!(
+        s.c.get_invoice(&s.account, &id).status,
+        InvoiceStatus::Settled
+    );
 }
 
 #[test]
 fn received_must_be_positive() {
     let s = setup();
     let id = s.invoice(100, 7);
-    assert_eq!(s.c.try_confirm_invoice(&s.account, &id, &0).map(|_| ()), err(InvoiceError::AmountNotPositive));
+    assert_eq!(
+        s.c.try_confirm_invoice(&s.account, &id, &0).map(|_| ()),
+        err(InvoiceError::AmountNotPositive)
+    );
 }
 
 #[test]
@@ -564,8 +737,10 @@ fn model_owed(m: &[ModelInvoice]) -> i128 {
 }
 
 fn model_open(m: &[ModelInvoice]) -> std::vec::Vec<u32> {
-    let mut open: std::vec::Vec<&ModelInvoice> =
-        m.iter().filter(|i| i.status == InvoiceStatus::Confirmed).collect();
+    let mut open: std::vec::Vec<&ModelInvoice> = m
+        .iter()
+        .filter(|i| i.status == InvoiceStatus::Confirmed)
+        .collect();
     open.sort_by_key(|i| (i.due, i.id));
     open.iter().map(|i| i.id).collect()
 }
@@ -577,29 +752,62 @@ fn check(s: &Setup, m: &[ModelInvoice], step: usize, seed: u64) {
     assert_eq!(owed, model_owed(m), "{}", at("owed differs from model"));
 
     let open: std::vec::Vec<u32> = s.c.open_invoices(&s.account, &s.supplier).iter().collect();
-    assert_eq!(open, model_open(m), "{}", at("open list not the confirmed invoices by due date"));
+    assert_eq!(
+        open,
+        model_open(m),
+        "{}",
+        at("open list not the confirmed invoices by due date")
+    );
 
     let mut settled = 0u32;
     let mut paid_total = 0i128;
     for mi in m {
         let inv = s.c.get_invoice(&s.account, &mi.id);
-        assert!(inv.paid >= 0 && inv.paid <= inv.amount, "{}", at("paid outside 0..=amount"));
+        assert!(
+            inv.paid >= 0 && inv.paid <= inv.amount,
+            "{}",
+            at("paid outside 0..=amount")
+        );
         assert!(inv.payable <= inv.amount, "{}", at("payable above invoice"));
-        assert_eq!(inv.payable, mi.payable, "{}", at("payable differs from model"));
-        assert!(inv.paid <= inv.payable || inv.status == InvoiceStatus::Pending, "{}", at("paid above payable"));
+        assert_eq!(
+            inv.payable,
+            mi.payable,
+            "{}",
+            at("payable differs from model")
+        );
+        assert!(
+            inv.paid <= inv.payable || inv.status == InvoiceStatus::Pending,
+            "{}",
+            at("paid above payable")
+        );
         assert_eq!(inv.paid, mi.paid, "{}", at("paid differs from model"));
         assert_eq!(inv.status, mi.status, "{}", at("status differs from model"));
         if inv.status == InvoiceStatus::Settled {
             settled += 1;
-            assert_eq!(inv.paid, inv.payable, "{}", at("settled but payable not fully paid"));
+            assert_eq!(
+                inv.paid,
+                inv.payable,
+                "{}",
+                at("settled but payable not fully paid")
+            );
         }
         paid_total += inv.paid;
     }
     let cr = s.c.credit_record(&s.account, &s.supplier);
     assert_eq!(cr.owed, owed, "{}", at("credit record owed differs"));
-    assert_eq!(cr.paid_total, paid_total, "{}", at("paid_total differs from sum of payments"));
+    assert_eq!(
+        cr.paid_total,
+        paid_total,
+        "{}",
+        at("paid_total differs from sum of payments")
+    );
     assert_eq!(cr.settled, settled, "{}", at("settled count differs"));
-    assert_eq!(cr.on_time + cr.late, cr.settled, "{}", at("on_time + late != settled"));
+    assert_eq!(
+        cr.on_time + cr.late,
+        cr.settled,
+        "{}",
+        at("on_time + late != settled")
+    );
 }
 
 fn run_property(seed: u64, steps: usize) {
@@ -615,20 +823,38 @@ fn run_property(seed: u64, steps: usize) {
                 let days = 1 + rng.below(30);
                 // Due is measured from the current ledger time, since time moves on.
                 let due = s.e.ledger().timestamp() + days * DAY;
-                let id = s.c.record_invoice(&s.account, &s.supplier, &s.order, &amount, &due, &s.memo("stock"));
-                m.push(ModelInvoice { id, amount, payable: 0, paid: 0, due, status: InvoiceStatus::Pending });
+                let id = s.c.record_invoice(
+                    &s.account,
+                    &s.supplier,
+                    &s.order,
+                    &amount,
+                    &due,
+                    &s.memo("stock"),
+                );
+                m.push(ModelInvoice {
+                    id,
+                    amount,
+                    payable: 0,
+                    paid: 0,
+                    due,
+                    status: InvoiceStatus::Pending,
+                });
             }
             // confirm a pending invoice (refused once the open list is full)
             2 | 3 => {
-                let pending: std::vec::Vec<usize> =
-                    (0..m.len()).filter(|&i| m[i].status == InvoiceStatus::Pending).collect();
+                let pending: std::vec::Vec<usize> = (0..m.len())
+                    .filter(|&i| m[i].status == InvoiceStatus::Pending)
+                    .collect();
                 if let Some(&i) = pending.get(rng.below(pending.len().max(1) as u64) as usize) {
                     let full = model_open(&m).len() as u32 >= MAX_OPEN_PER_SUPPLIER;
                     // Sometimes the delivery is short, sometimes the count is over the invoice.
                     let received = 1 + rng.below(m[i].amount as u64 + 50) as i128;
                     let r = s.c.try_confirm_invoice(&s.account, &m[i].id, &received);
                     if full {
-                        assert!(r.is_err(), "seed {seed} step {step}: confirm past the open limit");
+                        assert!(
+                            r.is_err(),
+                            "seed {seed} step {step}: confirm past the open limit"
+                        );
                     } else {
                         assert!(r.is_ok(), "seed {seed} step {step}: confirm refused");
                         m[i].status = InvoiceStatus::Confirmed;
@@ -638,8 +864,9 @@ fn run_property(seed: u64, steps: usize) {
             }
             // reject a pending invoice
             4 => {
-                let pending: std::vec::Vec<usize> =
-                    (0..m.len()).filter(|&i| m[i].status == InvoiceStatus::Pending).collect();
+                let pending: std::vec::Vec<usize> = (0..m.len())
+                    .filter(|&i| m[i].status == InvoiceStatus::Pending)
+                    .collect();
                 if let Some(&i) = pending.get(rng.below(pending.len().max(1) as u64) as usize) {
                     s.c.reject_invoice(&s.account, &m[i].id);
                     m[i].status = InvoiceStatus::Rejected;
@@ -651,7 +878,10 @@ fn run_property(seed: u64, steps: usize) {
                 let amount = rng.below(owed as u64 + 200) as i128 - 50;
                 let r = s.pay(amount);
                 if amount > 0 && amount <= owed {
-                    assert!(r.is_ok(), "seed {seed} step {step}: valid pay {amount} refused");
+                    assert!(
+                        r.is_ok(),
+                        "seed {seed} step {step}: valid pay {amount} refused"
+                    );
                     let mut left = amount;
                     for id in model_open(&m) {
                         if left == 0 {
@@ -666,7 +896,10 @@ fn run_property(seed: u64, steps: usize) {
                         }
                     }
                 } else {
-                    assert!(r.is_err(), "seed {seed} step {step}: bad pay {amount} allowed (owed {owed})");
+                    assert!(
+                        r.is_err(),
+                        "seed {seed} step {step}: bad pay {amount} allowed (owed {owed})"
+                    );
                 }
             }
             // payment to one invoice's own address
@@ -677,18 +910,27 @@ fn run_property(seed: u64, steps: usize) {
                 let i = rng.below(m.len() as u64) as usize;
                 let left = m[i].payable - m[i].paid;
                 let amount = rng.below(left.max(0) as u64 + 100) as i128 - 20;
-                let to = <soroban_sdk::MuxedAddress as MuxedTest>::new(s.supplier.clone(), m[i].id as u64);
+                let to = <soroban_sdk::MuxedAddress as MuxedTest>::new(
+                    s.supplier.clone(),
+                    m[i].id as u64,
+                );
                 let ctx = transfer_val(&s.e, &s.token, &s.account, to.into_val(&s.e), amount);
                 let r = s.c.try_enforce(&ctx, &s.signers, &s.rule, &s.account);
                 let ok = m[i].status == InvoiceStatus::Confirmed && amount > 0 && amount <= left;
                 if ok {
-                    assert!(r.is_ok(), "seed {seed} step {step}: valid invoice pay refused");
+                    assert!(
+                        r.is_ok(),
+                        "seed {seed} step {step}: valid invoice pay refused"
+                    );
                     m[i].paid += amount;
                     if m[i].paid == m[i].payable {
                         m[i].status = InvoiceStatus::Settled;
                     }
                 } else {
-                    assert!(r.is_err(), "seed {seed} step {step}: bad invoice pay allowed");
+                    assert!(
+                        r.is_err(),
+                        "seed {seed} step {step}: bad invoice pay allowed"
+                    );
                 }
             }
             // supplier writes off what is left
@@ -703,7 +945,10 @@ fn run_property(seed: u64, steps: usize) {
                         assert!(r.is_ok(), "seed {seed} step {step}: write-off refused");
                         m[i].status = InvoiceStatus::WrittenOff;
                     }
-                    _ => assert!(r.is_err(), "seed {seed} step {step}: write-off of closed invoice"),
+                    _ => assert!(
+                        r.is_err(),
+                        "seed {seed} step {step}: write-off of closed invoice"
+                    ),
                 }
             }
             // time passes (some invoices become late)
@@ -721,4 +966,169 @@ fn property_random_runs_keep_the_books_straight() {
     for seed in 1..=60 {
         run_property(seed, 80);
     }
+}
+
+// ---------- receipt confirmer ----------
+
+/// Calls confirm_by_receipt with only `who` signing (no blanket auth).
+fn receipt_as(
+    s: &Setup,
+    who: &Address,
+    account: &Address,
+    id: u32,
+    receipt: &BytesN<32>,
+    received: i128,
+) -> bool {
+    use soroban_sdk::testutils::{MockAuth, MockAuthInvoke};
+    let args = (account.clone(), id, receipt.clone(), received).into_val(&s.e);
+    s.c.mock_auths(&[MockAuth {
+        address: who,
+        invoke: &MockAuthInvoke {
+            contract: &s.c.address,
+            fn_name: "confirm_by_receipt",
+            args,
+            sub_invokes: &[],
+        },
+    }])
+    .try_confirm_by_receipt(account, &id, receipt, &received)
+    .is_ok()
+}
+
+#[test]
+fn only_the_chosen_confirmer_can_confirm_by_receipt() {
+    let s = setup();
+    let id = s.invoice(100, 7);
+    let hash = BytesN::from_array(&s.e, &[3u8; 32]);
+    let stranger = Address::generate(&s.e);
+    // Not the shop account, not a stranger. (The supplier is a G-account,
+    // which this mock can't sign for; it is just another non-confirmer.)
+    assert!(!receipt_as(&s, &s.account, &s.account, id, &hash, 100));
+    assert!(!receipt_as(&s, &stranger, &s.account, id, &hash, 100));
+    assert_eq!(
+        s.c.get_invoice(&s.account, &id).status,
+        InvoiceStatus::Pending
+    );
+    // The confirmer chosen at install can.
+    assert!(receipt_as(&s, &s.confirmer, &s.account, id, &hash, 100));
+    assert_eq!(
+        s.c.get_invoice(&s.account, &id).status,
+        InvoiceStatus::Confirmed
+    );
+}
+
+#[test]
+fn a_confirmer_cannot_confirm_another_shops_invoice() {
+    let s = setup();
+    // A second shop on the same contract, with its own confirmer.
+    let shop2 = Address::generate(&s.e);
+    let confirmer2 = Address::generate(&s.e);
+    let rule2 = rule(&s.e, 1, ContextRuleType::CallContract(s.token.clone()));
+    s.c.install(
+        &InstallParams {
+            receipt_confirmer: Some(confirmer2.clone()),
+        },
+        &rule2,
+        &shop2,
+    );
+    let po2 = s.c.raise_order(&shop2, &s.supplier, &100, &s.memo("po"));
+    let id2 =
+        s.c.record_invoice(&shop2, &s.supplier, &po2, &100, &(NOW + DAY), &s.memo("x"));
+    let hash = BytesN::from_array(&s.e, &[4u8; 32]);
+    assert!(!receipt_as(&s, &s.confirmer, &shop2, id2, &hash, 100));
+    assert!(receipt_as(&s, &confirmer2, &shop2, id2, &hash, 100));
+}
+
+#[test]
+fn one_receipt_confirms_one_invoice() {
+    let s = setup();
+    let a = s.invoice(100, 7);
+    let b = s.invoice(100, 8);
+    let hash = BytesN::from_array(&s.e, &[5u8; 32]);
+    s.c.confirm_by_receipt(&s.account, &a, &hash, &100);
+    assert_eq!(s.c.receipt_invoice(&s.account, &hash), Some(a));
+    let r = s.c.try_confirm_by_receipt(&s.account, &b, &hash, &100);
+    assert_eq!(r.map(|_| ()), err(InvoiceError::ReceiptAlreadyUsed));
+    assert_eq!(
+        s.c.get_invoice(&s.account, &b).status,
+        InvoiceStatus::Pending
+    );
+    // The agent can pay invoice a, but not b.
+    assert_eq!(s.pay(101), err(InvoiceError::MoreThanOwed));
+    assert_eq!(s.pay(100), Ok(()));
+    // A fresh receipt still works for b.
+    s.c.confirm_by_receipt(&s.account, &b, &BytesN::from_array(&s.e, &[6u8; 32]), &100);
+    assert_eq!(
+        s.c.get_invoice(&s.account, &b).status,
+        InvoiceStatus::Confirmed
+    );
+}
+
+#[test]
+fn the_same_receipt_hash_is_fine_in_another_shop() {
+    let s = setup();
+    let shop2 = Address::generate(&s.e);
+    let rule2 = rule(&s.e, 1, ContextRuleType::CallContract(s.token.clone()));
+    s.c.install(
+        &InstallParams {
+            receipt_confirmer: Some(s.confirmer.clone()),
+        },
+        &rule2,
+        &shop2,
+    );
+    let po2 = s.c.raise_order(&shop2, &s.supplier, &100, &s.memo("po"));
+    let id2 =
+        s.c.record_invoice(&shop2, &s.supplier, &po2, &100, &(NOW + DAY), &s.memo("x"));
+    let id1 = s.invoice(100, 7);
+    let hash = BytesN::from_array(&s.e, &[8u8; 32]);
+    s.c.confirm_by_receipt(&s.account, &id1, &hash, &100);
+    s.c.confirm_by_receipt(&shop2, &id2, &hash, &100);
+    assert_eq!(s.c.receipt_invoice(&shop2, &hash), Some(id2));
+}
+
+#[test]
+fn receipt_confirm_refuses_bad_states_and_amounts() {
+    let s = setup();
+    let h = |n: u8| BytesN::from_array(&s.e, &[n; 32]);
+    // Zero or negative received.
+    let id = s.invoice(100, 7);
+    assert_eq!(
+        s.c.try_confirm_by_receipt(&s.account, &id, &h(10), &0)
+            .map(|_| ()),
+        err(InvoiceError::AmountNotPositive)
+    );
+    assert_eq!(
+        s.c.try_confirm_by_receipt(&s.account, &id, &h(10), &-5)
+            .map(|_| ()),
+        err(InvoiceError::AmountNotPositive)
+    );
+    // A refused attempt doesn't burn the receipt.
+    assert_eq!(s.c.receipt_invoice(&s.account, &h(10)), None);
+    // Already confirmed by the owner.
+    let owned = s.confirmed(100, 7);
+    assert_eq!(
+        s.c.try_confirm_by_receipt(&s.account, &owned, &h(11), &100)
+            .map(|_| ()),
+        err(InvoiceError::NotPending)
+    );
+    // Rejected.
+    let rej = s.invoice(50, 7);
+    s.c.reject_invoice(&s.account, &rej);
+    assert_eq!(
+        s.c.try_confirm_by_receipt(&s.account, &rej, &h(12), &50)
+            .map(|_| ()),
+        err(InvoiceError::NotPending)
+    );
+    // No such invoice.
+    assert_eq!(
+        s.c.try_confirm_by_receipt(&s.account, &999, &h(13), &50)
+            .map(|_| ()),
+        err(InvoiceError::InvoiceNotFound)
+    );
+    // The owner can't confirm a receipt-confirmed invoice again either.
+    let r = s.invoice(70, 7);
+    s.c.confirm_by_receipt(&s.account, &r, &h(14), &70);
+    assert_eq!(
+        s.c.try_confirm_invoice(&s.account, &r, &70).map(|_| ()),
+        err(InvoiceError::NotPending)
+    );
 }
