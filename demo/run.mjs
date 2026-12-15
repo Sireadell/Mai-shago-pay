@@ -60,7 +60,7 @@ async function fund(kp) {
 
 async function submit(t) {
   const sent = await server.sendTransaction(t);
-  if (sent.status === 'ERROR') throw new Error(`send failed: ${JSON.stringify(sent.errorResult?.result?.()?.switch?.()?.name ?? sent)}`);
+  if (sent.status === 'ERROR') throw new Error(`send failed: ${sent.errorResult?.toXDR?.('base64') ?? sent.status}`);
   for (let i = 0; i < 60; i++) {
     const got = await server.getTransaction(sent.hash);
     if (got.status === 'SUCCESS') return { hash: sent.hash, value: got.returnValue ? scValToNative(got.returnValue) : undefined };
@@ -96,7 +96,7 @@ async function soroban(source, op) {
 }
 
 function countNodes(inv) {
-  return 1 + inv.subInvocations().reduce((n, s) => n + countNodes(s), 0);
+  return 1 + inv.subInvocations.reduce((n, s) => n + countNodes(s), 0);
 }
 
 // A call that the shop's smart account must authorize, signed by one of its
@@ -109,32 +109,32 @@ async function asShop({ relayer, shop, signer, ruleId, contract, fn, args }) {
   const exp = (await server.getLatestLedger()).sequence + 500;
   const out = [];
   for (const e of entries) {
-    const c = e.credentials();
-    if (c.switch().name !== 'sorobanCredentialsAddress' ||
-        Address.fromScAddress(c.address().address()).toString() !== shop) { out.push(e); continue; }
-    const creds = c.address();
-    creds.signatureExpirationLedger(exp);
-    const inv = e.rootInvocation();
+    const c = e.credentials;
+    if (c.type !== 'sorobanCredentialsAddress' ||
+        Address.fromScAddress(c.address.address).toString() !== shop) { out.push(e); continue; }
+    const creds = c.address;
+    creds.signatureExpirationLedger = exp;
+    const inv = e.rootInvocation;
     const ids = Array(countNodes(inv)).fill(ruleId);
     const pre = xdr.HashIdPreimage.envelopeTypeSorobanAuthorization(
       new xdr.HashIdPreimageSorobanAuthorization({
         networkId: hash(Buffer.from(NET)),
-        nonce: creds.nonce(),
+        nonce: creds.nonce,
         signatureExpirationLedger: exp,
         invocation: inv,
       }),
     );
-    const payload = hash(pre.toXDR());
+    const payload = Buffer.from(hash(pre.toXDR()));
     const digest = struct({ account: addr(shop), context_rule_ids: vec(ids.map(u32)), signature_payload: xdr.ScVal.scvBytes(payload) });
-    creds.signature(struct({
+    creds.signature = struct({
       context_rule_ids: vec(ids.map(u32)),
       signers: map([[delegated(signer.publicKey()), xdr.ScVal.scvBytes(Buffer.alloc(0))]]),
-    }));
+    });
     out.push(e);
     const nested = new xdr.SorobanAuthorizationEntry({
       credentials: xdr.SorobanCredentials.sorobanCredentialsAddress(new xdr.SorobanAddressCredentials({
         address: Address.fromString(signer.publicKey()).toScAddress(),
-        nonce: xdr.Int64.fromString(BigInt.asIntN(64, crypto.randomBytes(8).readBigUInt64BE()).toString()),
+        nonce: BigInt.asIntN(64, crypto.randomBytes(8).readBigUInt64BE()),
         signatureExpirationLedger: 0,
         signature: xdr.ScVal.scvVoid(),
       })),
