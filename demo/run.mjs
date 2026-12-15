@@ -249,7 +249,8 @@ const po2 = await owner_('raise_order', [addr(shop), addr(sp), i128(50n * USDC),
 step('Owner orders 50 USDC of sugar', po2, 'allowed');
 const inv2 = await call(supplier, IC, 'record_invoice', [addr(shop), addr(sp), u32(po2.value), i128(50n * USDC), u64(due), str('sugar, 5 bags')]);
 step('Supplier bills 50 USDC before the sugar arrives', inv2, 'allowed');
-step('Agent tries to pay for sugar nobody has counted', await pays(sp, 50n * USDC), 'refused', 3309);
+// 30 keeps today's total at the 100 USDC limit, so only the invoice check can say no.
+step('Agent tries to pay 30 USDC toward sugar nobody has counted', await pays(sp, 30n * USDC), 'refused', 3309);
 const conf2 = await owner_('confirm_invoice', [addr(shop), u32(inv2.value), i128(50n * USDC)]);
 step('Owner confirms all 5 bags of sugar arrived', conf2, 'allowed');
 step('Agent tries to pay the 50 USDC sugar bill, which would pass today\'s limit', await pays(sp, 50n * USDC), 'refused', 3221);
