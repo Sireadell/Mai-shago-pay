@@ -3,19 +3,25 @@
 //! Supplier trade credit for small shops, enforced by the shop's own
 //! OpenZeppelin Stellar smart account (`stellar-accounts`).
 //!
-//! 1. A supplier delivers goods on credit and records an invoice here
-//!    (amount, due date, what was delivered). Only the supplier can do this.
-//! 2. The shop owner confirms the invoice with the smart account (their
-//!    passkey), or a receipt confirmer the owner chose at install (for example
-//!    Price Keeper, when the stock is received) confirms it.
-//! 3. Attached to the agent's `CallContract(USDC)` rule, this policy lets the
-//!    agent `transfer` to a supplier only up to what is still owed on that
+//! Three-way match: purchase order, stock receipt, invoice.
+//!
+//! 1. The shop owner raises a purchase order with the smart account (their
+//!    passkey): which supplier, and the most the shop will pay.
+//! 2. The supplier delivers on credit and records an invoice against that
+//!    order (amount, due date, what was delivered). Only the supplier can do
+//!    this, and all invoices on one order together can't exceed the order.
+//! 3. When the stock arrives, a receipt confirmer the owner chose at install
+//!    (for example Price Keeper) confirms the invoice with the value actually
+//!    received, or the owner confirms it with the passkey. What can be paid is
+//!    the lowest of order, receipt and invoice.
+//! 4. Attached to the agent's `CallContract(USDC)` rule, this policy lets the
+//!    agent `transfer` to a supplier only up to what is still payable on that
 //!    supplier's confirmed invoices. Paying more, paying twice, paying an
 //!    invoice nobody confirmed, or paying someone with no open invoice all
 //!    fail on-chain.
-//! 4. Payments go to the oldest due invoice first. A muxed recipient whose id
+//! 5. Payments go to the oldest due invoice first. A muxed recipient whose id
 //!    is an invoice number pays that invoice only.
-//! 5. When an invoice is fully paid, the supplier's credit record counts it as
+//! 6. When an invoice is fully paid, the supplier's credit record counts it as
 //!    on time or late. That record is readable by anyone.
 //!
 //! The policy trusts the smart account that calls it, like every
@@ -87,6 +93,12 @@ pub enum InvoiceError {
     NoSigners = 3318,
     /// The supplier cannot be the smart account itself.
     SupplierIsAccount = 3319,
+    /// No purchase order with that number.
+    OrderNotFound = 3320,
+    /// The purchase order is closed to new invoices.
+    OrderClosed = 3321,
+    /// Invoices on this order would add up to more than the order.
+    MoreThanOrdered = 3322,
 }
 
 #[contracttype]
@@ -118,8 +130,16 @@ pub enum Confirmation {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Invoice {
     pub id: u32,
+    /// The purchase order this invoice bills against.
+    pub order: u32,
     pub supplier: Address,
+    /// What the supplier invoiced.
     pub amount: i128,
+    /// Value of stock actually received, set at confirmation (0 before).
+    pub received: i128,
+    /// Lowest of invoice and receipt; the order cap applies at recording.
+    /// 0 until confirmed. The agent can never pay more than this.
+    pub payable: i128,
     pub paid: i128,
     /// Unix seconds.
     pub due: u64,
@@ -131,6 +151,22 @@ pub struct Invoice {
     pub confirmation: Confirmation,
     /// Hash of the stock receipt, when confirmed by receipt.
     pub receipt: Option<BytesN<32>>,
+}
+
+/// A purchase order the owner raised, signed with the smart account.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PurchaseOrder {
+    pub id: u32,
+    pub supplier: Address,
+    /// The most the shop will pay on this order.
+    pub amount: i128,
+    /// Sum of live invoices recorded against it.
+    pub invoiced: i128,
+    pub created: u64,
+    pub memo: String,
+    /// Closed orders take no new invoices; invoices already on it stay payable.
+    pub open: bool,
 }
 
 /// What the shop's history with one supplier looks like.
@@ -161,6 +197,7 @@ pub struct AccountConfig {
     pub context_rule_id: u32,
     pub receipt_confirmer: Option<Address>,
     pub next_id: u32,
+    pub next_order_id: u32,
 }
 
 #[contracttype]
@@ -171,6 +208,7 @@ pub enum StorageKey {
     /// Confirmed, unpaid invoice ids for (account, supplier), oldest due first.
     Open(Address, Address),
     Credit(Address, Address),
+    Order(Address, u32),
 }
 
 #[contractevent]
@@ -181,6 +219,7 @@ pub struct InvoiceRecorded {
     #[topic]
     pub supplier: Address,
     pub id: u32,
+    pub order: u32,
     pub amount: i128,
     pub due: u64,
     pub memo: String,
@@ -195,6 +234,30 @@ pub struct InvoiceConfirmed {
     pub supplier: Address,
     pub id: u32,
     pub by_receipt: bool,
+    pub received: i128,
+    pub payable: i128,
+}
+
+#[contractevent]
+#[derive(Clone, Debug)]
+pub struct OrderRaised {
+    #[topic]
+    pub smart_account: Address,
+    #[topic]
+    pub supplier: Address,
+    pub id: u32,
+    pub amount: i128,
+    pub memo: String,
+}
+
+#[contractevent]
+#[derive(Clone, Debug)]
+pub struct OrderClosed {
+    #[topic]
+    pub smart_account: Address,
+    #[topic]
+    pub supplier: Address,
+    pub id: u32,
 }
 
 #[contractevent]
@@ -272,6 +335,31 @@ fn set_invoice(e: &Env, account: &Address, inv: &Invoice) {
     bump(e, &k);
 }
 
+fn order(e: &Env, account: &Address, id: u32) -> PurchaseOrder {
+    let k = StorageKey::Order(account.clone(), id);
+    match e.storage().persistent().get::<_, PurchaseOrder>(&k) {
+        Some(o) => {
+            bump(e, &k);
+            o
+        }
+        None => panic_with_error!(e, InvoiceError::OrderNotFound),
+    }
+}
+
+fn set_order(e: &Env, account: &Address, o: &PurchaseOrder) {
+    let k = StorageKey::Order(account.clone(), o.id);
+    e.storage().persistent().set(&k, o);
+    bump(e, &k);
+}
+
+/// Gives an invoice's amount back to its order, so a refused or cancelled
+/// invoice doesn't use up the order.
+fn release_order(e: &Env, account: &Address, inv: &Invoice) {
+    let mut o = order(e, account, inv.order);
+    o.invoiced -= inv.amount;
+    set_order(e, account, &o);
+}
+
 fn open_ids(e: &Env, account: &Address, supplier: &Address) -> Vec<u32> {
     let k = StorageKey::Open(account.clone(), supplier.clone());
     e.storage().persistent().get(&k).unwrap_or_else(|| Vec::new(e))
@@ -316,7 +404,7 @@ fn open_invoice(e: &Env, account: &Address, inv: &Invoice) {
     ids.insert(at, inv.id);
     set_open_ids(e, account, &inv.supplier, &ids);
     let mut c = credit(e, account, &inv.supplier);
-    c.owed += inv.amount - inv.paid;
+    c.owed += inv.payable - inv.paid;
     set_credit(e, account, &inv.supplier, &c);
 }
 
@@ -328,11 +416,23 @@ fn close_open_invoice(e: &Env, account: &Address, inv: &Invoice) {
     set_open_ids(e, account, &inv.supplier, &ids);
 }
 
-fn confirm(e: &Env, account: &Address, id: u32, by: Confirmation, receipt: Option<BytesN<32>>) {
+fn confirm(
+    e: &Env,
+    account: &Address,
+    id: u32,
+    by: Confirmation,
+    receipt: Option<BytesN<32>>,
+    received: i128,
+) {
     let mut inv = invoice(e, account, id);
     if inv.status != InvoiceStatus::Pending {
         panic_with_error!(e, InvoiceError::NotPending)
     }
+    if received <= 0 {
+        panic_with_error!(e, InvoiceError::AmountNotPositive)
+    }
+    inv.received = received;
+    inv.payable = if received < inv.amount { received } else { inv.amount };
     inv.status = InvoiceStatus::Confirmed;
     inv.confirmation = by;
     inv.receipt = receipt;
@@ -343,6 +443,8 @@ fn confirm(e: &Env, account: &Address, id: u32, by: Confirmation, receipt: Optio
         supplier: inv.supplier,
         id,
         by_receipt: by == Confirmation::Receipt,
+        received,
+        payable: inv.payable,
     }
     .publish(e);
 }
@@ -409,10 +511,10 @@ fn recipient(e: &Env, val: &Val) -> (Address, Option<u32>) {
 
 /// Applies `amount` to one invoice. Returns the part applied.
 fn pay_invoice(e: &Env, account: &Address, inv: &mut Invoice, amount: i128) -> i128 {
-    let remaining = inv.amount - inv.paid;
+    let remaining = inv.payable - inv.paid;
     let part = if amount < remaining { amount } else { remaining };
     inv.paid += part;
-    let left = inv.amount - inv.paid;
+    let left = inv.payable - inv.paid;
     let mut c = credit(e, account, &inv.supplier);
     c.owed -= part;
     c.paid_total += part;
@@ -483,7 +585,7 @@ impl Policy for InvoiceCredit {
                 if inv.status != InvoiceStatus::Confirmed {
                     panic_with_error!(e, InvoiceError::NotPayable)
                 }
-                if p.amount > inv.amount - inv.paid {
+                if p.amount > inv.payable - inv.paid {
                     panic_with_error!(e, InvoiceError::MoreThanOwed)
                 }
                 pay_invoice(e, &smart_account, &mut inv, p.amount);
@@ -534,6 +636,7 @@ impl Policy for InvoiceCredit {
                     context_rule_id: context_rule.id,
                     receipt_confirmer: install_params.receipt_confirmer,
                     next_id: old.next_id,
+                    next_order_id: old.next_order_id,
                 },
             );
             return;
@@ -546,6 +649,7 @@ impl Policy for InvoiceCredit {
                 context_rule_id: context_rule.id,
                 receipt_confirmer: install_params.receipt_confirmer,
                 next_id: 1,
+                next_order_id: 1,
             },
         );
     }
@@ -567,10 +671,67 @@ impl Policy for InvoiceCredit {
 impl InvoiceCredit {
     /// A supplier records goods delivered to the shop on credit.
     /// Returns the invoice number.
+    /// The shop owner raises a purchase order (through the smart account, so
+    /// with their passkey). Returns the order number.
+    pub fn raise_order(
+        e: &Env,
+        smart_account: Address,
+        supplier: Address,
+        amount: i128,
+        memo: String,
+    ) -> u32 {
+        smart_account.require_auth();
+        if supplier == smart_account {
+            panic_with_error!(e, InvoiceError::SupplierIsAccount)
+        }
+        let mut cfg = config(e, &smart_account);
+        if amount <= 0 {
+            panic_with_error!(e, InvoiceError::AmountNotPositive)
+        }
+        if memo.len() > MAX_MEMO_LEN {
+            panic_with_error!(e, InvoiceError::MemoTooLong)
+        }
+        let id = cfg.next_order_id;
+        cfg.next_order_id += 1;
+        set_config(e, &smart_account, &cfg);
+        let o = PurchaseOrder {
+            id,
+            supplier: supplier.clone(),
+            amount,
+            invoiced: 0,
+            created: e.ledger().timestamp(),
+            memo: memo.clone(),
+            open: true,
+        };
+        set_order(e, &smart_account, &o);
+        OrderRaised { smart_account, supplier, id, amount, memo }.publish(e);
+        id
+    }
+
+    /// The owner closes an order to new invoices. Invoices already on it
+    /// stay payable.
+    pub fn close_order(e: &Env, smart_account: Address, id: u32) {
+        smart_account.require_auth();
+        let mut o = order(e, &smart_account, id);
+        if !o.open {
+            panic_with_error!(e, InvoiceError::OrderClosed)
+        }
+        o.open = false;
+        set_order(e, &smart_account, &o);
+        OrderClosed { smart_account, supplier: o.supplier, id }.publish(e);
+    }
+
+    pub fn get_order(e: &Env, smart_account: Address, id: u32) -> PurchaseOrder {
+        order(e, &smart_account, id)
+    }
+
+    /// A supplier records goods delivered on credit against a purchase order.
+    /// Returns the invoice number.
     pub fn record_invoice(
         e: &Env,
         smart_account: Address,
         supplier: Address,
+        order_id: u32,
         amount: i128,
         due: u64,
         memo: String,
@@ -590,13 +751,28 @@ impl InvoiceCredit {
         if memo.len() > MAX_MEMO_LEN {
             panic_with_error!(e, InvoiceError::MemoTooLong)
         }
+        let mut o = order(e, &smart_account, order_id);
+        if o.supplier != supplier {
+            panic_with_error!(e, InvoiceError::WrongSupplier)
+        }
+        if !o.open {
+            panic_with_error!(e, InvoiceError::OrderClosed)
+        }
+        if amount > o.amount - o.invoiced {
+            panic_with_error!(e, InvoiceError::MoreThanOrdered)
+        }
+        o.invoiced += amount;
+        set_order(e, &smart_account, &o);
         let id = cfg.next_id;
         cfg.next_id += 1;
         set_config(e, &smart_account, &cfg);
         let inv = Invoice {
             id,
+            order: order_id,
             supplier: supplier.clone(),
             amount,
+            received: 0,
+            payable: 0,
             paid: 0,
             due,
             created: now,
@@ -607,26 +783,33 @@ impl InvoiceCredit {
             receipt: None,
         };
         set_invoice(e, &smart_account, &inv);
-        InvoiceRecorded { smart_account, supplier, id, amount, due, memo }.publish(e);
+        InvoiceRecorded { smart_account, supplier, id, order: order_id, amount, due, memo }.publish(e);
         id
     }
 
     /// The shop owner confirms an invoice (through the smart account, so with
-    /// their passkey). Once confirmed, the agent may pay it.
-    pub fn confirm_invoice(e: &Env, smart_account: Address, id: u32) {
+    /// their passkey), with the value of stock actually received. Once
+    /// confirmed, the agent may pay up to the lower of invoice and receipt.
+    pub fn confirm_invoice(e: &Env, smart_account: Address, id: u32, received: i128) {
         smart_account.require_auth();
-        confirm(e, &smart_account, id, Confirmation::Owner, None);
+        confirm(e, &smart_account, id, Confirmation::Owner, None, received);
     }
 
     /// The receipt confirmer chosen at install (for example Price Keeper,
     /// when the stock arrives) confirms an invoice and records the receipt hash.
-    pub fn confirm_by_receipt(e: &Env, smart_account: Address, id: u32, receipt: BytesN<32>) {
+    pub fn confirm_by_receipt(
+        e: &Env,
+        smart_account: Address,
+        id: u32,
+        receipt: BytesN<32>,
+        received: i128,
+    ) {
         let cfg = config(e, &smart_account);
         match cfg.receipt_confirmer {
             Some(c) => c.require_auth(),
             None => panic_with_error!(e, InvoiceError::NoReceiptConfirmer),
         }
-        confirm(e, &smart_account, id, Confirmation::Receipt, Some(receipt));
+        confirm(e, &smart_account, id, Confirmation::Receipt, Some(receipt), received);
     }
 
     /// The shop owner refuses an invoice that hasn't been confirmed.
@@ -638,6 +821,7 @@ impl InvoiceCredit {
         }
         inv.status = InvoiceStatus::Rejected;
         set_invoice(e, &smart_account, &inv);
+        release_order(e, &smart_account, &inv);
         InvoiceClosed {
             smart_account,
             supplier: inv.supplier,
@@ -653,11 +837,11 @@ impl InvoiceCredit {
         let mut inv = invoice(e, &smart_account, id);
         inv.supplier.require_auth();
         match inv.status {
-            InvoiceStatus::Pending => {}
+            InvoiceStatus::Pending => release_order(e, &smart_account, &inv),
             InvoiceStatus::Confirmed => {
                 close_open_invoice(e, &smart_account, &inv);
                 let mut c = credit(e, &smart_account, &inv.supplier);
-                c.owed -= inv.amount - inv.paid;
+                c.owed -= inv.payable - inv.paid;
                 set_credit(e, &smart_account, &inv.supplier, &c);
             }
             _ => panic_with_error!(e, InvoiceError::NotPayable),
@@ -680,6 +864,17 @@ impl InvoiceCredit {
     /// Confirmed, unpaid invoice numbers for a supplier, oldest due first.
     pub fn open_invoices(e: &Env, smart_account: Address, supplier: Address) -> Vec<u32> {
         open_ids(e, &smart_account, &supplier)
+    }
+
+    /// Confirmed, unpaid invoices for a supplier, oldest due first, in full.
+    /// Each one is backed by an order and a stock receipt, so a lender or
+    /// supplier-finance pool can read exactly what it would be funding.
+    pub fn verified_unpaid(e: &Env, smart_account: Address, supplier: Address) -> Vec<Invoice> {
+        let mut out = Vec::new(e);
+        for id in open_ids(e, &smart_account, &supplier).iter() {
+            out.push_back(invoice(e, &smart_account, id));
+        }
+        out
     }
 
     /// What the shop still owes a supplier on confirmed invoices.

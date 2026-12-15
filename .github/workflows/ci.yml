@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+      - uses: Swatinem/rust-cache@v2
+      - name: Unit and property tests
+        run: cargo test --locked
+      - name: Contracts compile to WASM
+        # Compile check only. Deployable builds use `stellar contract build`.
+        run: cargo build --locked --release --target wasm32v1-none
