@@ -25,5 +25,10 @@ const { mdToHtml } = await import('./md.mjs');
 const proofMd = fs.readFileSync(path.join(ROOT, 'PROOF.md'), 'utf8');
 fs.writeFileSync(path.join(OUT, 'proof.html'),
   fs.readFileSync(path.join(HERE, 'proof.template.html'), 'utf8').replace('<!--PROOF-->', mdToHtml(proofMd)));
+const threatMd = fs.readFileSync(path.join(ROOT, 'THREAT_MODEL.md'), 'utf8');
+fs.writeFileSync(path.join(OUT, 'threat.html'),
+  fs.readFileSync(path.join(HERE, 'proof.template.html'), 'utf8')
+    .replace('<title>Mai Shago Pay: proof on Stellar testnet</title>', '<title>Mai Shago Pay: threat model</title>')
+    .replace('<!--PROOF-->', mdToHtml(threatMd)));
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 console.log('built', fs.readdirSync(OUT).join(', '));

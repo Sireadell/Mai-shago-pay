@@ -586,6 +586,13 @@ const bal3 = await bal(shop3);
 if (bal3 !== 1000 - weekPaid) throw new Error('sample shop balance wrong: ' + bal3);
 const perSupplier = {};
 for (const r of book) perSupplier[r.to] = (perSupplier[r.to] || 0) + r.usdc;
+// What a lender could fund today per supplier: stock-checked, unpaid, not yet due.
+const financeable = {};
+for (const x of Object.values(sup)) {
+  const f = await view(IC, 'financeable_invoices', [addr(shop3), addr(x.g)]);
+  financeable[x.name] = { usdc: Number(BigInt(f.unpaid_total)) / 1e7, bills: f.invoices.map((i) => Number(i.id)), on_time: Number(f.record.on_time), settled: Number(f.record.settled) };
+  log(`OK  a lender could fund ${financeable[x.name].usdc} USDC for ${x.name} today (bills ${financeable[x.name].bills.join(', ') || 'none'})`);
+}
 
 const out = {
   network: 'testnet',
@@ -600,7 +607,7 @@ const out = {
   steps, balances_usdc: balances, no_xlm: noXlm,
   mai_shago_reads: reads,
   passkey_owner: pkOut,
-  sample_week: { note: SAMPLE._note, shop_account: { id: shop3, link: acct(shop3) }, suppliers: Object.fromEntries(Object.values(sup).map((x) => [x.name, x.g])), bills: week, payment_book: book, paid_per_supplier_usdc: perSupplier, shop_balance_usdc: bal3 },
+  sample_week: { note: SAMPLE._note, shop_account: { id: shop3, link: acct(shop3) }, suppliers: Object.fromEntries(Object.values(sup).map((x) => [x.name, x.g])), bills: week, payment_book: book, paid_per_supplier_usdc: perSupplier, financeable_today: financeable, shop_balance_usdc: bal3 },
   tricked_agent: { shop_account: { id: shop2, link: acct(shop2) }, attacker: atk.publicKey(), attacks, honest_payment: legit.hash ? tx(legit.hash) : null, balances_usdc: bal2 },
 };
 fs.mkdirSync(path.join(ROOT, 'deployments'), { recursive: true });

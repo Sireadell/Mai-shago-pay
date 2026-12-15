@@ -101,6 +101,7 @@ const md = [
     ...run.sample_week.payment_book.map((r) => `| ${r.when.slice(0, 16).replace('T', ' ')} | ${r.to} | ${r.usdc} | [transaction](${r.tx}) |`),
     '',
     `Paid per supplier: ${Object.entries(run.sample_week.paid_per_supplier_usdc).map(([k, v]) => `${k} ${v} USDC`).join(', ')}. Shop balance after: ${run.sample_week.shop_balance_usdc} USDC.`,
+    ...(run.sample_week.financeable_today ? ['', `What a lender could fund today (\`financeable_invoices\`: bills the stock app counted in, unpaid, not yet due): ${Object.entries(run.sample_week.financeable_today).map(([k, v]) => `${k} ${v.usdc} USDC (${v.bills.length} bill${v.bills.length === 1 ? '' : 's'}, ${v.on_time} of ${v.settled} settled on time)`).join('; ')}.`] : []),
     '',
   ] : []),
   '## 6. No XLM on the shop\'s side',
@@ -111,5 +112,13 @@ const md = [
   `- Every fee paid by the relayer ${a(run.no_xlm.fees_paid_by)}`,
   '',
 ];
+const anchorFile = path.join(ROOT, 'deployments/anchor-cashout.json');
+if (fs.existsSync(anchorFile)) {
+  const a = JSON.parse(fs.readFileSync(anchorFile, 'utf8'));
+  md.push('', '## 7. The supplier cashes out through an anchor', '',
+    `**Test anchor, test money.** ${a.note} Run of ${a.ran_at.slice(0, 16).replace('T', ' ')} UTC, supplier ${a.supplier.slice(0, 8)}…, result: ${a.cashed_out ? 'cashed out' : 'not completed'}. A Nigerian anchor would pay naira over the same standards.`,
+    '', '| Step | Proof |', '| --- | --- |',
+    ...a.steps.map((st) => `| ${st.what} | ${st.tx ? `[transaction](${st.tx})` : st.status ? `status: ${st.status}${st.amount_out ? `, ${st.amount_out} paid out to the bank` : ''}` : 'done'} |`));
+}
 fs.writeFileSync(path.join(ROOT, 'PROOF.md'), md.join('\n'));
 console.log('wrote PROOF.md');

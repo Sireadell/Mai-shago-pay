@@ -4,7 +4,7 @@ name: Live page
 on:
   push:
     branches: [main]
-    paths: ["web/**", "PROOF.md", ".github/workflows/pages.yml"]
+    paths: ["web/**", "PROOF.md", "THREAT_MODEL.md", ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,5 +32,6 @@ jobs:
             grep -q "$h" _site/proof.html || { echo "missing: $h"; exit 1; }
           done
           ! grep -q "<script" _site/proof.html
+          grep -q "What is not covered yet" _site/threat.html
       - uses: actions/upload-artifact@v4
         with: { name: site, path: _site, include-hidden-files: true }

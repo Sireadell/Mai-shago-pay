@@ -138,3 +138,21 @@ Paid per supplier: Alhaji Musa Provisions 170 USDC, Mama Ngozi Foods 105 USDC, D
 - Owner key on the ledger: no
 - Agent key on the ledger: no
 - Every fee paid by the relayer [GBQQXGYD…](https://stellar.expert/explorer/testnet/account/GBQQXGYDQ4GSAVCLL42LDVLVZEXEBUTEUYVR5J4S6OKAKGVFN7OMEQ3G)
+
+
+## 7. The supplier cashes out through an anchor
+
+**Test anchor, test money.** Stellar test anchor with test assets; the bank is simulated. No real money or naira. Run of 2026-12-15 17:02 UTC, supplier GCWTDUYL…, result: cashed out. A Nigerian anchor would pay naira over the same standards.
+
+| Step | Proof |
+| --- | --- |
+| Read the anchor's public settings | done |
+| Supplier wallet opened and trusts the anchor's test asset | [transaction](https://stellar.expert/explorer/testnet/tx/4ef88f4c0626a51cc9ddb75d3d1b5bc9e22478a45f9d84bd3abbf6efb32d0c17) |
+| Supplier signed in to the anchor with its wallet key (SEP-10) | done |
+| Supplier sent its (test) bank details to the anchor (SEP-12) | done |
+| Read what the anchor can do (SEP-6 info) | done |
+| Asked the anchor for a test deposit of 10 SRT | done |
+| Test deposit status | status: incomplete |
+| Direct cash-out stalled, so the supplier opened the anchor's cash-out page (SEP-24) | done |
+| Supplier sent 5.00 test XLM to the anchor to cash out to its bank | [transaction](https://stellar.expert/explorer/testnet/tx/d939e694df43bd53e50468c2c06db1accdb6725835ca719e08f629ad198d010a) |
+| Cash-out status at the anchor | status: completed, 4.50 paid out to the bank |

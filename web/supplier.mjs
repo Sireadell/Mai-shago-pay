@@ -27,6 +27,8 @@ async function show(shop, sup) {
       if (i.supplier === sup) bills.push({ ...i, status: Array.isArray(i.status) ? i.status[0] : i.status });
     }
     const r = await view('credit_record', [A(shop), A(sup)]);
+    // What a lender could fund today: bills the stock app counted in, unpaid, not yet due.
+    const fin = await view('financeable_invoices', [A(shop), A(sup)]);
     const billed = bills.reduce((a, b) => a + BigInt(b.amount), 0n);
     const arrived = bills.reduce((a, b) => a + BigInt(b.received), 0n);
     $('out').innerHTML = `
@@ -37,6 +39,7 @@ async function show(shop, sup) {
         <div class="card"><b id="paid">${usdc(r.paid_total)}</b><span>USDC paid so far</span></div>
         <div class="card"><b>${usdc(r.owed)}</b><span>USDC still owed</span></div>
         <div class="card"><b>${r.on_time} / ${r.settled}</b><span>bills settled on time</span></div>
+        <div class="card"><b id="fin">${usdc(fin.unpaid_total)}</b><span>USDC a lender could fund today (${fin.invoices.length} stock-checked bill${fin.invoices.length === 1 ? '' : 's'})</span></div>
       </div>
       <table><thead><tr><th>Bill</th><th>Order</th><th>Billed</th><th>Counted in</th><th>Paid</th><th>Due</th><th>Status</th></tr></thead><tbody>
       ${bills.map((b) => `<tr><td>#${b.id}</td><td>#${b.order}</td><td>${usdc(b.amount)}</td><td>${usdc(b.received)}</td><td>${usdc(b.paid)}</td><td>${day(b.due)}</td><td class="${b.status}">${b.status}</td></tr>`).join('') || '<tr><td colspan="7">No bills from this supplier yet.</td></tr>'}

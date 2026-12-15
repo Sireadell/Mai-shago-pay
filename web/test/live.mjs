@@ -58,6 +58,7 @@ try {
   const rec = await text('out');
   console.log('--- supplier record\n' + rec);
   if (!/30\s*\n?\s*USDC paid so far/.test(rec) || !/Confirmed|Settled/.test(rec)) throw new Error('supplier record wrong');
+  if (!/USDC a lender could fund today/.test(rec)) throw new Error("financeable line missing");
   results.ok = true;
   console.log('LIVE PAGE OK', results.shop);
 } finally {
