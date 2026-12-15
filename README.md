@@ -53,9 +53,13 @@ They are attached to a real shop smart account in the `Testnet demo` GitHub Acti
 
 Balances after: shop 930 USDC, supplier 70 USDC, stranger 0 USDC. A blocked payment is stopped when the network simulates it, which runs the same checks as the ledger, so it is never sent; the reason shown is the policy's own error code. Full record in `deployments/testnet-demo.json`.
 
+## Earlier work (not part of this entry)
+
+Everything in this repo was written during the hackathon, from 14 Dec 2026. Mai Shago, the AI shopkeeper that will propose payments, is earlier work in its own repo, [Sireadell/mai-shago](https://github.com/Sireadell/mai-shago) (created 11 Dec 2026). It holds the agent itself, reading supplier price lists sent on WhatsApp, the shop's credit book and the voice replies. None of that code is copied here, and the demo above doesn't need it.
+
 ## Not done yet
 
-The owner's passkey account, the spending limit, the Price Keeper receipt step, fee sponsoring, the agent tool, the tricked-agent demo, naira cash-out through a test anchor, the threat model page and the demo video. Mai Shago itself is earlier work and lives in its own repo.
+The owner's passkey account, the spending limit, the Price Keeper receipt step, fee sponsoring, the agent tool, the tricked-agent demo, naira cash-out through a test anchor, the threat model page and the demo video.
 
 ## How to run
 
