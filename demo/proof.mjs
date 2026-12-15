@@ -6,6 +6,15 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dep = JSON.parse(fs.readFileSync(path.join(ROOT, 'deployments/testnet.json'), 'utf8'));
 const run = JSON.parse(fs.readFileSync(path.join(ROOT, 'deployments/testnet-demo.json'), 'utf8'));
+const cargo = fs.readFileSync(path.join(ROOT, 'Cargo.toml'), 'utf8');
+const ci = fs.readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
+const jsPkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'demo/package.json'), 'utf8'));
+const ver = {
+  sdk: (cargo.match(/soroban-sdk = "([^"]+)"/) || [])[1] || '?',
+  oz: (cargo.match(/stellar-accounts = "([^"]+)"/) || [])[1] || '?',
+  cli: (ci.match(/stellar-cli\/releases\/download\/v([0-9.]+)/) || [])[1] || '?',
+  js: (jsPkg.dependencies?.['@stellar/stellar-sdk'] || '?').replace(/^[\^~]/, ''),
+};
 const c = (id) => `[${id}](https://stellar.expert/explorer/testnet/contract/${id})`;
 const a = (id) => `[${id.slice(0, 8)}…](https://stellar.expert/explorer/testnet/account/${id})`;
 const t = run.tricked_agent;
@@ -17,6 +26,20 @@ const md = [
   '## Contracts on testnet',
   '',
   ...Object.entries(dep.contracts).map(([n, v]) => `- \`${n.replace(/_/g, '-')}\`: ${c(v.contract_id)} (wasm \`${v.wasm_hash.slice(0, 12)}…\`)`),
+  '',
+  '## Versions',
+  '',
+  'Exactly what this proof ran on, so anyone can rebuild it and get the same wasm.',
+  '',
+  '| Part | Version |',
+  '| --- | --- |',
+  `| Code commit | [\`${dep.commit}\`](https://github.com/Sireadell/Mai-shago-pay/commit/${dep.commit}) |`,
+  `| Deployed | ${dep.deployed_at.slice(0, 16).replace('T', ' ')} UTC, Stellar testnet |`,
+  `| soroban-sdk | ${ver.sdk} |`,
+  `| OpenZeppelin stellar-accounts | ${ver.oz} |`,
+  `| Stellar CLI | ${ver.cli} |`,
+  `| @stellar/stellar-sdk (agent, demo, live page) | ${ver.js} |`,
+  ...Object.entries(dep.contracts).map(([n, v]) => `| \`${n.replace(/_/g, '-')}\` wasm hash | \`${v.wasm_hash}\` |`),
   '',
   '## 1. Paying only for what arrived',
   '',

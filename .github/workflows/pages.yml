@@ -4,7 +4,7 @@ name: Live page
 on:
   push:
     branches: [main]
-    paths: ["web/**", ".github/workflows/pages.yml"]
+    paths: ["web/**", "PROOF.md", ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,5 +26,11 @@ jobs:
       - name: Click through the live page with a virtual passkey
         working-directory: web
         run: npm test
+      - name: Proof page has every section and no scripts
+        run: |
+          for h in "Versions" "Paying only for what arrived" "tricked agent" "passkey" "payment book"; do
+            grep -q "$h" _site/proof.html || { echo "missing: $h"; exit 1; }
+          done
+          ! grep -q "<script" _site/proof.html
       - uses: actions/upload-artifact@v4
         with: { name: site, path: _site, include-hidden-files: true }

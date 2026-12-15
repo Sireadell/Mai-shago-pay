@@ -10,6 +10,24 @@ Generated from the testnet run of 2026-12-15 16:16 UTC. Every row links to Stell
 - `ed25519-verifier`: [CARXMSIXUME2SCHWUUKSHYVXYKS73MN47X7JAIFYADSCORMT2JDXNG5F](https://stellar.expert/explorer/testnet/contract/CARXMSIXUME2SCHWUUKSHYVXYKS73MN47X7JAIFYADSCORMT2JDXNG5F) (wasm `35031ac74f80…`)
 - `webauthn-verifier`: [CCWBPROBJLAKREQKJQ3ALTHKBHRJY4RAFN6OHPXVSPAL4LSA6UNVD3OJ](https://stellar.expert/explorer/testnet/contract/CCWBPROBJLAKREQKJQ3ALTHKBHRJY4RAFN6OHPXVSPAL4LSA6UNVD3OJ) (wasm `0af9b3c5b287…`)
 
+## Versions
+
+Exactly what this proof ran on, so anyone can rebuild it and get the same wasm.
+
+| Part | Version |
+| --- | --- |
+| Code commit | [`1bc2dbf`](https://github.com/Sireadell/Mai-shago-pay/commit/1bc2dbf) |
+| Deployed | 2026-12-15 16:07 UTC, Stellar testnet |
+| soroban-sdk | 28.0.0 |
+| OpenZeppelin stellar-accounts | 0.8.0 |
+| Stellar CLI | 30.0.1 |
+| @stellar/stellar-sdk (agent, demo, live page) | 17.5.0 |
+| `invoice-credit` wasm hash | `98e320e5896780236fac48014490701cdee96d1f151e7f92598640a5de3691d8` |
+| `supplier-allowlist` wasm hash | `61ac52c6bf3606a6447d7294f6e39e205a26cadc5da2b199d5284141c602f1b3` |
+| `spending-cap` wasm hash | `08bc79f1f9be7f4a55dbc6bba127f4744bd34b557ec612c5bd352880db6cbbbb` |
+| `ed25519-verifier` wasm hash | `35031ac74f80c16c0cadb3c8e793c9618f6d71074598b319a6f474a6c099f254` |
+| `webauthn-verifier` wasm hash | `0af9b3c5b28716de19b6c7d3993090b2b218b883533f5c2f9889544cb12f78e7` |
+
 ## 1. Paying only for what arrived
 
 Shop account [CD2AZIGENW73XLYS5H5D6GMJAWV4BXNUZUSJHIF3QD6NYU6XEXZUN2QE](https://stellar.expert/explorer/testnet/contract/CD2AZIGENW73XLYS5H5D6GMJAWV4BXNUZUSJHIF3QD6NYU6XEXZUN2QE).

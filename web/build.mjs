@@ -20,5 +20,10 @@ for (const f of ['testnet.json', 'shop_account.wasm', 'testnet-demo.json']) {
   const src = path.join(ROOT, 'deployments', f);
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(OUT, f));
 }
+// Static proof page: the generated PROOF.md as plain HTML, no scripts.
+const { mdToHtml } = await import('./md.mjs');
+const proofMd = fs.readFileSync(path.join(ROOT, 'PROOF.md'), 'utf8');
+fs.writeFileSync(path.join(OUT, 'proof.html'),
+  fs.readFileSync(path.join(HERE, 'proof.template.html'), 'utf8').replace('<!--PROOF-->', mdToHtml(proofMd)));
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 console.log('built', fs.readdirSync(OUT).join(', '));
