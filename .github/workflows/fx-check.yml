@@ -1,0 +1,33 @@
+name: Naira price feed check
+
+# Read-only check of Reflector's fiat oracle on testnet for a live NGN price.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["demo/fx-check.mjs", ".github/workflows/fx-check.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        working-directory: demo
+        run: npm ci
+      - name: Check
+        working-directory: demo
+        run: node fx-check.mjs
+      - name: Save result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deployments/fx-check.json
+          git commit -m "Naira price feed check [skip ci]" || exit 0
+          git pull --rebase origin main && git push

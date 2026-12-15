@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["demo/**", "!demo/anchor.mjs", "agent/**", "samples/**", "contracts/shop-account/**", "run-demo.sh"]
+    paths: ["demo/**", "!demo/anchor.mjs", "!demo/fx-check.mjs", "agent/**", "samples/**", "contracts/shop-account/**", "run-demo.sh"]
 
 permissions:
   contents: write
