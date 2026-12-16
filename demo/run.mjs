@@ -285,7 +285,7 @@ step('Supplier bills 100 USDC against that order', inv1, 'allowed');
 const conf = await owner_('confirm_invoice', [addr(shop), u32(inv1.value), i128(70n * USDC)]);
 step('Owner confirms only 7 bags (70 USDC) arrived', conf, 'allowed');
 
-step('Agent tries to pay the full 71 USDC', await pays(sp, 71n * USDC), 'refused', 3309);
+step('Agent tries to pay 71 USDC, 1 more than arrived', await pays(sp, 71n * USDC), 'refused', 3309);
 step('Agent pays the 70 USDC that arrived', await pays(sp, 70n * USDC), 'allowed');
 step('A tricked agent tries to pay a stranger 10 USDC', await pays(stranger.publicKey(), 10n * USDC), 'refused', [3205, 3309, 3310]);
 
