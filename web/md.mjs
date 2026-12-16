@@ -1,5 +1,5 @@
 // Tiny Markdown to HTML for PROOF.md (headings, tables, lists, paragraphs,
-// links, code, bold). Enough for the generated proof pack; no dependency.
+// links, code, code blocks, bold, line breaks). Enough for the generated proof pack; no dependency.
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const inline = (t) => {
   const codes = [];
@@ -7,6 +7,7 @@ const inline = (t) => {
   t = esc(t)
     .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (_, a, u) => `<a href="${u.replace(/"/g, '%22')}" target="_blank" rel="noopener">${a}</a>`)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  t = t.replace(/&lt;br&gt;/g, '<br>');
   return t.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
 };
 export function mdToHtml(md) {
@@ -15,6 +16,14 @@ export function mdToHtml(md) {
   for (let i = 0; i < lines.length; ) {
     const l = lines[i];
     if (!l.trim()) { i++; continue; }
+    if (l.startsWith('```')) {
+      const code = [];
+      i++;
+      while (i < lines.length && !lines[i].startsWith('```')) code.push(lines[i++]);
+      i++;
+      out.push(`<pre><code>${esc(code.join('\n'))}</code></pre>`);
+      continue;
+    }
     const h = l.match(/^(#{1,4}) (.*)$/);
     if (h) { out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); i++; continue; }
     if (l.startsWith('|')) {
@@ -35,7 +44,7 @@ export function mdToHtml(md) {
       continue;
     }
     const para = [];
-    while (i < lines.length && lines[i].trim() && !/^(#|\||- )/.test(lines[i])) para.push(lines[i++]);
+    while (i < lines.length && lines[i].trim() && !/^(#|\||- |```)/.test(lines[i])) para.push(lines[i++]);
     out.push(`<p>${inline(para.join(' '))}</p>`);
   }
   return out.join('\n');
