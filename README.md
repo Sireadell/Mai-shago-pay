@@ -8,6 +8,16 @@ Why small shops: in Nigeria 31.6% of firms pay for stock with supplier or custom
 
 Entry for **Stellar Hacks: Full Orbit** (Dec 2026). Work in progress: this README only claims what is in the repo today.
 
+## Check it in 5 minutes
+
+| Time | Do this | You see |
+| --- | --- | --- |
+| 1 min | Open the [proof page](https://mai-shago-pay.vercel.app/proof.html) and click any transaction | every step and refused attack, with links to Stellar testnet |
+| 2 min | Try the [live page](https://mai-shago-pay.vercel.app) | a passkey shop where the AI can only pay for what arrived |
+| 2 min | Run `./verify.sh` (Rust and Stellar CLI 30) | each of the 5 testnet contracts, built from this repo, has the same SHA-256 as the code deployed on testnet |
+
+`verify.sh` builds the commit that was deployed (`deployments/testnet.json`), fetches each contract's wasm from testnet and compares hashes. `rust-toolchain.toml` pins Rust 1.100.1, the compiler the deploy used, so the bytes match. The `Verify deployed code` GitHub Action runs it every day; its last run matched all 5. To make your own fresh run on testnet instead, use `./run-demo.sh` (below).
+
 ## How it works
 
 1. **Order.** The owner raises a purchase order for a supplier from the shop's smart account.
