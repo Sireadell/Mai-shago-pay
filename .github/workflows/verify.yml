@@ -1,0 +1,30 @@
+name: Verify deployed code
+
+# Builds the deployed commit and checks every testnet contract's wasm matches.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 6 * * *"
+  push:
+    branches: [main]
+    paths: ["verify.sh", "rust-toolchain.toml", "deployments/testnet.json", ".github/workflows/verify.yml"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Rust from rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: Install Stellar CLI
+        run: |
+          curl -sSL -o stellar.tgz https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz
+          tar xzf stellar.tgz stellar
+          sudo mv stellar /usr/local/bin/stellar
+          rm stellar.tgz
+      - name: Compare built, recorded and live wasm
+        run: |
+          ./verify.sh | tee verify.txt
+          { echo "## Deployed code matches this repo"; echo; echo '```'; cat verify.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

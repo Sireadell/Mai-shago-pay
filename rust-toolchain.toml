@@ -1,0 +1,5 @@
+# The exact compiler the testnet contracts were built with, so anyone who
+# builds this repo gets the same wasm bytes (see verify.sh).
+[toolchain]
+channel = "1.100.1"
+targets = ["wasm32v1-none"]
