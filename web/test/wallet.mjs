@@ -59,6 +59,7 @@ try {
     await page.click(btn);
     await page.waitForFunction(() => window.__billed !== undefined, { timeout: 300000 });
     out.bill = await page.evaluate(() => window.__billed);
+    out.tx = await page.evaluate(() => window.__billTx);
   } else if (action === 'advance') {
     const btn = `#adv${a1}`;
     await page.waitForSelector(btn, { timeout: 120000 });
@@ -66,6 +67,7 @@ try {
     await page.click(btn);
     await page.waitForFunction(() => window.__advanced !== undefined, { timeout: 300000 });
     out.advanced = await page.evaluate(() => window.__advanced);
+    out.tx = await page.evaluate(() => window.__advTx);
   }
   out.message = await page.$eval('#wout', (e) => e.innerText);
   out.signed_by_wallet = signed;

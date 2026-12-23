@@ -54,8 +54,10 @@ const [code, issuer] = String(await view(BUSDC, 'name')).split(':');
 const usdcAsset = new Asset(code, issuer);
 log('Blend test USDC is', `${code}:${issuer}`);
 
-// Three real restocks, the biggest under ₦100,000 each.
-const chosen = [...DATA.restocks].filter((r) => r.total_ngn <= 100000).sort((a, b) => b.total_ngn - a.total_ngn).slice(0, 3).sort((a, b) => a.n - b.n);
+// Three real restocks from three suppliers: each one's biggest under ₦100,000.
+const best = {};
+for (const r of DATA.restocks) if (r.total_ngn <= 100000 && (!best[r.supplier] || r.total_ngn > best[r.supplier].total_ngn)) best[r.supplier] = r;
+const chosen = Object.values(best).sort((a, b) => b.total_ngn - a.total_ngn).slice(0, 3).sort((a, b) => a.n - b.n);
 const sup = {};
 for (const r of chosen) {
   if (sup[r.supplier]) continue;
@@ -154,7 +156,7 @@ for (const [i, r] of chosen.entries()) {
     // The last supplier bills from the supplier page, signing with its own wallet.
     const w = viaWallet(s, 'bill', po.value, asUsdc(amount));
     id = Number(w.bill);
-    step(`${r.supplier} bills order #${po.value} from the supplier page, signed in its own wallet (bill #${id})`, {});
+    step(`${r.supplier} bills order #${po.value} from the supplier page, signed in its own wallet (bill #${id})`, { hash: w.tx });
   } else {
     id = Number((await call(s.kp, IC, 'record_invoice', [addr(shop), addr(s.g), u32(po.value), i128(amount), u64(due), str(memo(r))])).value);
   }
@@ -170,8 +172,7 @@ for (const [i, r] of chosen.entries()) {
   let adv;
   if (wallet) {
     const w = viaWallet(s, 'advance', id);
-    const m = /tx\/([0-9a-f]{64})/.exec(w.message ?? '');
-    adv = { hash: m?.[1], wallet_button: w.button };
+    adv = { hash: w.tx, wallet_button: w.button };
     if (!adv.hash) throw new Error('no transaction from the supplier page: ' + JSON.stringify(w));
   } else {
     adv = await tryCall(s.kp, EP, 'advance', [addr(shop), u32(id)]);

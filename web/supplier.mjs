@@ -120,6 +120,7 @@ async function walletActions(shop, sup, bills, fin) {
       const due = BigInt(Math.floor(Date.now() / 1000) + 30 * 86400);
       const r = await signed(IC, 'record_invoice', [A(shop), A(sup), u32(o.id), i128(amount), u64(due), str(o.memo)]);
       $('wout').innerHTML = `Bill #${r.value} recorded with your signature: <a href="${txLink(r.hash)}" target="_blank" rel="noopener">transaction</a>. The shop's stock app confirms it when the goods are counted in.`;
+      window.__billTx = r.hash;
       window.__billed = Number(r.value);
       show(shop, sup);
     } catch (e) { say('Could not bill: ' + (e.message ?? e)); window.__billed = 'error'; }
@@ -132,6 +133,7 @@ async function walletActions(shop, sup, bills, fin) {
       try {
         const r = await signed(EP, 'advance', [A(shop), u32(b.id)]);
         $('wout').innerHTML = `Paid ${usdc(r.value)} USDC now for bill #${b.id}, from Blend: <a href="${txLink(r.hash)}" target="_blank" rel="noopener">transaction</a>.`;
+        window.__advTx = r.hash;
         window.__advanced = Number(r.value);
         show(shop, sup);
       } catch (e) { say('Could not get paid early: ' + (e.message ?? e)); window.__advanced = 'error'; }

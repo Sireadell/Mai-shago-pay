@@ -60,7 +60,7 @@ const payRule = await asShop({ relayer, shop, signer: owner, ruleId: 0, contract
 if (!payRule.hash) throw new Error('pay rule refused: ' + payRule.refused);
 // Rule 2, paying for bill reading: only the reader, at most 0.05 USDC a day.
 const readRule = await asShop({ relayer, shop, signer: owner, ruleId: 0, contract: shop, fn: 'add_context_rule', args: [
-  vec([sym('CallContract'), addr(sac)]), S.nativeToScVal('agent pays for bill reading', { type: 'string' }), xdr.ScVal.scvVoid(), vec([external(agent)]),
+  vec([sym('CallContract'), addr(sac)]), S.nativeToScVal('pays bill reader', { type: 'string' }), xdr.ScVal.scvVoid(), vec([external(agent)]),
   map([
     [addr(AL), struct({ suppliers: vec([addr(reader.publicKey())]) })],
     [addr(SC), struct({ spending_limit: i128(DAILY), period_ledgers: u32(17280) })],
