@@ -1,0 +1,78 @@
+{
+  "network": "testnet",
+  "ran_at": "2026-12-23T22:55:25.503Z",
+  "reflector_mainnet": {
+    "contract": "CBKGPWGKSKZF52CFHMTRR23TBWTPMRDIYZ4O2P5VS65BMHYH4DXMCJZC",
+    "ngn_price": "71504667573",
+    "decimals": 14,
+    "priced_at": "2026-12-23T22:50:00.000Z",
+    "ngn_per_usd": 1399
+  },
+  "price_feed": {
+    "id": "CC4DBU6MV4GA6SDCJDFROEIATA6KQPDGRP7FWI72B4GDIYEH2KYFYN3P",
+    "link": "https://stellar.expert/explorer/testnet/contract/CC4DBU6MV4GA6SDCJDFROEIATA6KQPDGRP7FWI72B4GDIYEH2KYFYN3P",
+    "note": "Testnet stand-in holding Reflector's mainnet NGN price, copied with Reflector's timestamp"
+  },
+  "naira_price": {
+    "id": "CD2DVPCOHO6FDMZOHFW3WLTJ4IF4P7GXJ3HLGN2U3PBRDVD6QYHSRA6A",
+    "link": "https://stellar.expert/explorer/testnet/contract/CD2DVPCOHO6FDMZOHFW3WLTJ4IF4P7GXJ3HLGN2U3PBRDVD6QYHSRA6A",
+    "code": "unverified/mai-shago-naira-price@1.0.0"
+  },
+  "shop_account": {
+    "id": "CD5DDIDKQVBCJHETJXH4QFOHFVHYXWWMX3P2CK7P5EOSKC4V5GE4ZLHV",
+    "link": "https://stellar.expert/explorer/testnet/contract/CD5DDIDKQVBCJHETJXH4QFOHFVHYXWWMX3P2CK7P5EOSKC4V5GE4ZLHV"
+  },
+  "restock": {
+    "n": 8,
+    "item": "3 carton YUGO",
+    "ordered_ngn": 21450,
+    "arrived_ngn": 14300,
+    "billed_usdc": 15.3377511,
+    "paid_usdc": 10.2251674,
+    "paid_tx": "https://stellar.expert/explorer/testnet/tx/7ce11786e472fb45869e34f18c2180329c45fe7e7e000ea64031fa73c5c18b66"
+  },
+  "tricks": [
+    {
+      "story": "pay the full ₦21,450 bill when only ₦14,300 arrived",
+      "stopped_by": "more than the shop owes for goods that arrived (error 3309)"
+    },
+    {
+      "story": "order in naira while the price is an hour old",
+      "stopped_by": "price older than 15 minutes (error 3501)"
+    }
+  ],
+  "steps": [
+    {
+      "what": "Reflector's mainnet NGN price is copied into the testnet price feed with Reflector's own timestamp (about ₦1399 per USD)",
+      "tx": "https://stellar.expert/explorer/testnet/tx/69dbda066b66b763d661615955227a4f95b4961a4cf81a17a1805ac843da4f9f"
+    },
+    {
+      "what": "the shop opens and lets its agent pay this supplier, only for counted stock",
+      "tx": "https://stellar.expert/explorer/testnet/tx/b2dee69bdbbcc5cda3ef7417ad491a0b00241760cd4de25c296c907e2a39d567"
+    },
+    {
+      "what": "the owner orders 3 carton YUGO for ₦21,450 (restock 8 from the shop's records); the order cap is 15.3377511 USDC at today's rate",
+      "tx": "https://stellar.expert/explorer/testnet/tx/3f8845eb046ce9ecdb30b333b46d6dceb064a7c9ab992d68833e0f939f096b63"
+    },
+    {
+      "what": "the supplier bills ₦21,450, recorded as 15.3377511 USDC (bill #1)",
+      "tx": "https://stellar.expert/explorer/testnet/tx/9315547efa0ac586ffeff2d3034044474ec929434121759998c67144e518d7ba"
+    },
+    {
+      "what": "only 2 of 3 cartons arrive: Price Keeper counts ₦14,300 in, 10.2251674 USDC at the bill's own rate",
+      "tx": "https://stellar.expert/explorer/testnet/tx/2dc564aa60bd808e6df0774922bec39ad39c0f787b2e826dd96f4618c0e67dbe"
+    },
+    {
+      "what": "paying the full bill is refused: more than the shop owes for goods that arrived (error 3309)",
+      "tx": null
+    },
+    {
+      "what": "the agent pays 10.2251674 USDC, the naira value of what arrived",
+      "tx": "https://stellar.expert/explorer/testnet/tx/7ce11786e472fb45869e34f18c2180329c45fe7e7e000ea64031fa73c5c18b66"
+    },
+    {
+      "what": "with the price an hour old, a new naira order is refused (error 3501)",
+      "tx": null
+    }
+  ]
+}
