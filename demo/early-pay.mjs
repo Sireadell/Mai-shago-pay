@@ -18,7 +18,7 @@ import { execFileSync } from 'node:child_process';
 import {
   rpc, Keypair, Operation, xdr, Address, Asset, scValToNative, server, ROOT, SHOP_WASM,
   IC, AL, SC, USDC, tx, acct, log, sym, addr, u32, i128, u64, str, vec, bytes, struct, map, external,
-  fund, retry, build, call, tryCall, stockReceipt, classic, soroban, asShop, why,
+  fund, codeHash, retry, build, call, tryCall, stockReceipt, classic, soroban, asShop, why,
 } from './lib.mjs';
 import { parseInvoiceText } from '../agent/read-invoice.mjs';
 import { proposePayment, sayProposal } from '../agent/propose.mjs';
@@ -70,7 +70,8 @@ const totalStroops = chosen.reduce((a, r) => a + stroops(r.total_ngn), 0n);
 log(`early pay for ${chosen.length} real restocks, ${asUsdc(totalStroops)} test USDC`);
 
 // ---------- the early-pay contract and its Blend collateral ----------
-const epHash = (await soroban(relayer, Operation.uploadContractWasm({ wasm: fs.readFileSync(EP_WASM) }))).value;
+const epCode = await codeHash(relayer, 'early_pay', EP_WASM);
+const epHash = epCode.hash;
 const EP = (await soroban(relayer, Operation.createCustomContract({
   address: Address.fromString(relayer.publicKey()),
   wasmHash: Buffer.from(epHash),
@@ -83,7 +84,8 @@ step(`financier puts up ${COLLATERAL / XLM_UNIT} XLM, which goes into the Blend 
   await call(financier, EP, 'deposit_collateral', [i128(COLLATERAL)]));
 
 // ---------- the shop, paying in Blend's test USDC ----------
-const wasmHash = (await soroban(relayer, Operation.uploadContractWasm({ wasm: fs.readFileSync(SHOP_WASM) }))).value;
+const shopCode = await codeHash(relayer, 'shop_account', SHOP_WASM);
+const wasmHash = shopCode.hash;
 const shop = (await soroban(relayer, Operation.createCustomContract({
   address: Address.fromString(relayer.publicKey()),
   wasmHash: Buffer.from(wasmHash),
@@ -231,7 +233,8 @@ const out = {
   network: 'testnet',
   ran_at: new Date().toISOString(),
   blend: { pool: POOL, pool_link: acct(POOL), usdc: BUSDC, xlm: XLM, source: 'blend-capital/blend-utils testnet.contracts.json' },
-  early_pay: { id: EP, link: acct(EP), discount_bps: DISCOUNT_BPS },
+  early_pay: { id: EP, link: acct(EP), discount_bps: DISCOUNT_BPS, code: epCode.registry_name ? `${epCode.registry_name}@${epCode.version}` : 'uploaded' },
+  shop_code: shopCode.registry_name ? `${shopCode.registry_name}@${shopCode.version}` : 'uploaded',
   shop_account: { id: shop, link: acct(shop) },
   summary: {
     bills_advanced: rows.length,

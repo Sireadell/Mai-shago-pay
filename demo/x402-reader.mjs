@@ -23,7 +23,7 @@ import { ExactStellarScheme as FacilitatorScheme } from '@x402/stellar/exact/fac
 import {
   S, rpc, Keypair, Operation, xdr, Address, Asset, scValToNative, server, ROOT, SHOP_WASM,
   IC, AL, SC, USDC, tx, acct, log, sym, addr, u32, i128, vec, struct, map, external,
-  fund, build, call, classic, soroban, asShop, why, kitSigner, signAuthEntryWithSigners,
+  fund, codeHash, build, call, classic, soroban, asShop, why, kitSigner, signAuthEntryWithSigners,
 } from './lib.mjs';
 import { parseInvoiceText } from '../agent/read-invoice.mjs';
 
@@ -41,7 +41,8 @@ for (const k of [relayer, issuer, reader, facilitatorKey, supplier, attacker]) a
 const usdc = new Asset('USDC', issuer.publicKey());
 const sac = (await soroban(issuer, Operation.createStellarAssetContract({ asset: usdc }))).value;
 for (const k of [reader, supplier, attacker]) await classic(k, Operation.changeTrust({ asset: usdc }));
-const wasmHash = (await soroban(relayer, Operation.uploadContractWasm({ wasm: fs.readFileSync(SHOP_WASM) }))).value;
+const shopCode = await codeHash(relayer, 'shop_account', SHOP_WASM);
+const wasmHash = shopCode.hash;
 const shop = (await soroban(relayer, Operation.createCustomContract({
   address: Address.fromString(relayer.publicKey()), wasmHash: Buffer.from(wasmHash), salt: crypto.randomBytes(32), constructorArgs: [external(owner)],
 }))).value;

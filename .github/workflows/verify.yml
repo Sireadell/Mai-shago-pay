@@ -7,7 +7,7 @@ on:
     - cron: "30 6 * * *"
   push:
     branches: [main]
-    paths: ["verify.sh", "rust-toolchain.toml", "deployments/testnet.json", ".github/workflows/verify.yml"]
+    paths: ["verify.sh", "rust-toolchain.toml", "deployments/testnet.json", "deployments/registry-testnet.json", ".github/workflows/verify.yml"]
 
 jobs:
   verify:
@@ -24,7 +24,13 @@ jobs:
           tar xzf stellar.tgz stellar
           sudo mv stellar /usr/local/bin/stellar
           rm stellar.tgz
-      - name: Compare built, recorded and live wasm
+      - uses: cargo-bins/cargo-binstall@main
+      - name: Install the Stellar Registry plugin
+        run: |
+          cargo binstall --no-confirm --locked stellar-registry-cli
+          stellar keys generate reader --network testnet --fund
+          stellar keys use reader
+      - name: Compare built, recorded, live and registry wasm
         run: |
           ./verify.sh | tee verify.txt
           { echo "## Deployed code matches this repo"; echo; echo '```'; cat verify.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

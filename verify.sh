@@ -25,4 +25,22 @@ for name in $(jq -r '.contracts | keys[]' "$DEP"); do
     echo "DIFFER $name  built $built  live $live  recorded $recorded"; fail=1
   fi
 done
+# The same code must be what the Stellar Registry published under each name.
+REG=deployments/registry-testnet.json
+if [ -f "$REG" ] && stellar registry --help >/dev/null 2>&1; then
+  for name in $(jq -r '.contracts | keys[]' "$DEP"); do
+    reg=$(jq -r --arg n "$name" '.wasm[$n].registry_name // empty' "$REG")
+    [ -n "$reg" ] || continue
+    ver=$(jq -r .version "$REG")
+    published=$(STELLAR_NETWORK=testnet stellar registry fetch-hash "$reg" --version "$ver" 2>/dev/null || echo none)
+    live=$(sha256sum "$work/$name.deployed.wasm" | cut -d' ' -f1)
+    if [ "$published" = "$live" ]; then
+      echo "REGISTRY MATCH  $reg@$ver  $published"
+    else
+      echo "REGISTRY DIFFER $reg@$ver  published $published  live $live"; fail=1
+    fi
+  done
+else
+  echo "(no Stellar Registry check: no $REG or no registry plugin)"
+fi
 exit $fail

@@ -19,6 +19,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const deployed = JSON.parse(fs.readFileSync(path.join(ROOT, 'deployments/testnet.json'), 'utf8'));
 // The shop account contract, built by CI and kept in the repo so no Rust is needed to run this.
 const SHOP_WASM = path.join(ROOT, 'deployments/shop_account.wasm');
+// Code published by name in the Stellar Registry (deployments/registry-testnet.json).
+const REGISTRY_FILE = path.join(ROOT, 'deployments/registry-testnet.json');
+const registry = fs.existsSync(REGISTRY_FILE) ? JSON.parse(fs.readFileSync(REGISTRY_FILE, 'utf8')) : null;
 const IC = deployed.contracts?.invoice_credit?.contract_id;
 const AL = deployed.contracts?.supplier_allowlist?.contract_id;
 const SC = deployed.contracts?.spending_cap?.contract_id;
@@ -205,6 +208,22 @@ async function asShop({ relayer, shop, signer, ruleId, contract, fn, args }) {
   return submit(ready);
 }
 
+// The wasm hash to deploy a contract from. New shops are made from the code
+// the Stellar Registry published under unverified/mai-shago-*, after checking
+// that the local wasm is that exact code; the upload is skipped because the
+// registry already put the code on chain. Without a registry entry, upload.
+async function codeHash(source, name, wasmPath) {
+  const wasm = fs.readFileSync(wasmPath);
+  const local = crypto.createHash('sha256').update(wasm).digest('hex');
+  const reg = registry?.wasm?.[name];
+  if (reg && reg.wasm_hash === local) {
+    log(`  ${name}: deploying ${reg.registry_name}@${registry.version} from the Stellar Registry (${local.slice(0, 12)}…)`);
+    return { hash: Buffer.from(local, 'hex'), registry_name: reg.registry_name, version: registry.version };
+  }
+  log(`  ${name}: no matching Stellar Registry entry, uploading the wasm`);
+  return { hash: Buffer.from((await soroban(source, Operation.uploadContractWasm({ wasm }))).value) };
+}
+
 function why(r) {
   return r.code ? `${ERRORS[r.code] ?? 'refused by a shop rule'} (error ${r.code})` : "the shop account would not accept the agent's signature for this";
 }
@@ -213,5 +232,5 @@ export {
   S, rpc, Keypair, Operation, xdr, Address, Asset, scValToNative, server, ROOT, SHOP_WASM,
   IC, AL, SC, VF, WV, USDC, ERRORS, tx, acct, log,
   sym, addr, u32, i128, u64, str, vec, bytes, struct, map, external,
-  fund, retry, submit, build, call, tryCall, stockReceipt, classic, soroban, asShop, why, kitSigner, signAuthEntryWithSigners,
+  fund, retry, submit, build, call, tryCall, stockReceipt, classic, soroban, asShop, why, kitSigner, signAuthEntryWithSigners, codeHash, registry,
 };

@@ -12,7 +12,7 @@ import crypto from 'node:crypto';
 import {
   rpc, Keypair, Operation, xdr, Address, Asset, scValToNative, server, ROOT, SHOP_WASM,
   IC, AL, SC, USDC, tx, acct, log, sym, addr, u32, i128, u64, str, vec, bytes, struct, map, external,
-  fund, retry, build, call, tryCall, stockReceipt, classic, soroban, asShop, why,
+  fund, codeHash, retry, build, call, tryCall, stockReceipt, classic, soroban, asShop, why,
 } from './lib.mjs';
 import { parseInvoiceText } from '../agent/read-invoice.mjs';
 import { proposePayment, sayProposal } from '../agent/propose.mjs';
@@ -43,8 +43,8 @@ for (const id of supplierIds) {
   sup[id] = { kp, g: kp.publicKey() };
 }
 
-const wasm = fs.readFileSync(SHOP_WASM);
-const wasmHash = (await soroban(relayer, Operation.uploadContractWasm({ wasm }))).value;
+const shopCode = await codeHash(relayer, 'shop_account', SHOP_WASM);
+const wasmHash = shopCode.hash;
 const shop = (await soroban(relayer, Operation.createCustomContract({
   address: Address.fromString(relayer.publicKey()),
   wasmHash: Buffer.from(wasmHash),
