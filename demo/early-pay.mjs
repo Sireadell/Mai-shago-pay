@@ -93,6 +93,8 @@ const shop = (await soroban(relayer, Operation.createCustomContract({
 // The shop's float: a stand-in bank borrows test USDC from the same pool
 // against its own XLM and sends it to the shop.
 await classic(bank, Operation.changeTrust({ asset: usdcAsset }));
+// The financier takes its margin in USDC too.
+await classic(financier, Operation.changeTrust({ asset: usdcAsset }));
 const float = totalStroops + 20n * USDC;
 await call(bank, POOL, 'submit', [addr(bank.publicKey()), addr(bank.publicKey()), addr(bank.publicKey()),
   vec([req(2, XLM, 9000n * XLM_UNIT), req(4, BUSDC, float)])]);

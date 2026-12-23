@@ -71,7 +71,24 @@ const PAY = Number(payRule.value.id), READ = Number(readRule.value.id);
 step(`the owner gives the agent two budgets: rule ${PAY} pays suppliers for what arrived, rule ${READ} pays only the bill reader, up to ${Number(DAILY) / 1e7} USDC a day`, { tx: tx(readRule.hash) });
 
 // ---------- the x402 facilitator and the bill-reading service ----------
-const facilitator = new x402Facilitator().register(NET, new FacilitatorScheme([createEd25519Signer(facilitatorKey.secret(), NET)], { maxTransactionFeeStroops: 20_000_000 }));
+// The stock facilitator accepts a payment only if the transfer is the only
+// event. A smart-account payer's own policies also record what they checked
+// (the spending cap logs the spend), so this facilitator lets events from the
+// shop's own policy contracts through, and still requires exactly one transfer.
+const POLICY_CONTRACTS = new Set([AL, SC, IC]);
+class PolicyAwareFacilitator extends FacilitatorScheme {
+  validateSimulationEvents(events, ...rest) {
+    const kept = events.filter((d) => {
+      try {
+        const ev = d.event;
+        if (ev.type.name !== 'contract' || !ev.contractId) return true;
+        return !POLICY_CONTRACTS.has(Address.fromScAddress(xdr.ScAddress.scAddressTypeContract(ev.contractId)).toString());
+      } catch { return true; }
+    });
+    return super.validateSimulationEvents(kept, ...rest);
+  }
+}
+const facilitator = new x402Facilitator().register(NET, new PolicyAwareFacilitator([createEd25519Signer(facilitatorKey.secret(), NET)], { maxTransactionFeeStroops: 20_000_000 }));
 const requirements = { scheme: 'exact', network: NET, asset: sac, amount: String(PRICE), payTo: reader.publicKey(), maxTimeoutSeconds: 120, extra: { areFeesSponsored: true } };
 const paid = [];
 const service = http.createServer(async (req, res) => {
