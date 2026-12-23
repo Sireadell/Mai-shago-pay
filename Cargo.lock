@@ -1950,6 +1950,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "test-price-feed"
+version = "0.1.0"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
 name = "thiserror"
 version = "1.0.69"
 source = "registry+https://github.com/rust-lang/crates.io-index"

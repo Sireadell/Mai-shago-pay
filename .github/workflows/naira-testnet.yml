@@ -1,0 +1,50 @@
+name: Naira restock priced by Reflector
+
+# One of the shop's real restocks, billed and paid in naira on Stellar testnet.
+# Reflector lists NGN only on mainnet, so the run reads Reflector's live mainnet
+# price (read only) and copies it, with its own timestamp, into a testnet price feed.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: naira-testnet
+  cancel-in-progress: false
+
+jobs:
+  naira:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust from rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Stellar CLI
+        run: |
+          curl -sSL -o stellar.tgz https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz
+          tar xzf stellar.tgz stellar
+          sudo mv stellar /usr/local/bin/stellar
+          rm stellar.tgz
+      - name: Build naira-price and the test price feed
+        run: |
+          stellar contract build --package naira-price
+          stellar contract build --package test-price-feed
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the demo
+        working-directory: demo
+        run: npm ci
+      - name: Run a naira restock on testnet
+        run: node demo/naira.mjs
+      - name: Save the result in the repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deployments/naira-testnet.json
+          git commit -m "testnet: record naira restock [skip ci]" || exit 0
+          git pull --rebase
+          git push
