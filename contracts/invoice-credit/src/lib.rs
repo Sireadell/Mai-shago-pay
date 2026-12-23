@@ -23,6 +23,11 @@
 //!    is an invoice number pays that invoice only.
 //! 6. When an invoice is fully paid, the supplier's credit record counts it as
 //!    on time or late. That record is readable by anyone.
+//! 7. Early pay: once an invoice is confirmed by a stock receipt, the supplier
+//!    may sell it to a lender (for example the `early-pay` contract, which
+//!    advances the money from a Blend pool). The invoice is then paid to the
+//!    lender, never to the supplier, and the supplier can't write it off.
+//!    The agent can still pay only what arrived.
 //!
 //! The policy trusts the smart account that calls it, like every
 //! `stellar-accounts` policy: `enforce` needs the smart account's
@@ -101,6 +106,14 @@ pub enum InvoiceError {
     MoreThanOrdered = 3322,
     /// This delivery receipt already confirmed another invoice.
     ReceiptAlreadyUsed = 3323,
+    /// The invoice was already sold to a lender.
+    AlreadyAssigned = 3324,
+    /// Only an unpaid, not yet due invoice confirmed by a stock receipt can be sold.
+    NotFinanceable = 3325,
+    /// The invoice was sold to a lender, so the supplier can't write it off.
+    InvoiceAssigned = 3326,
+    /// An invoice can't be sold to the shop or back to its own supplier.
+    BadAssignee = 3327,
 }
 
 #[contracttype]
@@ -229,6 +242,8 @@ pub enum StorageKey {
     /// Which invoice a delivery receipt confirmed, so one receipt can't
     /// confirm two invoices.
     Receipt(Address, BytesN<32>),
+    /// Who an invoice is paid to after the supplier sold it to a lender.
+    Assignee(Address, u32),
 }
 
 #[contractevent]
@@ -302,6 +317,19 @@ pub struct InvoicePaid {
     pub id: u32,
     pub amount: i128,
     pub remaining: i128,
+}
+
+/// The supplier sold a stock-checked invoice to a lender; it is now paid to `to`.
+#[contractevent]
+#[derive(Clone, Debug)]
+pub struct InvoiceAssigned {
+    #[topic]
+    pub smart_account: Address,
+    #[topic]
+    pub supplier: Address,
+    pub id: u32,
+    pub to: Address,
+    pub unpaid: i128,
 }
 
 #[contractevent]
@@ -411,10 +439,21 @@ fn set_credit(e: &Env, account: &Address, supplier: &Address, c: &CreditRecord) 
     bump(e, &k);
 }
 
-/// Adds a confirmed invoice to the open list, keeping it sorted by due date
-/// (then by id), so payments always go to the oldest debt first.
-fn open_invoice(e: &Env, account: &Address, inv: &Invoice) {
-    let mut ids = open_ids(e, account, &inv.supplier);
+/// Who an invoice is paid to: its supplier, or the lender it was sold to.
+fn payee(e: &Env, account: &Address, inv: &Invoice) -> Address {
+    let k = StorageKey::Assignee(account.clone(), inv.id);
+    match e.storage().persistent().get::<_, Address>(&k) {
+        Some(a) => {
+            bump(e, &k);
+            a
+        }
+        None => inv.supplier.clone(),
+    }
+}
+
+/// Puts an invoice into `to`'s open list, sorted by due date (then by id).
+fn insert_open(e: &Env, account: &Address, to: &Address, inv: &Invoice) {
+    let mut ids = open_ids(e, account, to);
     if ids.len() >= MAX_OPEN_PER_SUPPLIER {
         panic_with_error!(e, InvoiceError::TooManyOpenInvoices)
     }
@@ -427,18 +466,35 @@ fn open_invoice(e: &Env, account: &Address, inv: &Invoice) {
         }
     }
     ids.insert(at, inv.id);
-    set_open_ids(e, account, &inv.supplier, &ids);
+    set_open_ids(e, account, to, &ids);
+}
+
+/// What is still unpaid on the invoices paid to `to`.
+fn unpaid_to(e: &Env, account: &Address, to: &Address) -> i128 {
+    let mut total: i128 = 0;
+    for id in open_ids(e, account, to).iter() {
+        let inv = invoice(e, account, id);
+        total += inv.payable - inv.paid;
+    }
+    total
+}
+
+/// Adds a confirmed invoice to the open list, keeping it sorted by due date
+/// (then by id), so payments always go to the oldest debt first.
+fn open_invoice(e: &Env, account: &Address, inv: &Invoice) {
+    insert_open(e, account, &inv.supplier, inv);
     let mut c = credit(e, account, &inv.supplier);
     c.owed += inv.payable - inv.paid;
     set_credit(e, account, &inv.supplier, &c);
 }
 
 fn close_open_invoice(e: &Env, account: &Address, inv: &Invoice) {
-    let mut ids = open_ids(e, account, &inv.supplier);
+    let to = payee(e, account, inv);
+    let mut ids = open_ids(e, account, &to);
     if let Some(i) = ids.first_index_of(inv.id) {
         ids.remove(i);
     }
-    set_open_ids(e, account, &inv.supplier, &ids);
+    set_open_ids(e, account, &to, &ids);
 }
 
 fn confirm(
@@ -628,7 +684,7 @@ impl Policy for InvoiceCredit {
             Some(id) => {
                 // A muxed payment address pays exactly that invoice.
                 let mut inv = invoice(e, &smart_account, id);
-                if inv.supplier != p.supplier {
+                if payee(e, &smart_account, &inv) != p.supplier {
                     panic_with_error!(e, InvoiceError::WrongSupplier)
                 }
                 if inv.status != InvoiceStatus::Confirmed {
@@ -640,8 +696,9 @@ impl Policy for InvoiceCredit {
                 pay_invoice(e, &smart_account, &mut inv, p.amount);
             }
             None => {
-                // A plain payment goes to the oldest due invoice first.
-                if p.amount > credit(e, &smart_account, &p.supplier).owed {
+                // A plain payment goes to the oldest due invoice first. The
+                // recipient is a supplier or a lender an invoice was sold to.
+                if p.amount > unpaid_to(e, &smart_account, &p.supplier) {
                     panic_with_error!(e, InvoiceError::MoreThanOwed)
                 }
                 let mut left = p.amount;
@@ -920,6 +977,13 @@ impl InvoiceCredit {
     pub fn write_off(e: &Env, smart_account: Address, id: u32) {
         let mut inv = invoice(e, &smart_account, id);
         inv.supplier.require_auth();
+        if e
+            .storage()
+            .persistent()
+            .has(&StorageKey::Assignee(smart_account.clone(), id))
+        {
+            panic_with_error!(e, InvoiceError::InvoiceAssigned)
+        }
         match inv.status {
             InvoiceStatus::Pending => release_order(e, &smart_account, &inv),
             InvoiceStatus::Confirmed => {
@@ -943,6 +1007,51 @@ impl InvoiceCredit {
 
     pub fn get_invoice(e: &Env, smart_account: Address, id: u32) -> Invoice {
         invoice(e, &smart_account, id)
+    }
+
+    /// The supplier sells an invoice to a lender, which pays the supplier
+    /// early. Only an invoice a stock receipt confirmed, with money still
+    /// unpaid and not yet due, can be sold, and only once. From then on the
+    /// agent's payments for it go to `to`. Returns what is still unpaid.
+    pub fn assign_invoice(e: &Env, smart_account: Address, id: u32, to: Address) -> i128 {
+        let inv = invoice(e, &smart_account, id);
+        inv.supplier.require_auth();
+        if to == smart_account || to == inv.supplier {
+            panic_with_error!(e, InvoiceError::BadAssignee)
+        }
+        let k = StorageKey::Assignee(smart_account.clone(), id);
+        if e.storage().persistent().has(&k) {
+            panic_with_error!(e, InvoiceError::AlreadyAssigned)
+        }
+        let unpaid = inv.payable - inv.paid;
+        if inv.status != InvoiceStatus::Confirmed
+            || inv.confirmation != Confirmation::Receipt
+            || unpaid <= 0
+            || inv.due < e.ledger().timestamp()
+        {
+            panic_with_error!(e, InvoiceError::NotFinanceable)
+        }
+        // Move it from the supplier's open list to the lender's.
+        close_open_invoice(e, &smart_account, &inv);
+        e.storage().persistent().set(&k, &to);
+        bump(e, &k);
+        insert_open(e, &smart_account, &to, &inv);
+        InvoiceAssigned {
+            smart_account,
+            supplier: inv.supplier,
+            id,
+            to,
+            unpaid,
+        }
+        .publish(e);
+        unpaid
+    }
+
+    /// Who an invoice is paid to, if the supplier sold it to a lender.
+    pub fn assignee(e: &Env, smart_account: Address, id: u32) -> Option<Address> {
+        e.storage()
+            .persistent()
+            .get(&StorageKey::Assignee(smart_account, id))
     }
 
     /// Confirmed, unpaid invoice numbers for a supplier, oldest due first.

@@ -1,0 +1,18 @@
+[package]
+name = "early-pay"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Pays a supplier early for a stock-checked invoice with USDC borrowed from a Blend pool, and repays the pool when the shop pays"
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+invoice-credit = { path = "../invoice-credit" }
+stellar-accounts = { workspace = true }

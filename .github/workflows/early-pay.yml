@@ -1,0 +1,54 @@
+name: Early pay from Blend
+
+# Pays three of the shop's real restocks early with USDC borrowed from Blend v2's
+# testnet pool, checks the tricks are refused, then has the shop pay and the
+# early-pay contract repay Blend. Saves the result with a link for every step.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: testnet-demo
+  cancel-in-progress: false
+
+jobs:
+  early-pay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust from rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Stellar CLI
+        run: |
+          curl -sSL -o stellar.tgz https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz
+          tar xzf stellar.tgz stellar
+          sudo mv stellar /usr/local/bin/stellar
+          rm stellar.tgz
+      - name: Build the early-pay contract
+        run: stellar contract build --package early-pay
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the demo
+        working-directory: demo
+        run: npm ci
+      - name: Pay suppliers early from Blend on testnet
+        run: node demo/early-pay.mjs
+      - name: Save the result in the repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deployments/early-pay.json
+          git commit -m "testnet: record early pay from Blend [skip ci]" || exit 0
+          git pull --rebase
+          git push
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: early-pay
+          path: deployments/early-pay.json
+          if-no-files-found: ignore

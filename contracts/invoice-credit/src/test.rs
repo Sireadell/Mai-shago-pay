@@ -698,6 +698,139 @@ fn verified_unpaid_lists_confirmed_invoices_by_due_date() {
     assert_eq!(s.c.verified_unpaid(&s.account, &s.supplier).len(), 1);
 }
 
+
+// ---------- early pay: selling a stock-checked invoice to a lender ----------
+
+impl<'a> Setup<'a> {
+    fn by_receipt(&self, amount: i128, received: i128, due_in_days: u64, tag: u8) -> u32 {
+        let id = self.invoice(amount, due_in_days);
+        self.c.confirm_by_receipt(
+            &self.account,
+            &id,
+            &BytesN::from_array(&self.e, &[tag; 32]),
+            &received,
+        );
+        id
+    }
+    fn pay_to(
+        &self,
+        to: &Address,
+        amount: i128,
+    ) -> Result<(), Result<soroban_sdk::Error, soroban_sdk::InvokeError>> {
+        let ctx = transfer(&self.e, &self.token, &self.account, to, amount);
+        self.c
+            .try_enforce(&ctx, &self.signers, &self.rule, &self.account)
+            .map(|_| ())
+    }
+}
+
+#[test]
+fn sold_invoice_is_paid_to_the_lender_only() {
+    let s = setup();
+    let lender = Address::generate(&s.e);
+    let id = s.by_receipt(100, 80, 30, 1);
+    assert_eq!(s.c.assign_invoice(&s.account, &id, &lender), 80);
+    assert_eq!(s.c.assignee(&s.account, &id), Some(lender.clone()));
+    // The supplier can no longer be paid for it.
+    assert_eq!(s.pay(1), err(InvoiceError::MoreThanOwed));
+    assert_eq!(s.c.open_invoices(&s.account, &s.supplier).len(), 0);
+    // The lender can be paid only what arrived.
+    assert_eq!(s.pay_to(&lender, 81), err(InvoiceError::MoreThanOwed));
+    assert_eq!(s.pay_to(&lender, 80), Ok(()));
+    let inv = s.c.get_invoice(&s.account, &id);
+    assert_eq!(inv.status, InvoiceStatus::Settled);
+    // The supplier's record still counts the bill as paid on time.
+    let rec = s.c.credit_record(&s.account, &s.supplier);
+    assert_eq!((rec.settled, rec.on_time, rec.owed, rec.paid_total), (1, 1, 0, 80));
+    assert_eq!(s.c.open_invoices(&s.account, &lender).len(), 0);
+}
+
+#[test]
+fn only_a_receipt_confirmed_unpaid_invoice_not_yet_due_can_be_sold() {
+    let s = setup();
+    let lender = Address::generate(&s.e);
+    let pending = s.invoice(100, 30);
+    assert_eq!(
+        s.c.try_assign_invoice(&s.account, &pending, &lender),
+        Err(Ok(soroban_sdk::Error::from_contract_error(
+            InvoiceError::NotFinanceable as u32
+        )))
+    );
+    let owner_only = s.confirmed(100, 30);
+    assert_eq!(
+        s.c.try_assign_invoice(&s.account, &owner_only, &lender),
+        Err(Ok(soroban_sdk::Error::from_contract_error(
+            InvoiceError::NotFinanceable as u32
+        )))
+    );
+    let overdue = s.by_receipt(100, 100, 2, 2);
+    s.e.ledger().set_timestamp(NOW + 3 * DAY);
+    assert_eq!(
+        s.c.try_assign_invoice(&s.account, &overdue, &lender),
+        Err(Ok(soroban_sdk::Error::from_contract_error(
+            InvoiceError::NotFinanceable as u32
+        )))
+    );
+}
+
+#[test]
+fn an_invoice_is_sold_once_to_someone_else_and_never_written_off() {
+    let s = setup();
+    let lender = Address::generate(&s.e);
+    let id = s.by_receipt(100, 100, 30, 3);
+    let bad = |to: &Address| {
+        s.c.try_assign_invoice(&s.account, &id, to)
+            .map(|_| ())
+    };
+    assert_eq!(bad(&s.account), err(InvoiceError::BadAssignee));
+    assert_eq!(bad(&s.supplier), err(InvoiceError::BadAssignee));
+    s.c.assign_invoice(&s.account, &id, &lender);
+    assert_eq!(bad(&Address::generate(&s.e)), err(InvoiceError::AlreadyAssigned));
+    assert_eq!(
+        s.c.try_write_off(&s.account, &id).map(|_| ()),
+        err(InvoiceError::InvoiceAssigned)
+    );
+    // Nor can a lender see it as fundable a second time.
+    assert_eq!(s.c.financeable_invoices(&s.account, &s.supplier).invoices.len(), 0);
+}
+
+#[test]
+fn selling_needs_the_supplier_to_sign() {
+    let s = setup();
+    let lender = Address::generate(&s.e);
+    let id = s.by_receipt(100, 100, 30, 4);
+    s.e.set_auths(&[]);
+    assert!(s.c.try_assign_invoice(&s.account, &id, &lender).is_err());
+}
+
+#[test]
+fn muxed_payment_to_the_supplier_for_a_sold_invoice_is_refused() {
+    let s = setup();
+    let lender = Address::generate(&s.e);
+    let id = s.by_receipt(100, 100, 30, 5);
+    s.c.assign_invoice(&s.account, &id, &lender);
+    let to = soroban_sdk::MuxedAddress::new(&s.supplier, id as u64);
+    let ctx = transfer_val(&s.e, &s.token, &s.account, to.into_val(&s.e), 10);
+    assert_eq!(
+        s.c.try_enforce(&ctx, &s.signers, &s.rule, &s.account).map(|_| ()),
+        err(InvoiceError::WrongSupplier)
+    );
+}
+
+#[test]
+fn other_bills_from_the_supplier_stay_payable_to_the_supplier() {
+    let s = setup();
+    let lender = Address::generate(&s.e);
+    let sold = s.by_receipt(100, 100, 10, 6);
+    let kept = s.by_receipt(60, 60, 20, 7);
+    s.c.assign_invoice(&s.account, &sold, &lender);
+    assert_eq!(s.pay(61), err(InvoiceError::MoreThanOwed));
+    assert_eq!(s.pay(60), Ok(()));
+    assert_eq!(s.c.get_invoice(&s.account, &kept).status, InvoiceStatus::Settled);
+    assert_eq!(s.c.get_invoice(&s.account, &sold).status, InvoiceStatus::Confirmed);
+    assert_eq!(s.c.owed(&s.account, &s.supplier), 100);
+}
+
 // ---------- property checks ----------
 //
 // Random runs of record / confirm / reject / pay / write-off / time passing,

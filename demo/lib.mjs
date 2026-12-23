@@ -30,6 +30,8 @@ const ERRORS = {
   3312: 'no confirmed delivery to pay for',
   3310: 'no invoice to pay',
   3323: 'this stock receipt already confirmed another invoice',
+  3325: 'only a bill a stock count confirmed, unpaid and not yet due, can be paid early',
+  3402: 'this bill was already paid early',
   3002: "the agent's key has no rule that allows this",
   3016: "the agent's key is not allowed to sign this",
 };
