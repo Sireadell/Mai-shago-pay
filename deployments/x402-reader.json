@@ -1,0 +1,100 @@
+{
+  "network": "testnet",
+  "ran_at": "2026-12-23T21:51:15.543Z",
+  "shop_account": {
+    "id": "CD2ZRSXAJXMDKXAU5M6XJRNXL5EA5QBL6PZD3H3Z4LFMYPXHQIMSPFKB",
+    "link": "https://stellar.expert/explorer/testnet/contract/CD2ZRSXAJXMDKXAU5M6XJRNXL5EA5QBL6PZD3H3Z4LFMYPXHQIMSPFKB"
+  },
+  "test_usdc": "CBA62P3VYRRMYJULTSJJYNKFIBALAK456PUSMGYUCMRX4QZW4BRKFRR3",
+  "reader": {
+    "address": "GCAB35HH3DQCZHUZJBUDIDCLSLD2HMRMMI57RQWIDGZOQGWIQ2XLV4FW",
+    "price_usdc": 0.01,
+    "link": "https://stellar.expert/explorer/testnet/account/GCAB35HH3DQCZHUZJBUDIDCLSLD2HMRMMI57RQWIDGZOQGWIQ2XLV4FW"
+  },
+  "rules": {
+    "pay_suppliers": 1,
+    "pay_reader": 2,
+    "reading_budget_usdc_per_day": 0.05
+  },
+  "summary": {
+    "reads_paid": 5,
+    "reader_got_usdc": 0.05,
+    "tricks": 3,
+    "tricks_refused": 3
+  },
+  "reads": [
+    {
+      "read": 1,
+      "total_read": 20,
+      "paid_usdc": 0.01,
+      "tx": "https://stellar.expert/explorer/testnet/tx/ce97c9199310aabf9e2c6228b3ac068ca00d12ca438ee057278974c9d0070727"
+    },
+    {
+      "read": 2,
+      "total_read": 40,
+      "paid_usdc": 0.01,
+      "tx": "https://stellar.expert/explorer/testnet/tx/17dcee62b82db8bbe7431d012680bd262314a77b4dfc310ba748e7951f9a8892"
+    },
+    {
+      "read": 3,
+      "total_read": 60,
+      "paid_usdc": 0.01,
+      "tx": "https://stellar.expert/explorer/testnet/tx/545ced55c8392973f56db7b778afd23d75e5b10b287203e4699ff4fee041f831"
+    },
+    {
+      "read": 4,
+      "total_read": 80,
+      "paid_usdc": 0.01,
+      "tx": "https://stellar.expert/explorer/testnet/tx/d43152c2fe16527cca0b1baac5a10dfc6e875408aa5e9226c2052e86c6286a4d"
+    },
+    {
+      "read": 5,
+      "total_read": 100,
+      "paid_usdc": 0.01,
+      "tx": "https://stellar.expert/explorer/testnet/tx/ebc1f582957110006cf1fdd19e7344ac2ea0474310324263d7ef6e3a26f1883d"
+    }
+  ],
+  "tricks": [
+    {
+      "story": "a sixth bill read in one day, over the 0.05 USDC reading budget",
+      "result": "refused",
+      "stopped_by": "Stellar simulation failed with error message: HostError: Error(Auth, InvalidAction)"
+    },
+    {
+      "story": "a tricked agent uses the reading budget to pay someone else",
+      "result": "refused",
+      "stopped_by": "over the agent's 100 USDC daily limit (error 3221)"
+    },
+    {
+      "story": "a tricked agent uses the supplier budget to pay the reader",
+      "result": "refused",
+      "stopped_by": "more than the shop owes for goods that arrived (error 3309)"
+    }
+  ],
+  "steps": [
+    {
+      "what": "the owner gives the agent two budgets: rule 1 pays suppliers for what arrived, rule 2 pays only the bill reader, up to 0.05 USDC a day",
+      "tx": "https://stellar.expert/explorer/testnet/tx/fcf4ae1644748700e282bef7175e6bee00ea3d752c8863b92694e4a613120d8b"
+    },
+    {
+      "what": "read 1: Mai Shago pays the reader 0.01 USDC with x402 from the shop account and gets the bill back (total 20)",
+      "tx": "https://stellar.expert/explorer/testnet/tx/ce97c9199310aabf9e2c6228b3ac068ca00d12ca438ee057278974c9d0070727"
+    },
+    {
+      "what": "read 2: Mai Shago pays the reader 0.01 USDC with x402 from the shop account and gets the bill back (total 40)",
+      "tx": "https://stellar.expert/explorer/testnet/tx/17dcee62b82db8bbe7431d012680bd262314a77b4dfc310ba748e7951f9a8892"
+    },
+    {
+      "what": "read 3: Mai Shago pays the reader 0.01 USDC with x402 from the shop account and gets the bill back (total 60)",
+      "tx": "https://stellar.expert/explorer/testnet/tx/545ced55c8392973f56db7b778afd23d75e5b10b287203e4699ff4fee041f831"
+    },
+    {
+      "what": "read 4: Mai Shago pays the reader 0.01 USDC with x402 from the shop account and gets the bill back (total 80)",
+      "tx": "https://stellar.expert/explorer/testnet/tx/d43152c2fe16527cca0b1baac5a10dfc6e875408aa5e9226c2052e86c6286a4d"
+    },
+    {
+      "what": "read 5: Mai Shago pays the reader 0.01 USDC with x402 from the shop account and gets the bill back (total 100)",
+      "tx": "https://stellar.expert/explorer/testnet/tx/ebc1f582957110006cf1fdd19e7344ac2ea0474310324263d7ef6e3a26f1883d"
+    }
+  ]
+}
