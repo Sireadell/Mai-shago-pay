@@ -120,5 +120,22 @@ if (fs.existsSync(anchorFile)) {
     '', '| Step | Proof |', '| --- | --- |',
     ...a.steps.map((st) => `| ${st.what} | ${st.tx ? `[transaction](${st.tx})` : st.status ? `status: ${st.status}${st.amount_out ? `, ${st.amount_out} paid out to the bank` : ''}` : 'done'} |`));
 }
+const replayFile = path.join(ROOT, 'deployments/real-replay.json');
+if (fs.existsSync(replayFile)) {
+  const r = JSON.parse(fs.readFileSync(replayFile, 'utf8'));
+  const s = r.summary;
+  const ngn = (x) => `₦${Math.round(x).toLocaleString('en-NG')}`;
+  md.push('', '## 8. A real shop\'s restocks, replayed', '',
+    `**Real data, names removed.** ${r.data.note.replace(/^REAL DATA, anonymised\. /, '')} Naira became test USDC at ${ngn(r.data.rate_ngn_per_test_usdc)} each, a fixed demo rate, not a market rate; no real money moves. Run of ${r.ran_at.slice(0, 16).replace('T', ' ')} UTC, shop ${c(r.shop_account.id)}.`,
+    '',
+    `**${s.restocks_paid} of ${s.restocks_replayed} real bills paid, ${s.fake_bills_refused} of ${s.fake_bills} fake bills refused, 0 to the attacker.** ${ngn(s.total_ngn)} (${s.total_test_usdc.toFixed(2)} test USDC) from ${r.data.first} to ${r.data.last}. The payment book read back from the USDC contract's own events matches to the stroop.`,
+    '', '### The fake bills', '', '| What the fake bill tried | Stopped by |', '| --- | --- |',
+    ...r.fakes.map((f) => `| ${f.story} | ${f.stopped_by} |`),
+    '', '### Paid per supplier', '', '| Supplier | Restocks | Naira | Test USDC | Settled on time |', '| --- | --- | --- | --- | --- |',
+    ...Object.entries(r.per_supplier).map(([k, v]) => `| ${k} | ${v.restocks} | ${ngn(v.total_ngn)} | ${v.test_usdc.toFixed(2)} | ${r.credit_records[k].on_time} of ${r.credit_records[k].settled} |`),
+    '', '### Every restock', '', '| # | Date | Supplier | What arrived | Naira | Paid |', '| --- | --- | --- | --- | --- | --- |',
+    ...r.restocks.map((x) => `| ${x.restock} | ${x.date} | ${x.supplier} | ${x.qty} ${x.unit} ${x.item} | ${ngn(x.total_ngn)} | [${x.test_usdc} USDC](${x.paid_tx}) |`),
+    '', `${r.data.left_out} more records in the shop's app were left out because they aren't real purchases; each is listed with its reason in [samples/real-restocks.json](samples/real-restocks.json).`);
+}
 fs.writeFileSync(path.join(ROOT, 'PROOF.md'), md.join('\n'));
 console.log('wrote PROOF.md');

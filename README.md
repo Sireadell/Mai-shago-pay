@@ -4,6 +4,8 @@
 
 AI agents are starting to pay bills, and a fake or tampered invoice can trick one into paying the wrong person. The usual guard, a spending cap, still lets an agent pay for stock that never came. Mai Shago Pay puts the accounts-payable three-way match inside the shop's own Stellar smart account. The owner raises a purchase order, the supplier invoices against it on-chain, and when the stock arrives the shop confirms how much was actually received. Mai Shago, an AI shopkeeper, can then pay that supplier in USDC, but only the lowest of what was ordered, invoiced and received, oldest invoice first. Any other payment fails on-chain, even if the agent is tricked. No server is trusted.
 
+**A real shop's bills, replayed:** a provision store in Bauchi, Nigeria, recorded 65 restocks from 7 suppliers in its stock app between 29 May and 15 Oct 2026, ₦4.95M in all, every one paid on trust. We replayed all 65 on Stellar testnet with 12 fake bills mixed in: **65 of 65 real bills paid, 12 of 12 fake bills refused, 0 to the attacker** ([section 8 of the proof](PROOF.md)). Supplier names are removed.
+
 Why small shops: in Nigeria 31.6% of firms pay for stock with supplier or customer credit and only 5.2% use banks ([World Bank Enterprise Survey 2025](https://www.enterprisesurveys.org/content/dam/enterprisesurveys/documents/country/Nigeria-2025.pdf)), so most supplier payments run on trust.
 
 Entry for **Stellar Hacks: Full Orbit** (Dec 2026). Work in progress: this README only claims what is in the repo today.
@@ -43,7 +45,7 @@ Entry for **Stellar Hacks: Full Orbit** (Dec 2026). Work in progress: this READM
 - `contracts/ed25519-verifier`: a verifier contract for OpenZeppelin's `Signer::External`. It checks an Ed25519 signature over the account's auth digest using OpenZeppelin's own `ed25519` verifier module. 3 unit tests.
 - `contracts/webauthn-verifier`: the owner's passkey. A verifier for `Signer::External` that checks a WebAuthn (P-256) assertion over the auth digest using OpenZeppelin's `webauthn` module, and requires the phone's face or fingerprint check. 3 unit tests.
 - `agent/`: Mai Shago's bill reader and payment proposer. It reads a supplier's message (English or Hausa words for total), checks the sum, and proposes to pay, wait or check first, using only what the chain says is owed. Unit tests run in CI.
-- `samples/`: clearly labelled sample bills used by the demo's sample week, until real anonymised bills replace them.
+- `samples/`: `invoices.json` holds the clearly labelled sample bills of the demo's sample week; `real-restocks.json` holds the shop's real restocks, supplier names removed, with the 30 records that aren't real purchases kept apart and the reason for each.
 - `web/`: the live page and supplier record (see below).
 - `demo/anchor.mjs`: the supplier cash-out through Stellar's test anchor.
 - `contracts/spending-cap`: the base layer. Attached to the same rule, it lets the agent move at most a set amount of USDC in any rolling period (100 USDC a day in the demo), even for confirmed invoices to approved suppliers. It is a thin contract around OpenZeppelin's own `spending_limit` module, so the rolling-window maths is theirs. Only the smart account can change the cap, so the agent can't raise its own limit. 5 unit tests.
@@ -61,6 +63,7 @@ The `Testnet demo` GitHub Action (`demo/run.mjs`) sets up real shop smart accoun
 5. **A sample week:** 8 sample bills from three suppliers, 6 paid (325 USDC), 1 held because its total doesn't add up, 1 held because the goods hadn't arrived. The payment book rebuilt from the USDC contract's own events matches to the cent, and `financeable_invoices` shows what a lender could fund for each supplier.
 6. **No XLM on the shop's side:** a relayer pays every fee.
 7. **Supplier cash-out through an anchor:** the supplier signs in to Stellar's test anchor (SEP-10), sends its bank details (SEP-12) and cashes out through the anchor's web flow (SEP-24) to a simulated bank. Test money only, and the test anchor pays out USD; a Nigerian anchor would pay naira over the same standards.
+8. **A real shop's restocks:** `demo/replay.mjs` (the `Real restock replay` GitHub Action) replays the 65 restocks in `samples/real-restocks.json` through order, bill, stock receipt and payment, with 12 fake bills mixed in: bills for goods that never came, bills raised 10%, bills sent twice, and a "new bank account". Every real bill is paid and every fake one is refused, and the payment book read from the USDC contract's events matches to the stroop. Naira become test USDC at a fixed demo rate of ₦1,500, not a market rate.
 
 ## The tricked agent
 
