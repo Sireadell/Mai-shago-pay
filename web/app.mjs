@@ -99,17 +99,19 @@ async function makePasskey() {
   if (raw[0] !== 4) throw new Error('this passkey is not a P-256 key');
   return { id: new Uint8Array(cred.rawId), raw };
 }
-async function passkeySign(digest32) {
+// The passkey's signature over a digest, as the WebAuthn verifier reads it.
+async function passkeyBytes(digest32) {
   const got = await navigator.credentials.get({ publicKey: {
     challenge: digest32, allowCredentials: [{ type: 'public-key', id: st.passkey.id }], userVerification: 'required', timeout: 120000,
   } });
   const r = got.response;
-  return xdr.ScVal.scvBytes(struct({
+  return Buffer.from(struct({
     authenticator_data: bytes(new Uint8Array(r.authenticatorData)),
     client_data: bytes(new Uint8Array(r.clientDataJSON)),
     signature: xdr.ScVal.scvBytes(derToRaw(new Uint8Array(r.signature))),
   }).toXDR());
 }
+const passkeySign = async (digest32) => xdr.ScVal.scvBytes(await passkeyBytes(digest32));
 const ownerSigner = () => vec([sym('External'), addr(C.webauthn_verifier), xdr.ScVal.scvBytes(st.passkey.raw)]);
 const agentSigner = () => vec([sym('External'), addr(C.ed25519_verifier), xdr.ScVal.scvBytes(st.agent.rawPublicKey())]);
 
@@ -126,7 +128,7 @@ async function asShop({ who, ruleId, contract, fn, args }) {
     const ids = Array(countNodes(e.rootInvocation)).fill(ruleId);
     if (!(contract === st.shop && fn === 'add_context_rule')) {
       const signer = who === 'owner'
-        ? { signer: { tag: 'External', values: [C.webauthn_verifier, Buffer.from(st.passkey.raw)] }, signAuthDigest: async (d) => Buffer.from((await passkeySign(new Uint8Array(d))).bytes()) }
+        ? { signer: { tag: 'External', values: [C.webauthn_verifier, Buffer.from(st.passkey.raw)] }, signAuthDigest: async (d) => passkeyBytes(new Uint8Array(d)) }
         : new Ed25519Signer(st.agent, C.ed25519_verifier);
       out.push(await signAuthEntryWithSigners(e, [signer], { networkPassphrase: NET, authDigestScheme: 'preimage-v1', contextRuleIds: ids, expiration: exp }));
       continue;

@@ -154,7 +154,7 @@ const WALLET_CHANGES = new Set(['add_context_rule', 'update_context_rule_name', 
 // The kit's signer for one of the shop's keys: an Ed25519 key checked by our
 // verifier contract, or a passkey checked by the WebAuthn verifier.
 function kitSigner(signer) {
-  if (signer.passkey) return { signer: { tag: 'External', values: [WV, Buffer.from(signer.raw)] }, signAuthDigest: async (d) => Buffer.from(signer.assert(d).bytes()) };
+  if (signer.passkey) return { signer: { tag: 'External', values: [WV, Buffer.from(signer.raw)] }, signAuthDigest: async (d) => { const v = signer.assert(d); return Buffer.from(typeof v.bytes === 'function' ? v.bytes() : v.value()); } };
   return new Ed25519Signer(signer, VF);
 }
 
