@@ -168,3 +168,194 @@ fn zero_or_dust_amounts_are_refused() {
         Err(Ok(soroban_sdk::Error::from_contract_error(NairaError::AmountNotPositive as u32)))
     );
 }
+
+// ---------- property check: random runs against a simple model ----------
+// Reflector's price moves and sometimes stalls; time passes; the owner orders
+// in naira, suppliers bill in naira, and the stock app counts goods in, often
+// short. After every step the contracts must agree with arithmetic done here:
+// each bill is worth exactly its naira at the price it was billed with, a bill
+// never takes an order past its USDC cap, a stale price prices nothing, and a
+// stock count uses the bill's own price however far the live price has moved.
+
+struct Rng(u64);
+impl Rng {
+    fn next(&mut self) -> u64 {
+        let mut x = self.0;
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        self.0 = x;
+        x
+    }
+    fn below(&mut self, n: u64) -> u64 {
+        self.next() % n
+    }
+}
+
+/// kobo at `price` (14 decimals) in USDC stroops, rounded down, as plain arithmetic.
+fn usdc_of(kobo: i128, price: i128) -> i128 {
+    kobo * price * 10_000_000 / (100 * 100_000_000_000_000)
+}
+
+struct ModelOrder {
+    id: u32,
+    supplier: usize,
+    cap: i128,
+    invoiced: i128,
+}
+
+struct ModelBill {
+    id: u32,
+    supplier: usize,
+    usdc: i128,
+    price: i128,
+    counted: bool,
+}
+
+/// Counts of what a run did, so the long run can show it covered the cases.
+#[derive(Default)]
+struct Seen {
+    billed: u32,
+    stale_refused: u32,
+    over_cap_refused: u32,
+    counted: u32,
+    counted_short: u32,
+}
+
+fn run_naira_property(seed: u64, steps: usize, seen: &mut Seen) {
+    let t = setup();
+    let suppliers: std::vec::Vec<Address> = (0..5).map(|_| Address::generate(&t.e)).collect();
+    let mut rng = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+    let (mut price, mut priced_at) = (PRICE, NOW - 60);
+    let mut orders: std::vec::Vec<ModelOrder> = std::vec::Vec::new();
+    let mut bills: std::vec::Vec<ModelBill> = std::vec::Vec::new();
+    let mut open = [0u32; 5];
+    let mut receipts = 0u32;
+    let fresh = |now: u64, at: u64| at + 900 >= now;
+
+    for step in 0..steps {
+        let at = |what: &str| std::format!("seed {seed} step {step}: {what}");
+        let now = t.e.ledger().timestamp();
+        match rng.below(10) {
+            // Reflector publishes a new price, up or down by up to 5%, sometimes late
+            0 | 1 => {
+                let move_bps = rng.below(1_001) as i128 - 500;
+                price = (price * (10_000 + move_bps) / 10_000).max(1);
+                let late = if rng.below(5) == 0 { 3_600 } else { 300 };
+                priced_at = now - rng.below(late);
+                t.oracle.set(&price, &priced_at);
+            }
+            // the owner orders in naira
+            2 | 3 => {
+                let s = rng.below(5) as usize;
+                let kobo = 100 * (1 + rng.below(200_000) as i128);
+                let r = t.np.try_order(&t.shop, &suppliers[s], &kobo, &String::from_str(&t.e, "restock"));
+                let cap = usdc_of(kobo, price);
+                assert_eq!(r.is_ok(), fresh(now, priced_at) && cap > 0, "{}", at("order"));
+                if let Ok(Ok(id)) = r {
+                    assert_eq!(t.ic.get_order(&t.shop, &id).amount, cap, "{}", at("order cap"));
+                    orders.push(ModelOrder { id, supplier: s, cap, invoiced: 0 });
+                } else {
+                    seen.stale_refused += 1;
+                }
+            }
+            // a supplier bills in naira against an order, sometimes for more than it
+            4 | 5 | 6 => {
+                if orders.is_empty() {
+                    continue;
+                }
+                let k = rng.below(orders.len() as u64) as usize;
+                let (oid, osup, ocap, oinv) = (orders[k].id, orders[k].supplier, orders[k].cap, orders[k].invoiced);
+                let kobo = 100 * (1 + rng.below(120_000) as i128);
+                let usdc = usdc_of(kobo, price);
+                let r = t.np.try_bill(&t.shop, &suppliers[osup], &oid, &kobo, &(now + 30 * DAY), &String::from_str(&t.e, "bill"));
+                let stale = !fresh(now, priced_at);
+                let over = oinv + usdc > ocap;
+                assert_eq!(r.is_ok(), !stale && usdc > 0 && !over, "{}", at("bill"));
+                match r {
+                    Ok(Ok(id)) => {
+                        seen.billed += 1;
+                        let inv = t.ic.get_invoice(&t.shop, &id);
+                        assert_eq!(inv.amount, usdc, "{}", at("bill in USDC"));
+                        let q = t.np.get_bill(&t.shop, &id).unwrap();
+                        assert_eq!((q.kobo, q.price, q.priced_at), (kobo, price, priced_at), "{}", at("bill keeps its price"));
+                        orders[k].invoiced += usdc;
+                        bills.push(ModelBill { id, supplier: osup, usdc, price, counted: false });
+                    }
+                    _ if stale => {
+                        assert_eq!(r, Err(Ok(soroban_sdk::Error::from_contract_error(NairaError::StalePrice as u32))), "{}", at("stale bill error"));
+                        seen.stale_refused += 1;
+                    }
+                    _ => seen.over_cap_refused += 1,
+                }
+            }
+            // the stock app counts a delivery in, in naira, at whatever the live price is now
+            7 | 8 => {
+                let todo: std::vec::Vec<usize> = (0..bills.len()).filter(|&i| !bills[i].counted).collect();
+                if todo.is_empty() {
+                    continue;
+                }
+                let i = todo[rng.below(todo.len() as u64) as usize];
+                let (bid, bsup, busdc, bprice) = (bills[i].id, bills[i].supplier, bills[i].usdc, bills[i].price);
+                let billed_kobo = t.np.get_bill(&t.shop, &bid).unwrap().kobo;
+                // usually short or exact, sometimes more than was billed
+                let kobo = match rng.below(4) {
+                    0 => billed_kobo,
+                    1 => billed_kobo + 100 * rng.below(500) as i128,
+                    _ => 100 * (1 + rng.below((billed_kobo / 100) as u64) as i128),
+                };
+                let usdc = usdc_of(kobo, bprice);
+                receipts += 1;
+                let mut h = [0u8; 32];
+                h[..4].copy_from_slice(&receipts.to_be_bytes());
+                let r = t.np.try_count_in(&t.shop, &bid, &BytesN::from_array(&t.e, &h), &kobo);
+                let should = usdc > 0 && open[bsup] < 20;
+                assert_eq!(r.is_ok(), should, "{}", at("count in"));
+                if should {
+                    assert_eq!(r.unwrap().unwrap(), usdc, "{}", at("count uses the bill's price"));
+                    let inv = t.ic.get_invoice(&t.shop, &bid);
+                    assert_eq!(inv.payable, usdc.min(busdc), "{}", at("payable is what arrived, at most the bill"));
+                    if usdc < busdc {
+                        seen.counted_short += 1;
+                    }
+                    seen.counted += 1;
+                    open[bsup] += 1;
+                    bills[i].counted = true;
+                    // A second count of the same bill is refused.
+                    assert!(t.np.try_count_in(&t.shop, &bid, &BytesN::from_array(&t.e, &[0xEE; 32]), &kobo).is_err(), "{}", at("second count"));
+                }
+            }
+            // time passes
+            _ => {
+                t.e.ledger().set_timestamp(now + rng.below(1_200));
+            }
+        }
+        // Standing checks: no order past its cap, every bill still at its own price.
+        for o in &orders {
+            let po = t.ic.get_order(&t.shop, &o.id);
+            assert_eq!(po.invoiced, o.invoiced, "seed {seed} step {step}: order {} invoiced", o.id);
+            assert!(po.invoiced <= po.amount, "seed {seed} step {step}: order {} past its cap", o.id);
+        }
+        for b in &bills {
+            assert_eq!(t.np.get_bill(&t.shop, &b.id).unwrap().price, b.price, "seed {seed} step {step}: bill {} price moved", b.id);
+            assert_eq!(t.ic.get_invoice(&t.shop, &b.id).amount, b.usdc, "seed {seed} step {step}: bill {} amount moved", b.id);
+        }
+    }
+}
+
+#[test]
+fn property_random_runs_keep_naira_bills_at_their_own_price() {
+    // FUZZ_SEEDS / FUZZ_STEPS make this the long run in CI (see fuzz.yml).
+    let env = |k: &str, d: u64| std::env::var(k).ok().and_then(|v| v.parse().ok()).unwrap_or(d);
+    let (seeds, steps) = (env("FUZZ_SEEDS", 40), env("FUZZ_STEPS", 60) as usize);
+    let first = env("FUZZ_FIRST_SEED", 1);
+    let mut seen = Seen::default();
+    for seed in first..first + seeds {
+        run_naira_property(seed, steps, &mut seen);
+    }
+    std::eprintln!(
+        "naira: {seeds} runs x {steps} steps: {} bills, {} refused for a stale price, {} refused past the order cap; {} counted in, {} short",
+        seen.billed, seen.stale_refused, seen.over_cap_refused, seen.counted, seen.counted_short
+    );
+    assert!(seen.billed > 0 && seen.stale_refused > 0 && seen.over_cap_refused > 0 && seen.counted_short > 0);
+}

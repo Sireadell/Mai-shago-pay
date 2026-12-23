@@ -1,11 +1,13 @@
 name: Long randomized run
 
-# Thousands of random bill / confirm / reject / pay / write-off runs against
-# the invoice contract, each checked step by step against a plain model.
+# Thousands of random runs, each checked step by step against a plain model:
+# bill / confirm / reject / pay / write-off on the invoice contract; early pay
+# from Blend (sell, pay, interest, repay, margin, collateral); and naira bills
+# while Reflector's price moves and stalls.
 on:
   push:
     branches: [main]
-    paths: ["contracts/invoice-credit/**", ".github/workflows/fuzz.yml"]
+    paths: ["contracts/invoice-credit/**", "contracts/early-pay/**", "contracts/naira-price/**", ".github/workflows/fuzz.yml"]
   workflow_dispatch:
   schedule:
     - cron: "0 3 * * *"
@@ -29,3 +31,22 @@ jobs:
           FUZZ_FIRST_SEED=$(( 100000 + ${{ matrix.shard }} * 1000 + $(date +%j) * 10000 )) \
             cargo test --locked --release -p invoice-credit property_random -- --nocapture
           echo "Shard ${{ matrix.shard }}: 1,000 random runs x 200 steps, all matched the model" >> "$GITHUB_STEP_SUMMARY"
+
+  fuzz-early-pay-naira:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [early-pay, naira-price]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: 500 runs of 200 steps
+        env:
+          FUZZ_SEEDS: "500"
+          FUZZ_STEPS: "200"
+        run: |
+          FUZZ_FIRST_SEED=$(( 500000 + $(date +%j) * 10000 )) \
+            cargo test --locked --release -p ${{ matrix.package }} property_random -- --nocapture 2>&1 | tee out.txt
+          echo "${{ matrix.package }}: $(grep -E '^(early pay|naira):' out.txt)" >> "$GITHUB_STEP_SUMMARY"
