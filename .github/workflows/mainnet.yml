@@ -1,0 +1,64 @@
+name: Mainnet restock
+
+# One real naira restock on Stellar mainnet, paid in real USDC. The run makes
+# a fresh deployer key, prints its address, and waits for it to be funded
+# with XLM (contract rent and fees) and 1 USDC. Everything not spent goes back
+# to return_to at the end. See demo/mainnet.mjs.
+on:
+  workflow_dispatch:
+    inputs:
+      return_to:
+        description: "Mainnet G address that funds this run and gets everything back (needs a Circle USDC trustline)"
+        required: true
+      need_xlm:
+        description: "XLM to wait for before starting"
+        required: true
+        default: "170"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mainnet
+  cancel-in-progress: false
+
+jobs:
+  mainnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust from rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Stellar CLI
+        run: |
+          curl -sSL -o stellar.tgz https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz
+          tar xzf stellar.tgz stellar
+          sudo mv stellar /usr/local/bin/stellar
+      - uses: cargo-bins/cargo-binstall@main
+      - name: Install the Stellar Registry plugin
+        run: cargo binstall --no-confirm --locked stellar-registry-cli
+      - name: Build
+        run: stellar contract build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the demo
+        working-directory: demo
+        run: npm ci
+      - name: Run one restock on mainnet
+        env:
+          RETURN_TO: ${{ inputs.return_to }}
+          NEED_XLM: ${{ inputs.need_xlm }}
+        run: node demo/mainnet.mjs
+      - name: Save the result in the repo
+        if: always()
+        run: |
+          [ -f deployments/mainnet.json ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deployments/mainnet.json
+          git commit -m "mainnet: record the restock run [skip ci]" || exit 0
+          git pull --rebase
+          git push
