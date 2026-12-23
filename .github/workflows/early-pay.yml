@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: testnet-demo
+  group: early-pay
   cancel-in-progress: false
 
 jobs:
