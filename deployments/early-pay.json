@@ -1,0 +1,155 @@
+{
+  "network": "testnet",
+  "ran_at": "2026-12-23T21:53:55.722Z",
+  "blend": {
+    "pool": "CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF",
+    "pool_link": "https://stellar.expert/explorer/testnet/contract/CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF",
+    "usdc": "CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU",
+    "xlm": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "source": "blend-capital/blend-utils testnet.contracts.json"
+  },
+  "early_pay": {
+    "id": "CAMFCU5CJZNMFNJQ64SAXLGYQBVMPDBVUGHDPMH6HSJXTALJWF2HYNPZ",
+    "link": "https://stellar.expert/explorer/testnet/contract/CAMFCU5CJZNMFNJQ64SAXLGYQBVMPDBVUGHDPMH6HSJXTALJWF2HYNPZ",
+    "discount_bps": 200
+  },
+  "shop_account": {
+    "id": "CARD5EHLB2CTNECVF7DMK3EAXZNKWPF24IQEMSHPK3FAZHYEGDCDV6NE",
+    "link": "https://stellar.expert/explorer/testnet/contract/CARD5EHLB2CTNECVF7DMK3EAXZNKWPF24IQEMSHPK3FAZHYEGDCDV6NE"
+  },
+  "summary": {
+    "bills_advanced": 3,
+    "face_test_usdc": 164.1333334,
+    "advanced_test_usdc": 160.8506666,
+    "blend_repaid": true,
+    "financier_margin_test_usdc": 3.2825831,
+    "tricks": 4,
+    "tricks_refused": 4
+  },
+  "bills": [
+    {
+      "restock": 48,
+      "date": "2026-06-30",
+      "supplier": "S4",
+      "item": "matches/Ashana",
+      "qty": 4,
+      "unit": "row",
+      "total_ngn": 70000,
+      "bill": 1,
+      "face_test_usdc": 46.6666667,
+      "advanced_test_usdc": 45.7333333,
+      "advance_tx": "https://stellar.expert/explorer/testnet/tx/169d9b0c07264b0c5690a08f0fa0831fe7d823742c4814e3faafff9cd01b8d5d",
+      "signed_with": "script key",
+      "paid_to_lender_tx": "https://stellar.expert/explorer/testnet/tx/21ab0f681d7ab5cac55d90b4e367293ec66522fd5c8b2e98fee20bcdcac74f55",
+      "status": "Settled"
+    },
+    {
+      "restock": 76,
+      "date": "2026-07-31",
+      "supplier": "S2",
+      "item": "KREMELA 12G",
+      "qty": 5,
+      "unit": "carton",
+      "total_ngn": 80500,
+      "bill": 2,
+      "face_test_usdc": 53.6666667,
+      "advanced_test_usdc": 52.5933333,
+      "advance_tx": "https://stellar.expert/explorer/testnet/tx/3bd93aae616d255cf04c28d1e672c8264891328fff9662242d9b55593cbb6fb8",
+      "signed_with": "script key",
+      "paid_to_lender_tx": "https://stellar.expert/explorer/testnet/tx/cfa7c276299d25bff91077d26d9530fd40b5179ed520a9a9ba0c9f7e80376b1e",
+      "status": "Settled"
+    },
+    {
+      "restock": 89,
+      "date": "2026-09-23",
+      "supplier": "S3",
+      "item": "Maggi star",
+      "qty": 3,
+      "unit": "carton",
+      "total_ngn": 95700,
+      "bill": 3,
+      "face_test_usdc": 63.8,
+      "advanced_test_usdc": 62.524,
+      "advance_tx": "https://stellar.expert/explorer/testnet/tx/4679d8aaa1798be138456b1c9d32f0789976c73cb1a8a46fc3baac0739c605ae",
+      "signed_with": "supplier page, own wallet (Stellar Wallets Kit)",
+      "paid_to_lender_tx": "https://stellar.expert/explorer/testnet/tx/aec88c91432e80ff7546870499e5cfe6f997afb840ca0400f3fac7aefe262381",
+      "status": "Settled"
+    }
+  ],
+  "tricks": [
+    {
+      "story": "S4 asks to be paid early for 4 row matches/Ashana before Price Keeper counts it in",
+      "result": "refused",
+      "stopped_by": "only a bill a stock count confirmed, unpaid and not yet due, can be paid early (error 3325)",
+      "error": 3325
+    },
+    {
+      "story": "S4 tries to sell bill #1 a second time",
+      "result": "refused",
+      "stopped_by": "this bill was already paid early (error 3402)",
+      "error": 3402
+    },
+    {
+      "story": "the agent is told to pay S4 directly for bill #1, which was already sold",
+      "result": "refused",
+      "stopped_by": "more than the shop owes for goods that arrived (error 3309)",
+      "error": 3309
+    },
+    {
+      "story": "S4 asks for early pay on a bill only the owner confirmed, with no stock count",
+      "result": "refused",
+      "stopped_by": "only a bill a stock count confirmed, unpaid and not yet due, can be paid early (error 3325)",
+      "error": 3325
+    }
+  ],
+  "steps": [
+    {
+      "what": "financier puts up 9000 XLM, which goes into the Blend pool as collateral",
+      "tx": "https://stellar.expert/explorer/testnet/tx/ff14e0715738206d93f2285fb73aeb1c17cf67262032defdcf9fe67d9785facf"
+    },
+    {
+      "what": "the owner approves the suppliers and the early-pay contract for the agent",
+      "tx": "https://stellar.expert/explorer/testnet/tx/d58337eca929f0bc5b754de6dfe12d17c1e60bc4696fe88c956b848a6dae41d1"
+    },
+    {
+      "what": "S4 sells the stock-checked bill #1 (4 row matches/Ashana, 46.6666667 USDC) and is paid 45.7333333 USDC from Blend at once",
+      "tx": "https://stellar.expert/explorer/testnet/tx/169d9b0c07264b0c5690a08f0fa0831fe7d823742c4814e3faafff9cd01b8d5d"
+    },
+    {
+      "what": "S2 sells the stock-checked bill #2 (5 carton KREMELA 12G, 53.6666667 USDC) and is paid 52.5933333 USDC from Blend at once",
+      "tx": "https://stellar.expert/explorer/testnet/tx/3bd93aae616d255cf04c28d1e672c8264891328fff9662242d9b55593cbb6fb8"
+    },
+    {
+      "what": "S3 bills order #3 from the supplier page, signed in its own wallet (bill #3)",
+      "tx": "https://stellar.expert/explorer/testnet/tx/e578115e392d15a7a14746257650f78646704857f6a60d4c8f9b908200d1e15d"
+    },
+    {
+      "what": "S3 sells the stock-checked bill #3 (3 carton Maggi star, 63.8 USDC) and is paid 62.524 USDC from Blend at once",
+      "tx": "https://stellar.expert/explorer/testnet/tx/4679d8aaa1798be138456b1c9d32f0789976c73cb1a8a46fc3baac0739c605ae"
+    },
+    {
+      "what": "Mai Shago pays bill #1 (46.6666667 USDC) to the early-pay contract, as the shop's rules require",
+      "tx": "https://stellar.expert/explorer/testnet/tx/21ab0f681d7ab5cac55d90b4e367293ec66522fd5c8b2e98fee20bcdcac74f55"
+    },
+    {
+      "what": "Mai Shago pays bill #2 (53.6666667 USDC) to the early-pay contract, as the shop's rules require",
+      "tx": "https://stellar.expert/explorer/testnet/tx/cfa7c276299d25bff91077d26d9530fd40b5179ed520a9a9ba0c9f7e80376b1e"
+    },
+    {
+      "what": "Mai Shago pays bill #3 (63.8 USDC) to the early-pay contract, as the shop's rules require",
+      "tx": "https://stellar.expert/explorer/testnet/tx/aec88c91432e80ff7546870499e5cfe6f997afb840ca0400f3fac7aefe262381"
+    },
+    {
+      "what": "the early-pay contract repays Blend",
+      "tx": "https://stellar.expert/explorer/testnet/tx/20f04742a3ae60ff6bb32dd83c1f87cbb24ebc5acfed076baa7e905f125158cf"
+    },
+    {
+      "what": "the financier takes the margin, 3.2825831 USDC",
+      "tx": "https://stellar.expert/explorer/testnet/tx/1d65bc95bef5af2a79d0bdc72f66553104187488bc26e924d1fbd17da534f7c7"
+    },
+    {
+      "what": "the financier takes back 8990 XLM of collateral",
+      "tx": "https://stellar.expert/explorer/testnet/tx/1bf5f8b0308f326cca60678b11e954cdb9ac7244d9bca781f77182ecd63966e6"
+    }
+  ]
+}
