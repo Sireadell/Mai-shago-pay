@@ -1,0 +1,86 @@
+name: Publish to the Stellar Registry
+
+# Publishes every Mai Shago Pay contract's code to the Stellar Registry on
+# testnet under unverified/mai-shago-*, names the contracts already deployed,
+# and checks each published hash against this repo's build and the live code.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish (must be higher than the last one)"
+        required: true
+        default: "1.0.0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: registry
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust from rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Stellar CLI
+        run: |
+          curl -sSL -o stellar.tgz https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz
+          tar xzf stellar.tgz stellar
+          sudo mv stellar /usr/local/bin/stellar
+      - uses: cargo-bins/cargo-binstall@main
+      - name: Install the Stellar Registry plugin
+        run: |
+          cargo binstall --no-confirm --locked stellar-registry-cli
+          stellar registry version || stellar-registry --version
+      - name: Build
+        run: stellar contract build
+      - name: Publish and name the contracts
+        env:
+          STELLAR_NETWORK: testnet
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          stellar keys generate publisher --network testnet --fund
+          export STELLAR_ACCOUNT=publisher
+          echo '{"network":"testnet","version":"'"$VERSION"'","published_at":"'"$(date -u +%Y-%m-%dT%H:%M:%SZ)"'","author":"'"$(stellar keys address publisher)"'","commit":"'"$(git rev-parse --short HEAD)"'","wasm":{},"contracts":{}}' > reg.json
+          for f in target/wasm32v1-none/release/*.wasm; do
+            name=$(basename "$f" .wasm)
+            reg="unverified/mai-shago-${name//_/-}"
+            stellar registry publish --wasm "$f" --wasm-name "$reg" --binver "$VERSION"
+            hash=$(stellar registry fetch-hash "$reg" --version "$VERSION")
+            built=$(sha256sum "$f" | cut -d' ' -f1)
+            [ "$hash" = "$built" ] || { echo "published $hash is not the built $built"; exit 1; }
+            jq --arg n "$name" --arg r "$reg" --arg h "$hash" '.wasm[$n]={registry_name:$r, wasm_hash:$h}' reg.json > t && mv t reg.json
+            echo "| $reg | $VERSION | \`$hash\` |" >> table.md
+          done
+          # Name the shared contracts that are live on testnet, if their code matches.
+          for name in $(jq -r '.contracts | keys[]' deployments/testnet.json); do
+            id=$(jq -r ".contracts.$name.contract_id" deployments/testnet.json)
+            reg="unverified/mai-shago-${name//_/-}"
+            stellar contract fetch --id "$id" --network testnet -o live.wasm
+            live=$(sha256sum live.wasm | cut -d' ' -f1)
+            want=$(jq -r --arg n "$name" '.wasm[$n].wasm_hash' reg.json)
+            if [ "$live" = "$want" ]; then
+              stellar registry register-contract --contract-name "$reg" --contract-address "$id" || echo "already named: $reg"
+              got=$(stellar registry fetch-contract-id "$reg")
+              jq --arg n "$name" --arg r "$reg" --arg i "$got" '.contracts[$n]={registry_name:$r, contract_id:$i}' reg.json > t && mv t reg.json
+            else
+              echo "live $name is $live, not this build's $want; not named"
+            fi
+          done
+          mv reg.json deployments/registry-testnet.json
+          cat deployments/registry-testnet.json
+          { echo "## Published to the Stellar Registry (testnet)"; echo; echo "| Name | Version | Wasm hash |"; echo "| --- | --- | --- |"; cat table.md; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Save the result in the repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deployments/registry-testnet.json
+          git commit -m "registry: record published contracts [skip ci]" || exit 0
+          git pull --rebase
+          git push
