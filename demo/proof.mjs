@@ -137,5 +137,49 @@ if (fs.existsSync(replayFile)) {
     ...r.restocks.map((x) => `| ${x.restock} | ${x.date} | ${x.supplier} | ${x.qty} ${x.unit} ${x.item} | ${ngn(x.total_ngn)} | [${x.test_usdc} USDC](${x.paid_tx}) |`),
     '', `${r.data.left_out} more records in the shop's app were left out because they aren't real purchases; each is listed with its reason in [samples/real-restocks.json](samples/real-restocks.json).`);
 }
+
+const load = (f) => { const p = path.join(ROOT, 'deployments', f); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null; };
+const ep = load('early-pay.json');
+if (ep) {
+  const s = ep.summary;
+  md.push('', '## 9. Suppliers paid early from Blend', '',
+    `Run of ${ep.ran_at.slice(0, 16).replace('T', ' ')} UTC against Blend v2's own testnet pool ${c(ep.blend.pool)} and its test USDC. A financier put up XLM as collateral; the early-pay contract ${c(ep.early_pay.id)} borrowed USDC from Blend to pay each supplier at once, ${ep.early_pay.discount_bps / 100}% off, for bills the shop's stock app had counted in. The shop's own rules then paid those bills to the early-pay contract, never to the supplier, and it repaid Blend.`,
+    '',
+    `**${s.bills_advanced} real restocks paid early: ${s.advanced_test_usdc.toFixed(2)} of ${s.face_test_usdc.toFixed(2)} test USDC, borrowed from Blend. Blend ${s.blend_repaid ? 'repaid in full' : 'not repaid'}; the financier kept ${s.financier_margin_test_usdc.toFixed(2)} test USDC. ${s.tricks_refused} of ${s.tricks} tricks refused.**`,
+    '', '| Bill | Supplier | What arrived | Owed | Paid early | Signed with | Proof |', '| --- | --- | --- | --- | --- | --- | --- |',
+    ...ep.bills.map((b) => `| #${b.bill} | ${b.supplier} | ${b.qty} ${b.unit} ${b.item} | ${b.face_test_usdc.toFixed(2)} | ${b.advanced_test_usdc.toFixed(2)} | ${b.signed_with ?? 'script key'} | [early pay](${b.advance_tx}), [shop pays lender](${b.paid_to_lender_tx}) |`),
+    '', '| Trick | Stopped by |', '| --- | --- |',
+    ...ep.tricks.map((f) => `| ${f.story} | ${f.stopped_by} |`),
+    '', '| Step | Proof |', '| --- | --- |',
+    ...ep.steps.map((st) => `| ${st.what} | ${st.tx ? `[transaction](${st.tx})` : 'done'} |`));
+}
+const xr = load('x402-reader.json');
+if (xr) {
+  const s = xr.summary;
+  md.push('', '## 10. Mai Shago pays for its own bill reading with x402', '',
+    `Run of ${xr.ran_at.slice(0, 16).replace('T', ' ')} UTC. A bill-reading service answers HTTP 402 at ${xr.reader.price_usdc} USDC a read. Mai Shago pays it with x402 from the shop's smart account ${c(xr.shop_account.id)}, under a second rule that can pay only the reader, at most ${xr.rules.reading_budget_usdc_per_day} USDC a day. The payment is signed with Smart Account Kit, checked by an x402 facilitator and settled on chain.`,
+    '', `**${s.reads_paid} reads paid, ${s.reader_got_usdc} USDC to the reader, ${s.tricks_refused} of ${s.tricks} tricks refused.**`,
+    '', '| Read | Total read from the bill | Paid | Proof |', '| --- | --- | --- | --- |',
+    ...xr.reads.map((r) => `| ${r.read} | ${r.total_read} | ${r.paid_usdc} USDC | [settlement](${r.tx}) |`),
+    '', '| Trick | Stopped by |', '| --- | --- |',
+    ...xr.tricks.map((f) => `| ${f.story} | ${f.stopped_by} |`));
+}
+const reg = load('registry-testnet.json');
+if (reg) {
+  md.push('', '## 11. The code, by name, in the Stellar Registry', '',
+    `Published ${reg.published_at.slice(0, 16).replace('T', ' ')} UTC at version ${reg.version} from commit \`${reg.commit}\`. New shops and the early-pay contract are deployed from this published code, and the daily \`Verify deployed code\` check compares every live contract with it.`,
+    '', '| Contract | Registry name | Wasm hash | Live contract named |', '| --- | --- | --- | --- |',
+    ...Object.entries(reg.wasm).map(([n, w]) => `| \`${n.replace(/_/g, '-')}\` | \`${w.registry_name}@${reg.version}\` | \`${w.wasm_hash.slice(0, 12)}…\` | ${reg.contracts[n] ? c(reg.contracts[n].contract_id) : '(one per shop)'} |`));
+}
+const mn = load('mainnet.json');
+if (mn) {
+  const pc = (id) => `[${id}](https://stellar.expert/explorer/public/contract/${id})`;
+  md.push('', '## 12. Mainnet: one real naira restock, real USDC', '',
+    `Run of ${mn.ran_at.slice(0, 16).replace('T', ' ')} UTC on Stellar mainnet. ${mn.restock.item} for ₦${mn.restock.naira.toLocaleString('en-NG')}, priced by Reflector's live NGN rate (${mn.reflector.ngn_price} at ${mn.reflector.decimals} decimals, ${mn.reflector.priced_at.slice(0, 16).replace('T', ' ')} UTC), paid **${mn.restock.usdc_paid} USDC**: [payment](${mn.restock.paid_tx}). XLM spent on contract rent and fees: ${mn.xlm_spent}.`,
+    '', '| Contract | Mainnet |', '| --- | --- |',
+    ...Object.entries(mn.contracts).map(([n, v]) => `| \`${n.replace(/_/g, '-')}\` | ${pc(v.contract_id)} |`),
+    '', '| Step | Proof |', '| --- | --- |',
+    ...mn.steps.map((st) => `| ${st.what} | ${st.tx ? `[transaction](${st.tx})` : 'done'} |`));
+}
 fs.writeFileSync(path.join(ROOT, 'PROOF.md'), md.join('\n'));
 console.log('wrote PROOF.md');

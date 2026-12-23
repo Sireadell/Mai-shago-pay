@@ -265,3 +265,72 @@ What a lender could fund today (`financeable_invoices`: bills the stock app coun
 | 95 | 2026-10-15 | S3 | 5 carton ENEGRO EGGRICH biscuit | ₦9,850 | [6.5666667 USDC](https://stellar.expert/explorer/testnet/tx/24cb6204a083600744ccf157330d4ff1ea70a8585a0f46e311846c88b723d804) |
 
 30 more records in the shop's app were left out because they aren't real purchases; each is listed with its reason in [samples/real-restocks.json](samples/real-restocks.json).
+
+## 9. Suppliers paid early from Blend
+
+Run of 2026-12-23 22:07 UTC against Blend v2's own testnet pool [CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF](https://stellar.expert/explorer/testnet/contract/CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF) and its test USDC. A financier put up XLM as collateral; the early-pay contract [CD7Y533SPQYJX5DUOMB4O43SAS6DILKPCTSDUSAF4FBZWW5PI26NWWFF](https://stellar.expert/explorer/testnet/contract/CD7Y533SPQYJX5DUOMB4O43SAS6DILKPCTSDUSAF4FBZWW5PI26NWWFF) borrowed USDC from Blend to pay each supplier at once, 2% off, for bills the shop's stock app had counted in. The shop's own rules then paid those bills to the early-pay contract, never to the supplier, and it repaid Blend.
+
+**3 real restocks paid early: 160.85 of 164.13 test USDC, borrowed from Blend. Blend repaid in full; the financier kept 3.28 test USDC. 4 of 4 tricks refused.**
+
+| Bill | Supplier | What arrived | Owed | Paid early | Signed with | Proof |
+| --- | --- | --- | --- | --- | --- | --- |
+| #1 | S4 | 4 row matches/Ashana | 46.67 | 45.73 | script key | [early pay](https://stellar.expert/explorer/testnet/tx/66c963a308e07673a749dbc40268f08a439a4e50ef023a4478ae64d4c24de0dc), [shop pays lender](https://stellar.expert/explorer/testnet/tx/2de8e841a88616d4c1a09978baaf5067e8e2d6ef66e57fe12927edc357768e66) |
+| #2 | S2 | 5 carton KREMELA 12G | 53.67 | 52.59 | script key | [early pay](https://stellar.expert/explorer/testnet/tx/503d84cd572e530ca8525a2ebeaddccb957395298594e9a881090d5c84e5aa2b), [shop pays lender](https://stellar.expert/explorer/testnet/tx/9540bbe082096d213d2f827ac98afb2cfaa42fa4f9609435300a4bc544106422) |
+| #3 | S3 | 3 carton Maggi star | 63.80 | 62.52 | supplier page, own wallet (Stellar Wallets Kit) | [early pay](https://stellar.expert/explorer/testnet/tx/40b3f31ab27ad2ae708b49eae7abeb4f2b90253ac35b951e6ef3ce675d9de1b8), [shop pays lender](https://stellar.expert/explorer/testnet/tx/424e2e64cd8773745cf34ef27036f95d949ff817916e6ac91c3ca6d70f3a003c) |
+
+| Trick | Stopped by |
+| --- | --- |
+| S4 asks to be paid early for 4 row matches/Ashana before Price Keeper counts it in | only a bill a stock count confirmed, unpaid and not yet due, can be paid early (error 3325) |
+| S4 tries to sell bill #1 a second time | this bill was already paid early (error 3402) |
+| the agent is told to pay S4 directly for bill #1, which was already sold | more than the shop owes for goods that arrived (error 3309) |
+| S4 asks for early pay on a bill only the owner confirmed, with no stock count | only a bill a stock count confirmed, unpaid and not yet due, can be paid early (error 3325) |
+
+| Step | Proof |
+| --- | --- |
+| financier puts up 9000 XLM, which goes into the Blend pool as collateral | [transaction](https://stellar.expert/explorer/testnet/tx/dee16c19c79f64878219de5e24bbe6e5b2056c61fa7f098fa4797a57dc9df8b9) |
+| the owner approves the suppliers and the early-pay contract for the agent | [transaction](https://stellar.expert/explorer/testnet/tx/2dea7d6a9f3a306b6689594c01806f078eb5cb538d7bb87b7053cb158fe0c324) |
+| S4 sells the stock-checked bill #1 (4 row matches/Ashana, 46.6666667 USDC) and is paid 45.7333333 USDC from Blend at once | [transaction](https://stellar.expert/explorer/testnet/tx/66c963a308e07673a749dbc40268f08a439a4e50ef023a4478ae64d4c24de0dc) |
+| S2 sells the stock-checked bill #2 (5 carton KREMELA 12G, 53.6666667 USDC) and is paid 52.5933333 USDC from Blend at once | [transaction](https://stellar.expert/explorer/testnet/tx/503d84cd572e530ca8525a2ebeaddccb957395298594e9a881090d5c84e5aa2b) |
+| S3 bills order #3 from the supplier page, signed in its own wallet (bill #3) | [transaction](https://stellar.expert/explorer/testnet/tx/0366c5f13b8ec8ecb270c316e90fc3000a4c7d4c7d2a318eb084d29c2f998701) |
+| S3 sells the stock-checked bill #3 (3 carton Maggi star, 63.8 USDC) and is paid 62.524 USDC from Blend at once | [transaction](https://stellar.expert/explorer/testnet/tx/40b3f31ab27ad2ae708b49eae7abeb4f2b90253ac35b951e6ef3ce675d9de1b8) |
+| Mai Shago pays bill #1 (46.6666667 USDC) to the early-pay contract, as the shop's rules require | [transaction](https://stellar.expert/explorer/testnet/tx/2de8e841a88616d4c1a09978baaf5067e8e2d6ef66e57fe12927edc357768e66) |
+| Mai Shago pays bill #2 (53.6666667 USDC) to the early-pay contract, as the shop's rules require | [transaction](https://stellar.expert/explorer/testnet/tx/9540bbe082096d213d2f827ac98afb2cfaa42fa4f9609435300a4bc544106422) |
+| Mai Shago pays bill #3 (63.8 USDC) to the early-pay contract, as the shop's rules require | [transaction](https://stellar.expert/explorer/testnet/tx/424e2e64cd8773745cf34ef27036f95d949ff817916e6ac91c3ca6d70f3a003c) |
+| the early-pay contract repays Blend | [transaction](https://stellar.expert/explorer/testnet/tx/f50c8440a74b9c6f05abea8c9dd54ecede6e703fa0c44f21b45ca00bb3202a1a) |
+| the financier takes the margin, 3.2825636 USDC | [transaction](https://stellar.expert/explorer/testnet/tx/18a3891ba76ccf0d58591ab04db6e942e1b5d5caef2726149ad2ad5839b856ca) |
+| the financier takes back 8990 XLM of collateral | [transaction](https://stellar.expert/explorer/testnet/tx/51eecd109c9f1e878aa62781582086fc14ace45cbe491584efaae3d8cd60d0f7) |
+
+## 10. Mai Shago pays for its own bill reading with x402
+
+Run of 2026-12-23 22:04 UTC. A bill-reading service answers HTTP 402 at 0.01 USDC a read. Mai Shago pays it with x402 from the shop's smart account [CCIKRHZ4YMR7DAIJ3AO3SGPDSA7SYDRPQYHCAIVDBMWBDOHIT5FZFCP5](https://stellar.expert/explorer/testnet/contract/CCIKRHZ4YMR7DAIJ3AO3SGPDSA7SYDRPQYHCAIVDBMWBDOHIT5FZFCP5), under a second rule that can pay only the reader, at most 0.05 USDC a day. The payment is signed with Smart Account Kit, checked by an x402 facilitator and settled on chain.
+
+**5 reads paid, 0.05 USDC to the reader, 3 of 3 tricks refused.**
+
+| Read | Total read from the bill | Paid | Proof |
+| --- | --- | --- | --- |
+| 1 | 20 | 0.01 USDC | [settlement](https://stellar.expert/explorer/testnet/tx/916818d7696a3b9fc143b12583bce2cf5db7aa6694853710ebe2e027fbcbe8cb) |
+| 2 | 40 | 0.01 USDC | [settlement](https://stellar.expert/explorer/testnet/tx/0aa8cbaef5774f37d9c101754fea3eb315dea3076660bffb21d5c5aa58c670ce) |
+| 3 | 60 | 0.01 USDC | [settlement](https://stellar.expert/explorer/testnet/tx/9d74c9006a64c302eddf083a28ae5642fd2df5a4009927644f87ca0d45cca7a8) |
+| 4 | 80 | 0.01 USDC | [settlement](https://stellar.expert/explorer/testnet/tx/ade7025113e89ce39d50d03b4cefa0fcfdab2cf7cfe4e6884db7212894131b6b) |
+| 5 | 100 | 0.01 USDC | [settlement](https://stellar.expert/explorer/testnet/tx/dbb5c081637f958ba7047031841fc6dca8215438abff44fe1be51dd8f5692727) |
+
+| Trick | Stopped by |
+| --- | --- |
+| a sixth bill read in one day, over the 0.05 USDC reading budget | Stellar simulation failed with error message: HostError: Error(Auth, InvalidAction) |
+| a tricked agent uses the reading budget to pay someone else | over the agent's 100 USDC daily limit (error 3221) |
+| a tricked agent uses the supplier budget to pay the reader | more than the shop owes for goods that arrived (error 3309) |
+
+## 11. The code, by name, in the Stellar Registry
+
+Published 2026-12-23 21:57 UTC at version 1.0.0 from commit `ce87352`. New shops and the early-pay contract are deployed from this published code, and the daily `Verify deployed code` check compares every live contract with it.
+
+| Contract | Registry name | Wasm hash | Live contract named |
+| --- | --- | --- | --- |
+| `early-pay` | `unverified/mai-shago-early-pay@1.0.0` | `793d7ff46c7a…` | (one per shop) |
+| `ed25519-verifier` | `unverified/mai-shago-ed25519-verifier@1.0.0` | `35031ac74f80…` | [CCTBTU2MOBY2FRKXMXV32UA35TWREPBMNJLP4ZWEDM6QYLQNC2OY65IN](https://stellar.expert/explorer/testnet/contract/CCTBTU2MOBY2FRKXMXV32UA35TWREPBMNJLP4ZWEDM6QYLQNC2OY65IN) |
+| `invoice-credit` | `unverified/mai-shago-invoice-credit@1.0.0` | `7334f529e657…` | [CB6WTLAEDQM4JML2EFYJOK4MI5TD6TZ22N4ODDPHDFXBIGTNVVJJXAGZ](https://stellar.expert/explorer/testnet/contract/CB6WTLAEDQM4JML2EFYJOK4MI5TD6TZ22N4ODDPHDFXBIGTNVVJJXAGZ) |
+| `naira-price` | `unverified/mai-shago-naira-price@1.0.0` | `449da4567496…` | (one per shop) |
+| `shop-account` | `unverified/mai-shago-shop-account@1.0.0` | `ee349c294a5c…` | (one per shop) |
+| `spending-cap` | `unverified/mai-shago-spending-cap@1.0.0` | `08bc79f1f9be…` | [CC6EIYH4LZUVSG4UQCNFG3MX5BSHCQJQ2B6XILUIE7DTDOVYJ7CY7R4J](https://stellar.expert/explorer/testnet/contract/CC6EIYH4LZUVSG4UQCNFG3MX5BSHCQJQ2B6XILUIE7DTDOVYJ7CY7R4J) |
+| `supplier-allowlist` | `unverified/mai-shago-supplier-allowlist@1.0.0` | `61ac52c6bf36…` | [CD35BOBGTSPP5SNVUOS6HTMH5SNRITS5BILPXI6T5VD7MOUNAYY2KLQX](https://stellar.expert/explorer/testnet/contract/CD35BOBGTSPP5SNVUOS6HTMH5SNRITS5BILPXI6T5VD7MOUNAYY2KLQX) |
+| `webauthn-verifier` | `unverified/mai-shago-webauthn-verifier@1.0.0` | `0af9b3c5b287…` | [CDOMV7VBYHPU4Z4BXFJPMTFY4YCCG67RIG6VHXSSJ2M3O33EUGCKCLEY](https://stellar.expert/explorer/testnet/contract/CDOMV7VBYHPU4Z4BXFJPMTFY4YCCG67RIG6VHXSSJ2M3O33EUGCKCLEY) |
