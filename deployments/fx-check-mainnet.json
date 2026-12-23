@@ -1,0 +1,40 @@
+{
+  "checked_at": "2026-12-23T21:26:18.067Z",
+  "network": "mainnet",
+  "rpc": "https://mainnet.sorobanrpc.com",
+  "contract": "CBKGPWGKSKZF52CFHMTRR23TBWTPMRDIYZ4O2P5VS65BMHYH4DXMCJZC",
+  "assets": [
+    "EUR",
+    "GBP",
+    "CAD",
+    "BRL",
+    "JPY",
+    "CNY",
+    "MXN",
+    "KRW",
+    "TRY",
+    "ARS",
+    "PEN",
+    "VES",
+    "CLP",
+    "CRC",
+    "CDF",
+    "COP",
+    "HKD",
+    "INR",
+    "NGN",
+    "PHP",
+    "RUB",
+    "ZAR",
+    "XAU",
+    "KES"
+  ],
+  "ngn_listed": true,
+  "ngn_lastprice": {
+    "price": "71517981801",
+    "timestamp": 1798061100,
+    "age_seconds": 78
+  },
+  "decimals": 14,
+  "ngn_live": true
+}
