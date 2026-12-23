@@ -133,7 +133,7 @@ Everything in this repo was written during the hackathon, from 14 Dec 2026. Mai 
 
 ## Not done yet
 
-The demo video. Nothing has run on mainnet: every demo runs on Stellar testnet with test USDC, and the naira demo uses Reflector's mainnet NGN price copied onto testnet.
+The demo video.
 
 ## Run the demo yourself
 
