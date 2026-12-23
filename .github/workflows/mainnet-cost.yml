@@ -1,0 +1,30 @@
+name: Mainnet cost check
+
+# Simulates uploading every contract to Stellar mainnet and adds up the fees.
+# Read-only: no account, nothing is sent.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cost:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust from rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Stellar CLI
+        run: |
+          curl -sSL -o stellar.tgz https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz
+          tar xzf stellar.tgz stellar
+          sudo mv stellar /usr/local/bin/stellar
+      - run: stellar contract build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: demo
+        run: npm ci
+      - run: node demo/mainnet-cost.mjs

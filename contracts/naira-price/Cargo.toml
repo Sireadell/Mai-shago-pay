@@ -1,0 +1,18 @@
+[package]
+name = "naira-price"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Naira orders, bills and stock counts for the invoice-credit policy, converted to USDC with the Reflector oracle's live NGN price"
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+invoice-credit = { path = "../invoice-credit" }
+stellar-accounts = { workspace = true }
