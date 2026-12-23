@@ -154,4 +154,4 @@ Needs Rust with the `wasm32v1-none` target and Stellar CLI 30.
 
 ## Warning
 
-Testnet only. These contracts are unaudited; see the [threat model](THREAT_MODEL.md) for what is and isn't covered. Like every `stellar-accounts` policy, the invoice policy trusts the smart account that calls it; the payment book reads the USDC contract's own `transfer` events as proof that money moved.
+These contracts are unaudited; see the [threat model](THREAT_MODEL.md) for what is and isn't covered. Like every `stellar-accounts` policy, the invoice policy trusts the smart account that calls it; the payment book reads the USDC contract's own `transfer` events as proof that money moved.
