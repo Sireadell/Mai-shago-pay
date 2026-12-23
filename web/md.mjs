@@ -25,7 +25,13 @@ export function mdToHtml(md) {
       continue;
     }
     const h = l.match(/^(#{1,4}) (.*)$/);
-    if (h) { out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); i++; continue; }
+    if (h) {
+      // Numbered sections ("## 9. ...") get an id, so other pages can link to them: proof.html#s9.
+      const n = h[2].match(/^(\d+)\. /);
+      out.push(`<h${h[1].length}${n ? ` id="s${n[1]}"` : ''}>${inline(h[2])}</h${h[1].length}>`);
+      i++;
+      continue;
+    }
     if (l.startsWith('|')) {
       const rows = [];
       while (i < lines.length && lines[i].startsWith('|')) rows.push(lines[i++]);

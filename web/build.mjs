@@ -30,5 +30,7 @@ fs.writeFileSync(path.join(OUT, 'threat.html'),
   fs.readFileSync(path.join(HERE, 'proof.template.html'), 'utf8')
     .replace('<title>Mai Shago Pay: proof on Stellar testnet</title>', '<title>Mai Shago Pay: threat model</title>')
     .replace('<!--PROOF-->', mdToHtml(threatMd)));
+const { judgeHtml } = await import('./judge.mjs');
+fs.writeFileSync(path.join(OUT, 'judge.html'), judgeHtml(ROOT));
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 console.log('built', fs.readdirSync(OUT).join(', '));
