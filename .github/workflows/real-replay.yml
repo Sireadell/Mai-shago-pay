@@ -1,0 +1,52 @@
+name: Real restock replay
+
+# Replays the shop's real restocks (samples/real-restocks.json) on Stellar
+# testnet with fake bills mixed in, and saves the result with a link for every
+# payment. Runs by hand from the Actions tab. Set "limit" for a short trial run;
+# only a full run is saved to the repo.
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Replay only the first N restocks (empty for all)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: testnet-demo
+  cancel-in-progress: false
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the demo
+        working-directory: demo
+        run: npm ci
+      - name: Replay the real restocks on testnet
+        env:
+          REPLAY_LIMIT: ${{ inputs.limit }}
+        run: node demo/replay.mjs
+      - name: Save the result in the repo (full runs only)
+        if: ${{ inputs.limit == '' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deployments/real-replay.json
+          git commit -m "testnet: record real restock replay [skip ci]" || exit 0
+          git pull --rebase
+          git push
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-replay
+          path: deployments/real-replay.json
+          if-no-files-found: ignore

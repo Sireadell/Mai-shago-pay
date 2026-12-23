@@ -1,0 +1,990 @@
+{
+ "_note": "REAL DATA, anonymised. The restocks a provision store in Bauchi, Nigeria, recorded in its stock app (Price Keeper) from 29 May to 15 Oct 2026. Supplier names are replaced by S1 to S8 (S8 only appears in rows left out) and the shop's name is left out. Item names, quantities, naira prices and dates are as recorded. Rows the shop's records can't support as a real purchase are kept under left_out with the reason, and are not replayed.",
+ "source": "Price Keeper restock records (supplier price entries marked as purchases), exported 23 Dec 2026",
+ "rate_ngn_per_test_usdc": 1500,
+ "rate_note": "A fixed demo rate to turn naira into test USDC on testnet. It is not a market rate, and no real money moves.",
+ "restocks": [
+  {
+   "n": 1,
+   "date": "2026-05-29",
+   "item": "LACASERA",
+   "qty": 1,
+   "unit": "carton",
+   "price_ngn": 2900,
+   "supplier": "S1",
+   "total_ngn": 2900.0
+  },
+  {
+   "n": 7,
+   "date": "2026-06-01",
+   "item": "INFINITE POWER",
+   "qty": 2,
+   "unit": "carton",
+   "price_ngn": 3800,
+   "supplier": "S1",
+   "total_ngn": 7600.0
+  },
+  {
+   "n": 8,
+   "date": "2026-06-01",
+   "item": "YUGO",
+   "qty": 3,
+   "unit": "carton",
+   "price_ngn": 7150,
+   "supplier": "S3",
+   "total_ngn": 21450.0
+  },
+  {
+   "n": 10,
+   "date": "2026-06-07",
+   "item": "Tiktok",
+   "qty": 3,
+   "unit": "row",
+   "price_ngn": 4400,
+   "supplier": "S5",
+   "total_ngn": 13200.0
+  },
+  {
+   "n": 11,
+   "date": "2026-06-10",
+   "item": "Z and Y black tea",
+   "qty": 1,
+   "unit": "carton",
+   "price_ngn": 18500,
+   "supplier": "S1",
+   "total_ngn": 18500.0
+  },
+  {
+   "n": 12,
+   "date": "2026-06-10",
+   "item": "APPLE BUBBLE GUM BALONA",
+   "qty": 1,
+   "unit": "carton",
+   "price_ngn": 18500,
+   "supplier": "S1",
+   "total_ngn": 18500.0
+  },
+  {
+   "n": 13,
+   "date": "2026-06-13",
+   "item": "JUMBO WAFFERS",
+   "qty": 5,
+   "unit": "carton",
+   "price_ngn": 2500,
+   "supplier": "S5",
+   "total_ngn": 12500.0
+  },
+  {
+   "n": 14,
+   "date": "2026-06-14",
+   "item": "PICNIC",
+   "qty": 5,
+   "unit": "carton",
+   "price_ngn": 2000,
+   "supplier": "S3",
+   "total_ngn": 10000.0
+  },
+  {
+   "n": 15,
+   "date": "2026-06-14",
+   "item": "TOP CAFE",
+   "qty": 3,
+   "unit": "carton",
+   "price_ngn": 20100,
+   "supplier": "S2",
+   "total_ngn": 60300.0
+  },
+  {
+   "n": 16,
+   "date": "2026-06-14",
+   "item": "peak liquid",
+   "qty": 2,
+   "unit": "carton",
+   "price_ngn": 16550,
+   "supplier": "S3",
+   "total_ngn": 33100.0
+  },
+  {
+   "n": 17,
+   "date": "2026-06-14",
+   "item": "PARLE BUTTER COOKIES 30G *48",
+   "qty": 10,
+   "unit": "carton",
+   "price_ngn": 3600,
+   "supplier": "S3",
+   "total_ngn": 36000.0
+  },
+  {
+   "n": 18,
+   "date": "2026-06-14",
+   "item": "GREEN ONTIME/ MOSQUITO",
+   "qty": 2,
+   "unit": "carton",
+   "price_ngn": 15900,
+   "supplier": "S2",
+   "total_ngn": 31800.0
+  },
+  {
+   "n": 19,
+   "date": "2026-06-14",
+   "item": "klin 40g (84pcs)",
+   "qty": 5,
+   "unit": "carton",
+   "price_ngn": 7900,
+   "supplier": "S3",
+   "total_ngn": 39500.0
+  },
+  {
+   "n": 20,
+   "date": "2026-06-14",
+   "item": "BAMA 20ML",
+   "qty": 2,
+   "unit": "carton",
+   "price_ngn": 7450,
+   "supplier": "S3",
+   "total_ngn": 14900.0
+  },
+  {
+   "n": 22,
+   "date": "2026-06-14",
+   "item": "SIMAS",
+   "qty": 1,
+   "unit": "carton",
+   "price_ngn": 52500,
+   "supplier": "S3",
+   "total_ngn": 52500.0
+  },
+  {
+   "n": 23,
+   "date": "2026-06-14",
+   "item": "BANANA BISCUIT",
+   "qty": 25,
+   "unit": "carton",
+   "price_ngn": 2000,
+   "supplier": "S3",
+   "total_ngn": 50000.0
+  },
+  {
+   "n": 24,
+   "date": "2026-06-14",
+   "item": "ENEGRO EGGRICH biscuit",
+   "qty": 10,
+   "unit": "carton",
+   "price_ngn": 2000,
+   "supplier": "S3",
+   "total_ngn": 20000.0
+  },
+  {
+   "n": 25,
+   "date": "2026-06-14",
+   "item": "KREMELA 12G",
+   "qty": 4,
+   "unit": "carton",
+   "price_ngn": 16050,
+   "supplier": "S2",
+   "total_ngn": 64200.0
+  },
+  {
+   "n": 26,
+   "date": "2026-06-14",
+   "item": "sugar",
+   "qty": 1,
+   "unit": "carton",
+   "price_ngn": 67500,
+   "supplier": "S3",
+   "total_ngn": 67500.0
+  },
+  {
+   "n": 27,
+   "date": "2026-06-17",
+   "item": "AJINO",
+   "qty": 1,
+   "unit": "carton",
+   "price_ngn": 13500,
+   "supplier": "S5",
+   "total_ngn": 13500.0
+  },
+  {
+   "n": 28,
+   "date": "2026-06-17",
+   "item": "green arrow",
+   "qty": 2,
+   "unit": "carton",
+   "price_ngn": 15900,
+   "supplier": "S2",
+   "total_ngn": 31800.0
+  },
+  {
+   "n": 29,
+   "date": "2026-06-17",
+   "item": "fab biscuit",
+   "qty": 3,
+   "unit": "carton",
+   "price_ngn": 9050,
+   "supplier": "S3",
+   "total_ngn": 27150.0
+  },
+  {
+   "n": 30,
+   "date": "2026-06-17",
+   "item": "Horse power soap",
+   "qty": 5,
+   "unit": "carton",
+   "price_ngn": 9000,
+   "supplier": "S6",
+   "total_ngn": 45000.0
+  },
+  {
+   "n": 31,
+   "date": "2026-06-17",
+   "item": "Chi jack soap yan 300",
+   "qty": 7,
+   "unit": "carton",
+   "price_ngn": 6000,
+   "supplier": "S6",
+   "total_ngn": 42000.0
+  },
+  {
+   "n": 33,
+   "date": "2026-06-26",
+   "item": "Golden terra by 20",
+   "qty": 2,
+   "unit": "carton",
+   "price_ngn": 22500,
+   "supplier": "S7",
+   "total_ngn": 45000.0
+  },
+  {
+   "n": 37,
+   "date": "2026-06-28",
+   "item": "matches/Ashana",
+   "qty": 1,
+   "unit": "carton",
+   "price_ngn": 18000,
+   "supplier": "S4",
+   "total_ngn": 18000.0
+  },
+  {
+   "n": 43,
+   "date": "2026-06-30",
+   "item": "soletape",
+   "qty": 3,
+   "unit": "row",
+   "price_ngn": 3000,
+   "supplier": "S4",
+   "total_ngn": 9000.0
+  },
+  {
+   "n": 44,
+   "date": "2026-06-30",
+   "item": "BOOK 40l warm",
+   "qty": 8,
+   "unit": "row",
+   "price_ngn": 1687,
+   "supplier": "S4",
+   "total_ngn": 13496.0
+  },
+  {
+   "n": 45,
+   "date": "2026-06-30",
+   "item": "IRS SPAGHETTI",
+   "qty": 50,
+   "unit": "carton",
+   "price_ngn": 11950,
+   "supplier": "S3",
+   "total_ngn": 597500.0
+  },
+  {
+   "n": 46,
+   "date": "2026-06-30",
+   "item": "razor tiger",
+   "qty": 12,
+   "unit": "row",
+   "price_ngn": 5750,
+   "supplier": "S4",
+   "total_ngn": 69000.0
+  },
+  {
+   "n": 47,
+   "date": "2026-06-30",
+   "item": "couscous 500g",
+   "qty": 0.5,
+   "unit": "carton",
+   "price_ngn": 20000,
+   "supplier": "S2",
+   "total_ngn": 10000.0
+  },
+  {
+   "n": 48,
+   "date": "2026-06-30",
+   "item": "matches/Ashana",
+   "qty": 4,
+   "unit": "row",
+   "price_ngn": 17500,
+   "supplier": "S4",
+   "total_ngn": 70000.0
+  },
+  {
+   "n": 49,
+   "date": "2026-06-30",
+   "item": "sugar",
+   "qty": 5,
+   "unit": "carton",
+   "price_ngn": 67100,
+   "supplier": "S3",
+   "total_ngn": 335500.0
+  },
+  {
+   "n": 50,
+   "date": "2026-06-30",
+   "item": "MASKING TAPE",
+   "qty": 5,
+   "unit": "row",
+   "price_ngn": 2000,
+   "supplier": "S4",
+   "total_ngn": 10000.0
+  },
+  {
+   "n": 52,
+   "date": "2026-06-30",
+   "item": "TOP BISCUIT 27G*36",
+   "qty": 10,
+   "unit": "carton",
+   "price_ngn": 3000,
+   "supplier": "S3",
+   "total_ngn": 30000.0
+  },
+  {
+   "n": 53,
+   "date": "2026-07-04",
+   "item": "AJINO",
+   "qty": 2,
+   "unit": "carton",
+   "price_ngn": 15000,
+   "supplier": "S6",
+   "total_ngn": 30000.0
+  },
+  {
+   "n": 58,
+   "date": "2026-07-05",
+   "item": "milo",
+   "qty": 1,
+   "unit": "carton",
+   "price_ngn": 35000,
+   "supplier": "S3",
+   "total_ngn": 35000.0
+  },
+  {
+   "n": 66,
+   "date": "2026-07-09",
+   "item": "VIVA 80G",
+   "qty": 20,
+   "unit": "carton",
+   "price_ngn": 10000,
+   "supplier": "S2",
+   "total_ngn": 200000.0
+  },
+  {
+   "n": 67,
+   "date": "2026-07-09",
+   "item": "PARLE G GOLD 67.5G *24",
+   "qty": 10,
+   "unit": "carton",
+   "price_ngn": 3900,
+   "supplier": "S3",
+   "total_ngn": 39000.0
+  },
+  {
+   "n": 68,
+   "date": "2026-07-09",
+   "item": "viva 800g",
+   "qty": 5,
+   "unit": "carton",
+   "price_ngn": 12550,
+   "supplier": "S3",
+   "total_ngn": 62750.0
+  },
+  {
+   "n": 69,
+   "date": "2026-07-09",
+   "item": "klin 40g (84pcs)",
+   "qty": 10,
+   "unit": "carton",
+   "price_ngn": 8400,
+   "supplier": "S3",
+   "total_ngn": 84000.0
+  },
+  {
+   "n": 70,
+   "date": "2026-07-09",
+   "item": "GREEN ONTIME/ MOSQUITO",
+   "qty": 2,
+   "unit": "carton",
+   "price_ngn": 16800,
+   "supplier": "S2",
+   "total_ngn": 33600.0
+  },
+  {
+   "n": 71,
+   "date": "2026-07-09",
+   "item": "VIVA 170G",
+   "qty": 15,
+   "unit": "carton",
+   "price_ngn": 10200,
+   "supplier": "S3",
+   "total_ngn": 153000.0
+  },
+  {
+   "n": 72,
+   "date": "2026-07-30",
+   "item": "IRS flour 50KG",
+   "qty": 3,
+   "unit": "carton",
+   "price_ngn": 49700,
+   "supplier": "S3",
+   "total_ngn": 149100.0
+  },
+  {
+   "n": 73,
+   "date": "2026-07-30",
+   "item": "sugar",
+   "qty": 4,
+   "unit": "carton",
+   "price_ngn": 66500,
+   "supplier": "S3",
+   "total_ngn": 266000.0
+  },
+  {
+   "n": 74,
+   "date": "2026-07-30",
+   "item": "semo",
+   "qty": 3,
+   "unit": "carton",
+   "price_ngn": 14900,
+   "supplier": "S3",
+   "total_ngn": 44700.0
+  },
+  {
+   "n": 75,
+   "date": "2026-07-31",
+   "item": "HASUE SWEET",
+   "qty": 10,
+   "unit": "carton",
+   "price_ngn": 7600,
+   "supplier": "S2",
+   "total_ngn": 76000.0
+  },
+  {
+   "n": 76,
+   "date": "2026-07-31",
+   "item": "KREMELA 12G",
+   "qty": 5,
+   "unit": "carton",
+   "price_ngn": 16100,
+   "supplier": "S2",
+   "total_ngn": 80500.0
+  },
+  {
+   "n": 77,
+   "date": "2026-08-09",
+   "item": "klin 20g",
+   "qty": 15,
+   "unit": "carton",
+   "price_ngn": 9000,
+   "supplier": "S3",
+   "total_ngn": 135000.0
+  },
+  {
+   "n": 78,
+   "date": "2026-08-09",
+   "item": "peak liquid",
+   "qty": 3,
+   "unit": "carton",
+   "price_ngn": 16750,
+   "supplier": "S3",
+   "total_ngn": 50250.0
+  },
+  {
+   "n": 80,
+   "date": "2026-08-10",
+   "item": "KLAX SOAP YAN N200",
+   "qty": 10,
+   "unit": "carton",
+   "price_ngn": 4100,
+   "supplier": "S6",
+   "total_ngn": 41000.0
+  },
+  {
+   "n": 81,
+   "date": "2026-08-31",
+   "item": "rizoli milk",
+   "qty": 18,
+   "unit": "row",
+   "price_ngn": 628,
+   "supplier": "S4",
+   "total_ngn": 11304.0
+  },
+  {
+   "n": 82,
+   "date": "2026-08-31",
+   "item": "myco 3in1",
+   "qty": 21,
+   "unit": "row",
+   "price_ngn": 556,
+   "supplier": "S4",
+   "total_ngn": 11676.0
+  },
+  {
+   "n": 83,
+   "date": "2026-09-03",
+   "item": "Pamper by 10",
+   "qty": 3,
+   "unit": "carton",
+   "price_ngn": 9350,
+   "supplier": "S2",
+   "total_ngn": 28050.0
+  },
+  {
+   "n": 84,
+   "date": "2026-09-13",
+   "item": "sugar",
+   "qty": 5,
+   "unit": "carton",
+   "price_ngn": 74000,
+   "supplier": "S3",
+   "total_ngn": 370000.0
+  },
+  {
+   "n": 85,
+   "date": "2026-09-13",
+   "item": "IRS SPAGHETTI",
+   "qty": 10,
+   "unit": "carton",
+   "price_ngn": 12500,
+   "supplier": "S3",
+   "total_ngn": 125000.0
+  },
+  {
+   "n": 86,
+   "date": "2026-09-14",
+   "item": "IRS SPAGHETTI",
+   "qty": 5,
+   "unit": "carton",
+   "price_ngn": 12580,
+   "supplier": "S3",
+   "total_ngn": 62900.0
+  },
+  {
+   "n": 87,
+   "date": "2026-09-17",
+   "item": "IRS SPAGHETTI",
+   "qty": 5,
+   "unit": "carton",
+   "price_ngn": 13200,
+   "supplier": "S3",
+   "total_ngn": 66000.0
+  },
+  {
+   "n": 88,
+   "date": "2026-09-23",
+   "item": "klin 40g (84pcs)",
+   "qty": 10,
+   "unit": "carton",
+   "price_ngn": 8350,
+   "supplier": "S3",
+   "total_ngn": 83500.0
+  },
+  {
+   "n": 89,
+   "date": "2026-09-23",
+   "item": "Maggi star",
+   "qty": 3,
+   "unit": "carton",
+   "price_ngn": 31900,
+   "supplier": "S3",
+   "total_ngn": 95700.0
+  },
+  {
+   "n": 90,
+   "date": "2026-09-24",
+   "item": "IRS SPAGHETTI",
+   "qty": 30,
+   "unit": "carton",
+   "price_ngn": 12900,
+   "supplier": "S3",
+   "total_ngn": 387000.0
+  },
+  {
+   "n": 92,
+   "date": "2026-10-15",
+   "item": "MALTINA TIN",
+   "qty": 2,
+   "unit": "carton",
+   "price_ngn": 1250,
+   "supplier": "S3",
+   "total_ngn": 2500.0
+  },
+  {
+   "n": 93,
+   "date": "2026-10-15",
+   "item": "BANANA BISCUIT",
+   "qty": 5,
+   "unit": "carton",
+   "price_ngn": 1970,
+   "supplier": "S3",
+   "total_ngn": 9850.0
+  },
+  {
+   "n": 94,
+   "date": "2026-10-15",
+   "item": "IRS SPAGHETTI",
+   "qty": 20,
+   "unit": "carton",
+   "price_ngn": 13150,
+   "supplier": "S3",
+   "total_ngn": 263000.0
+  },
+  {
+   "n": 95,
+   "date": "2026-10-15",
+   "item": "ENEGRO EGGRICH biscuit",
+   "qty": 5,
+   "unit": "carton",
+   "price_ngn": 1970,
+   "supplier": "S3",
+   "total_ngn": 9850.0
+  }
+ ],
+ "left_out": [
+  {
+   "n": 2,
+   "date": "2026-05-29",
+   "item": "",
+   "qty": 2,
+   "unit": "piece",
+   "price_ngn": 0.2,
+   "supplier": "S1",
+   "total_ngn": 0.4,
+   "left_out": "no item name"
+  },
+  {
+   "n": 3,
+   "date": "2026-05-30",
+   "item": "",
+   "qty": 2,
+   "unit": "piece",
+   "price_ngn": 1,
+   "supplier": "S2",
+   "total_ngn": 2.0,
+   "left_out": "no item name"
+  },
+  {
+   "n": 4,
+   "date": "2026-05-30",
+   "item": "",
+   "qty": 2,
+   "unit": "carton",
+   "price_ngn": 1,
+   "supplier": "S2",
+   "total_ngn": 2.0,
+   "left_out": "no item name"
+  },
+  {
+   "n": 5,
+   "date": "2026-05-30",
+   "item": "",
+   "qty": 2,
+   "unit": "carton",
+   "price_ngn": 1,
+   "supplier": "S2",
+   "total_ngn": 2.0,
+   "left_out": "no item name"
+  },
+  {
+   "n": 6,
+   "date": "2026-05-30",
+   "item": "battery midi",
+   "qty": 25,
+   "unit": "piece",
+   "price_ngn": 34500,
+   "supplier": "S1",
+   "total_ngn": 862500.0,
+   "left_out": "unit unclear: a carton-sized price recorded per piece"
+  },
+  {
+   "n": 9,
+   "date": "2026-06-02",
+   "item": "Ozone",
+   "qty": 0,
+   "unit": "carton",
+   "price_ngn": 23500,
+   "supplier": "S4",
+   "total_ngn": 0.0,
+   "left_out": "price check only: no quantity was added"
+  },
+  {
+   "n": 21,
+   "date": "2026-06-14",
+   "item": "ENEGRO EGGRICH biscuit",
+   "qty": 10,
+   "unit": "carton",
+   "price_ngn": 10,
+   "supplier": "S3",
+   "total_ngn": 100.0,
+   "left_out": "price under 10 naira, a typo"
+  },
+  {
+   "n": 32,
+   "date": "2026-06-23",
+   "item": "HASUE SWEET",
+   "qty": 0,
+   "unit": "carton",
+   "price_ngn": 7700,
+   "supplier": "S2",
+   "total_ngn": 0.0,
+   "left_out": "price check only: no quantity was added"
+  },
+  {
+   "n": 34,
+   "date": "2026-06-27",
+   "item": "IRS SPAGHETTI",
+   "qty": 0,
+   "unit": "carton",
+   "price_ngn": 12100,
+   "supplier": "S3",
+   "total_ngn": 0.0,
+   "left_out": "price check only: no quantity was added"
+  },
+  {
+   "n": 35,
+   "date": "2026-06-27",
+   "item": "INDOMIE SUPER CHICKEN 120G *44",
+   "qty": 0,
+   "unit": "carton",
+   "price_ngn": 14600,
+   "supplier": "S3",
+   "total_ngn": 0.0,
+   "left_out": "price check only: no quantity was added"
+  },
+  {
+   "n": 36,
+   "date": "2026-06-28",
+   "item": "Maggi star",
+   "qty": 0,
+   "unit": "carton",
+   "price_ngn": 32150,
+   "supplier": "S2",
+   "total_ngn": 0.0,
+   "left_out": "price check only: no quantity was added"
+  },
+  {
+   "n": 38,
+   "date": "2026-06-29",
+   "item": "test 6``",
+   "qty": 1,
+   "unit": "row",
+   "price_ngn": 3,
+   "supplier": "S4",
+   "total_ngn": 3.0,
+   "left_out": "test entry"
+  },
+  {
+   "n": 39,
+   "date": "2026-06-29",
+   "item": "test 6``",
+   "qty": 1,
+   "unit": "row",
+   "price_ngn": 2,
+   "supplier": "S4",
+   "total_ngn": 2.0,
+   "left_out": "test entry"
+  },
+  {
+   "n": 40,
+   "date": "2026-06-30",
+   "item": "couscous 500g",
+   "qty": 0,
+   "unit": "carton",
+   "price_ngn": 18900,
+   "supplier": "S3",
+   "total_ngn": 0.0,
+   "left_out": "price check only: no quantity was added"
+  },
+  {
+   "n": 41,
+   "date": "2026-06-30",
+   "item": "GOODTIME DIGESTIVE",
+   "qty": 0,
+   "unit": "carton",
+   "price_ngn": 2000,
+   "supplier": "S3",
+   "total_ngn": 0.0,
+   "left_out": "price check only: no quantity was added"
+  },
+  {
+   "n": 42,
+   "date": "2026-06-30",
+   "item": "Maggi star",
+   "qty": 0,
+   "unit": "carton",
+   "price_ngn": 31900,
+   "supplier": "S2",
+   "total_ngn": 0.0,
+   "left_out": "price check only: no quantity was added"
+  },
+  {
+   "n": 51,
+   "date": "2026-06-30",
+   "item": "",
+   "qty": 2,
+   "unit": "carton",
+   "price_ngn": 6500,
+   "supplier": "S4",
+   "total_ngn": 13000.0,
+   "left_out": "no item name"
+  },
+  {
+   "n": 54,
+   "date": "2026-07-05",
+   "item": "klin 20g",
+   "qty": 0,
+   "unit": "carton",
+   "price_ngn": 8500,
+   "supplier": "S2",
+   "total_ngn": 0.0,
+   "left_out": "price check only: no quantity was added"
+  },
+  {
+   "n": 55,
+   "date": "2026-07-05",
+   "item": "Oki condense milk",
+   "qty": 0,
+   "unit": "carton",
+   "price_ngn": 72500,
+   "supplier": "S1",
+   "total_ngn": 0.0,
+   "left_out": "price check only: no quantity was added"
+  },
+  {
+   "n": 56,
+   "date": "2026-07-05",
+   "item": "IRS flour 50KG",
+   "qty": 0,
+   "unit": "carton",
+   "price_ngn": 50100,
+   "supplier": "S3",
+   "total_ngn": 0.0,
+   "left_out": "price check only: no quantity was added"
+  },
+  {
+   "n": 57,
+   "date": "2026-07-05",
+   "item": "VIVA 80G",
+   "qty": 0,
+   "unit": "carton",
+   "price_ngn": 9300,
+   "supplier": "S2",
+   "total_ngn": 0.0,
+   "left_out": "price check only: no quantity was added"
+  },
+  {
+   "n": 59,
+   "date": "2026-07-05",
+   "item": "RICHSHORT BREAD BISCO MAI KATAKO",
+   "qty": 0,
+   "unit": "carton",
+   "price_ngn": 6350,
+   "supplier": "S1",
+   "total_ngn": 0.0,
+   "left_out": "price check only: no quantity was added"
+  },
+  {
+   "n": 60,
+   "date": "2026-07-05",
+   "item": "chewy chew",
+   "qty": 0,
+   "unit": "piece",
+   "price_ngn": 2100,
+   "supplier": "S8",
+   "total_ngn": 0.0,
+   "left_out": "price check only: no quantity was added"
+  },
+  {
+   "n": 61,
+   "date": "2026-07-05",
+   "item": "checkers 3in1 milk custard",
+   "qty": 0,
+   "unit": "carton",
+   "price_ngn": 15100,
+   "supplier": "S3",
+   "total_ngn": 0.0,
+   "left_out": "price check only: no quantity was added"
+  },
+  {
+   "n": 62,
+   "date": "2026-07-05",
+   "item": "DANGOTE salt *40",
+   "qty": 0,
+   "unit": "carton",
+   "price_ngn": 8300,
+   "supplier": "S2",
+   "total_ngn": 0.0,
+   "left_out": "price check only: no quantity was added"
+  },
+  {
+   "n": 63,
+   "date": "2026-07-05",
+   "item": "ALPENLIEBE SWEET",
+   "qty": 0,
+   "unit": "carton",
+   "price_ngn": 29500,
+   "supplier": "S8",
+   "total_ngn": 0.0,
+   "left_out": "price check only: no quantity was added"
+  },
+  {
+   "n": 64,
+   "date": "2026-07-05",
+   "item": "GO FRESH",
+   "qty": 0,
+   "unit": "carton",
+   "price_ngn": 2800,
+   "supplier": "S1",
+   "total_ngn": 0.0,
+   "left_out": "price check only: no quantity was added"
+  },
+  {
+   "n": 65,
+   "date": "2026-07-05",
+   "item": "CENTRE FRUIT",
+   "qty": 0,
+   "unit": "carton",
+   "price_ngn": 43400,
+   "supplier": "S1",
+   "total_ngn": 0.0,
+   "left_out": "price check only: no quantity was added"
+  },
+  {
+   "n": 79,
+   "date": "2026-08-10",
+   "item": "APPLE BUBBLE GUM BALONA",
+   "qty": 10,
+   "unit": "piece",
+   "price_ngn": 17500,
+   "supplier": "S2",
+   "total_ngn": 175000.0,
+   "left_out": "unit unclear: a carton-sized price recorded per piece"
+  },
+  {
+   "n": 91,
+   "date": "2026-10-07",
+   "item": "GREEN ONTIME/ MOSQUITO",
+   "qty": 21,
+   "unit": "piece",
+   "price_ngn": 16800,
+   "supplier": "S2",
+   "total_ngn": 352800.0,
+   "left_out": "unit unclear: a carton-sized price recorded per piece"
+  }
+ ]
+}
