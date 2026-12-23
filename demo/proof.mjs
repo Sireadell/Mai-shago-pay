@@ -171,15 +171,16 @@ if (reg) {
     '', '| Contract | Registry name | Wasm hash | Live contract named |', '| --- | --- | --- | --- |',
     ...Object.entries(reg.wasm).map(([n, w]) => `| \`${n.replace(/_/g, '-')}\` | \`${w.registry_name}@${reg.version}\` | \`${w.wasm_hash.slice(0, 12)}…\` | ${reg.contracts[n] ? c(reg.contracts[n].contract_id) : '(one per shop)'} |`));
 }
-const mn = load('mainnet.json');
-if (mn) {
-  const pc = (id) => `[${id}](https://stellar.expert/explorer/public/contract/${id})`;
-  md.push('', '## 12. Mainnet: one real naira restock, real USDC', '',
-    `Run of ${mn.ran_at.slice(0, 16).replace('T', ' ')} UTC on Stellar mainnet. ${mn.restock.item} for ₦${mn.restock.naira.toLocaleString('en-NG')}, priced by Reflector's live NGN rate (${mn.reflector.ngn_price} at ${mn.reflector.decimals} decimals, ${mn.reflector.priced_at.slice(0, 16).replace('T', ' ')} UTC), paid **${mn.restock.usdc_paid} USDC**: [payment](${mn.restock.paid_tx}). XLM spent on contract rent and fees: ${mn.xlm_spent}.`,
-    '', '| Contract | Mainnet |', '| --- | --- |',
-    ...Object.entries(mn.contracts).map(([n, v]) => `| \`${n.replace(/_/g, '-')}\` | ${pc(v.contract_id)} |`),
+const nt = load('naira-testnet.json');
+if (nt) {
+  const r = nt.restock, rf = nt.reflector_mainnet;
+  md.push('', "## 12. A naira restock at Reflector's rate", '',
+    `Run of ${nt.ran_at.slice(0, 16).replace('T', ' ')} UTC on testnet. Reflector's fiat oracle lists NGN on mainnet only, so the run read Reflector's live mainnet price (${rf.ngn_price} at ${rf.decimals} decimals, ${rf.priced_at.slice(0, 16).replace('T', ' ')} UTC, about ₦${rf.ngn_per_usd.toLocaleString('en-NG')} per USD) and copied it, with Reflector's timestamp, into the testnet feed ${c(nt.price_feed.id)}. \`naira-price\` ${c(nt.naira_price.id)} (${nt.naira_price.code}) priced restock ${r.n} from the shop's records with it.`,
+    '', `**${r.item}: ₦${r.ordered_ngn.toLocaleString('en-NG')} billed (${r.billed_usdc} test USDC), ₦${r.arrived_ngn.toLocaleString('en-NG')} counted in, [${r.paid_usdc} test USDC paid](${r.paid_tx}).**`,
+    '', '| Trick | Stopped by |', '| --- | --- |',
+    ...nt.tricks.map((f) => `| ${f.story} | ${f.stopped_by} |`),
     '', '| Step | Proof |', '| --- | --- |',
-    ...mn.steps.map((st) => `| ${st.what} | ${st.tx ? `[transaction](${st.tx})` : 'done'} |`));
+    ...nt.steps.map((st) => `| ${st.what} | ${st.tx ? `[transaction](${st.tx})` : 'done'} |`));
 }
 fs.writeFileSync(path.join(ROOT, 'PROOF.md'), md.join('\n'));
 console.log('wrote PROOF.md');

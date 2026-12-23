@@ -334,3 +334,25 @@ Published 2026-12-23 21:57 UTC at version 1.0.0 from commit `ce87352`. New shops
 | `spending-cap` | `unverified/mai-shago-spending-cap@1.0.0` | `08bc79f1f9be…` | [CC6EIYH4LZUVSG4UQCNFG3MX5BSHCQJQ2B6XILUIE7DTDOVYJ7CY7R4J](https://stellar.expert/explorer/testnet/contract/CC6EIYH4LZUVSG4UQCNFG3MX5BSHCQJQ2B6XILUIE7DTDOVYJ7CY7R4J) |
 | `supplier-allowlist` | `unverified/mai-shago-supplier-allowlist@1.0.0` | `61ac52c6bf36…` | [CD35BOBGTSPP5SNVUOS6HTMH5SNRITS5BILPXI6T5VD7MOUNAYY2KLQX](https://stellar.expert/explorer/testnet/contract/CD35BOBGTSPP5SNVUOS6HTMH5SNRITS5BILPXI6T5VD7MOUNAYY2KLQX) |
 | `webauthn-verifier` | `unverified/mai-shago-webauthn-verifier@1.0.0` | `0af9b3c5b287…` | [CDOMV7VBYHPU4Z4BXFJPMTFY4YCCG67RIG6VHXSSJ2M3O33EUGCKCLEY](https://stellar.expert/explorer/testnet/contract/CDOMV7VBYHPU4Z4BXFJPMTFY4YCCG67RIG6VHXSSJ2M3O33EUGCKCLEY) |
+
+## 12. A naira restock at Reflector's rate
+
+Run of 2026-12-23 22:55 UTC on testnet. Reflector's fiat oracle lists NGN on mainnet only, so the run read Reflector's live mainnet price (71504667573 at 14 decimals, 2026-12-23 22:50 UTC, about ₦1,399 per USD) and copied it, with Reflector's timestamp, into the testnet feed [CC4DBU6MV4GA6SDCJDFROEIATA6KQPDGRP7FWI72B4GDIYEH2KYFYN3P](https://stellar.expert/explorer/testnet/contract/CC4DBU6MV4GA6SDCJDFROEIATA6KQPDGRP7FWI72B4GDIYEH2KYFYN3P). `naira-price` [CD2DVPCOHO6FDMZOHFW3WLTJ4IF4P7GXJ3HLGN2U3PBRDVD6QYHSRA6A](https://stellar.expert/explorer/testnet/contract/CD2DVPCOHO6FDMZOHFW3WLTJ4IF4P7GXJ3HLGN2U3PBRDVD6QYHSRA6A) (unverified/mai-shago-naira-price@1.0.0) priced restock 8 from the shop's records with it.
+
+**3 carton YUGO: ₦21,450 billed (15.3377511 test USDC), ₦14,300 counted in, [10.2251674 test USDC paid](https://stellar.expert/explorer/testnet/tx/7ce11786e472fb45869e34f18c2180329c45fe7e7e000ea64031fa73c5c18b66).**
+
+| Trick | Stopped by |
+| --- | --- |
+| pay the full ₦21,450 bill when only ₦14,300 arrived | more than the shop owes for goods that arrived (error 3309) |
+| order in naira while the price is an hour old | price older than 15 minutes (error 3501) |
+
+| Step | Proof |
+| --- | --- |
+| Reflector's mainnet NGN price is copied into the testnet price feed with Reflector's own timestamp (about ₦1399 per USD) | [transaction](https://stellar.expert/explorer/testnet/tx/69dbda066b66b763d661615955227a4f95b4961a4cf81a17a1805ac843da4f9f) |
+| the shop opens and lets its agent pay this supplier, only for counted stock | [transaction](https://stellar.expert/explorer/testnet/tx/b2dee69bdbbcc5cda3ef7417ad491a0b00241760cd4de25c296c907e2a39d567) |
+| the owner orders 3 carton YUGO for ₦21,450 (restock 8 from the shop's records); the order cap is 15.3377511 USDC at today's rate | [transaction](https://stellar.expert/explorer/testnet/tx/3f8845eb046ce9ecdb30b333b46d6dceb064a7c9ab992d68833e0f939f096b63) |
+| the supplier bills ₦21,450, recorded as 15.3377511 USDC (bill #1) | [transaction](https://stellar.expert/explorer/testnet/tx/9315547efa0ac586ffeff2d3034044474ec929434121759998c67144e518d7ba) |
+| only 2 of 3 cartons arrive: Price Keeper counts ₦14,300 in, 10.2251674 USDC at the bill's own rate | [transaction](https://stellar.expert/explorer/testnet/tx/2dc564aa60bd808e6df0774922bec39ad39c0f787b2e826dd96f4618c0e67dbe) |
+| paying the full bill is refused: more than the shop owes for goods that arrived (error 3309) | done |
+| the agent pays 10.2251674 USDC, the naira value of what arrived | [transaction](https://stellar.expert/explorer/testnet/tx/7ce11786e472fb45869e34f18c2180329c45fe7e7e000ea64031fa73c5c18b66) |
+| with the price an hour old, a new naira order is refused (error 3501) | done |

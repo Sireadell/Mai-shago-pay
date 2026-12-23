@@ -42,7 +42,7 @@ Entry for **Stellar Hacks: Full Orbit** (Dec 2026). Work in progress: this READM
 - **Stellar Wallets Kit (Varial, xBull, Lobstr and others)**: a supplier bills an order and sells a bill for early pay from the supplier page, signing in their own wallet. The invoice policy accepts a bill only with the supplier's own signature.
 - **Smart Account Kit**: signs every authorization the shop gives, the agent's payments and the owner's orders, in the demos, the live page and the x402 payer.
 - **x402**: Mai Shago pays a bill-reading service 0.01 USDC a read from the shop's account, under a second rule that can pay only the reader, up to a daily budget.
-- **Reflector**: `naira-price` turns naira orders, bills and stock counts into USDC with Reflector's live NGN price on mainnet, and refuses a price older than 15 minutes.
+- **Reflector**: `naira-price` turns naira orders, bills and stock counts into USDC with Reflector's live NGN price, and refuses a price older than 15 minutes. Reflector lists NGN on mainnet only, so on testnet a small feed (`contracts/test-price-feed`) holds Reflector's mainnet price, copied with Reflector's own timestamp.
 - **Stellar Registry**: every contract's code is published as `unverified/mai-shago-*`; new shops and the early-pay contract are deployed from that published code, and the daily check compares every live contract with it.
 
 ## What's here now
@@ -77,6 +77,7 @@ The `Testnet demo` GitHub Action (`demo/run.mjs`) sets up real shop smart accoun
 9. **Suppliers paid early from Blend:** `demo/early-pay.mjs` (the `Early pay from Blend` GitHub Action) pays three real restocks early with USDC borrowed from Blend v2's testnet pool. One supplier bills and sells its bill from the supplier page with a wallet, through Stellar Wallets Kit. Early pay before the stock is counted, on a bill only the owner confirmed, twice on one bill, and paying the supplier for a bill it sold are all refused.
 10. **Bill reads paid with x402:** `demo/x402-reader.mjs` has Mai Shago pay 0.01 USDC per bill read from the shop's account. The sixth read in a day, the reading budget paying anyone else, and the supplier budget paying the reader are all refused.
 11. **Code in the Stellar Registry:** the `Publish to the Stellar Registry` Action publishes every contract and names the live ones; the demos deploy new shops from that code.
+12. **A naira restock at Reflector's rate:** `demo/naira.mjs` (the `Naira restock priced by Reflector` Action) runs one of the shop's real restocks in naira: 3 cartons of YUGO ordered and billed for ₦21,450, 2 arrive and are counted in at ₦14,300, and the agent pays 10.23 test USDC, the naira value of what arrived at Reflector's live rate. Paying the full bill is refused, and so is a naira order while the price is an hour old.
 
 ## The tricked agent
 
@@ -132,7 +133,7 @@ Everything in this repo was written during the hackathon, from 14 Dec 2026. Mai 
 
 ## Not done yet
 
-The demo video. The one-restock mainnet run (`Mainnet restock` Action) is written and waits on funding. Reflector has a live NGN price on mainnet but not on testnet, so naira bills run only on mainnet; the testnet demos use test USDC.
+The demo video. Nothing has run on mainnet: every demo runs on Stellar testnet with test USDC, and the naira demo uses Reflector's mainnet NGN price copied onto testnet.
 
 ## Run the demo yourself
 
