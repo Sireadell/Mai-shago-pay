@@ -6,6 +6,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import * as S from '@stellar/stellar-sdk';
+// Smart Account Kit (stellar/smart-account-kit) signs every shop authorization
+// that is not a change to the account itself: the agent's payments and the
+// owner's orders, confirmations and refusals.
+import { signAuthEntryWithSigners, Ed25519Signer } from 'smart-account-kit';
 const { rpc, Keypair, TransactionBuilder, Networks, Operation, xdr, Address, Asset, scValToNative, hash } = S;
 const RPC = process.env.RPC_URL || 'https://soroban-testnet.stellar.org';
 const NET = Networks.TESTNET;
@@ -142,6 +146,18 @@ function countNodes(inv) {
   return 1 + inv.subInvocations.reduce((n, s) => n + countNodes(s), 0);
 }
 
+// Calls on the shop account itself that change it (rules, signers, policies).
+// Smart Account Kit refuses these on its general signing path, so they are
+// signed here with the same digest; everything else goes through the kit.
+const WALLET_CHANGES = new Set(['add_context_rule', 'update_context_rule_name', 'update_context_rule_valid_until', 'remove_context_rule', 'add_signer', 'remove_signer', 'add_policy', 'remove_policy', 'upgrade', 'execute']);
+
+// The kit's signer for one of the shop's keys: an Ed25519 key checked by our
+// verifier contract, or a passkey checked by the WebAuthn verifier.
+function kitSigner(signer) {
+  if (signer.passkey) return { signer: { tag: 'External', values: [WV, Buffer.from(signer.raw)] }, signAuthDigest: async (d) => Buffer.from(signer.assert(d).bytes()) };
+  return new Ed25519Signer(signer, VF);
+}
+
 // A call that the shop's smart account must authorize, signed by one of its
 // delegated keys (owner or agent) under the given context rule.
 async function asShop({ relayer, shop, signer, ruleId, contract, fn, args }) {
@@ -157,6 +173,10 @@ async function asShop({ relayer, shop, signer, ruleId, contract, fn, args }) {
     if (!a || Address.fromScAddress(a.address).toString() !== shop) { out.push(e); continue; }
     log(`  shop signs as ${c.type}`);
     const ids = Array(countNodes(e.rootInvocation)).fill(ruleId);
+    if (!(contract === shop && WALLET_CHANGES.has(fn))) {
+      out.push(await signAuthEntryWithSigners(e, [kitSigner(signer)], { networkPassphrase: NET, authDigestScheme: 'preimage-v1', contextRuleIds: ids, expiration: exp }));
+      continue;
+    }
     // The 32 bytes the network hands to the shop's __check_auth.
     const payload = Buffer.from(hash(S.buildAuthorizationEntryPreimage(e, exp, NET).toXdr()));
     const digest = struct({ account: addr(shop), context_rule_ids: vec(ids.map(u32)), signature_payload: xdr.ScVal.scvBytes(payload) });
@@ -193,5 +213,5 @@ export {
   S, rpc, Keypair, Operation, xdr, Address, Asset, scValToNative, server, ROOT, SHOP_WASM,
   IC, AL, SC, VF, WV, USDC, ERRORS, tx, acct, log,
   sym, addr, u32, i128, u64, str, vec, bytes, struct, map, external,
-  fund, retry, submit, build, call, tryCall, stockReceipt, classic, soroban, asShop, why,
+  fund, retry, submit, build, call, tryCall, stockReceipt, classic, soroban, asShop, why, kitSigner, signAuthEntryWithSigners,
 };

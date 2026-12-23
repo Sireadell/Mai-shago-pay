@@ -1,6 +1,9 @@
 // Mai Shago Pay live page. Everything runs in your browser against Stellar testnet.
 // Throwaway testnet keys pay the fees; your passkey is the shop's only owner key.
 import * as S from '@stellar/stellar-sdk';
+// Smart Account Kit signs every shop authorization except changes to the
+// account itself (adding a rule), which its general signing path refuses.
+import { signAuthEntryWithSigners, Ed25519Signer } from 'smart-account-kit';
 import { Buffer } from 'buffer';
 
 const { rpc, Keypair, TransactionBuilder, Networks, Operation, xdr, Address, Asset, scValToNative, hash } = S;
@@ -121,6 +124,13 @@ async function asShop({ who, ruleId, contract, fn, args }) {
     const c = e.credentials; const a = c.address ?? c.addressV2;
     if (!a || Address.fromScAddress(a.address).toString() !== st.shop) { out.push(e); continue; }
     const ids = Array(countNodes(e.rootInvocation)).fill(ruleId);
+    if (!(contract === st.shop && fn === 'add_context_rule')) {
+      const signer = who === 'owner'
+        ? { signer: { tag: 'External', values: [C.webauthn_verifier, Buffer.from(st.passkey.raw)] }, signAuthDigest: async (d) => Buffer.from((await passkeySign(new Uint8Array(d))).bytes()) }
+        : new Ed25519Signer(st.agent, C.ed25519_verifier);
+      out.push(await signAuthEntryWithSigners(e, [signer], { networkPassphrase: NET, authDigestScheme: 'preimage-v1', contextRuleIds: ids, expiration: exp }));
+      continue;
+    }
     const payload = Buffer.from(hash(S.buildAuthorizationEntryPreimage(e, exp, NET).toXDR()));
     const digest = struct({ account: addr(st.shop), context_rule_ids: vec(ids.map(u32)), signature_payload: xdr.ScVal.scvBytes(payload) });
     const h = Buffer.from(hash(Buffer.from(digest.toXDR())));

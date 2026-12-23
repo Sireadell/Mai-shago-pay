@@ -23,7 +23,7 @@ import { ExactStellarScheme as FacilitatorScheme } from '@x402/stellar/exact/fac
 import {
   S, rpc, Keypair, Operation, xdr, Address, Asset, scValToNative, server, ROOT, SHOP_WASM,
   IC, AL, SC, USDC, tx, acct, log, sym, addr, u32, i128, vec, struct, map, external,
-  fund, build, call, classic, soroban, asShop, why,
+  fund, build, call, classic, soroban, asShop, why, kitSigner, signAuthEntryWithSigners,
 } from './lib.mjs';
 import { parseInvoiceText } from '../agent/read-invoice.mjs';
 
@@ -111,17 +111,13 @@ function countNodes(inv) { return 1 + get(inv, 'subInvocations').reduce((n, c) =
 const shopSigner = {
   address: shop,
   signAuthEntry: async () => { throw new Error('the shop signs through authorizeEntry'); },
-  authorizeEntry: async (entry, _signer, validUntil, passphrase) => {
-    const ids = Array(countNodes(get(entry, 'rootInvocation'))).fill(READ);
-    // The 32 bytes the network hands to the shop's __check_auth.
-    const payload = Buffer.from(S.hash(S.buildAuthorizationEntryPreimage(entry, validUntil, passphrase).toXdr()));
-    const digest = struct({ account: addr(shop), context_rule_ids: vec(ids.map(u32)), signature_payload: xdr.ScVal.scvBytes(payload) });
-    const h = crypto.createHash('sha256').update(digest.toXDR()).digest();
-    const sig = struct({ context_rule_ids: vec(ids.map(u32)), signers: map([[external(agent), xdr.ScVal.scvBytes(agent.sign(h))]]) });
-    return S.authorizeEntry(entry, async () => ({ signatureScVal: sig }), validUntil, passphrase);
-  },
+  // Signed with Smart Account Kit: the agent's Ed25519 key, for rule READ only.
+  authorizeEntry: async (entry, _signer, validUntil, passphrase) => signAuthEntryWithSigners(entry, [kitSigner(agent)], {
+    networkPassphrase: passphrase, authDigestScheme: 'preimage-v1',
+    contextRuleIds: Array(countNodes(get(entry, 'rootInvocation'))).fill(READ), expiration: validUntil,
+  }),
 };
-const client = new x402HTTPClient(new x402Client({ spendControls: false }).register('stellar:*', new ClientScheme(shopSigner)));
+const client = new x402HTTPClient(new x402Client().setSpendControls(false).register('stellar:*', new ClientScheme(shopSigner)));
 
 async function readBill(text) {
   const first = await fetch(url, { method: 'POST', body: JSON.stringify({ text }) });
