@@ -36,7 +36,14 @@ jobs:
       - name: Install the demo
         working-directory: demo
         run: npm ci
+      - name: Build the supplier page
+        working-directory: web
+        run: |
+          npm ci --silent
+          npm run build
       - name: Pay suppliers early from Blend on testnet
+        env:
+          WALLET_SITE: ${{ github.workspace }}/_site
         run: node demo/early-pay.mjs
       - name: Save the result in the repo
         run: |

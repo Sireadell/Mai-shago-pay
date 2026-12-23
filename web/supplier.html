@@ -23,6 +23,9 @@
   th { color: var(--muted); font-weight: 600; }
   .Settled { color: var(--ok); } .Pending, .Rejected { color: var(--warn); }
   a { color: var(--accent); } .muted { color: var(--muted); font-size: .9rem; }
+  .wallet { margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .wallet h2 { font-size: 1.1rem; margin: 16px 0 6px; }
+  .row { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px; margin:8px 0; display:grid; gap:6px; }
 </style>
 </head>
 <body>
@@ -36,6 +39,13 @@
     <button>Show record</button>
   </form>
   <div id="out" class="muted">Pick a shop and supplier.</div>
+  <section class="wallet">
+    <h2>Are you the supplier?</h2>
+    <p class="muted">Connect your own Stellar wallet to bill an open order or get paid now for goods the shop has counted in. Your wallet signs; this page never sees your keys.</p>
+    <button id="connect" type="button">Connect wallet</button> <span id="wst" class="muted"></span>
+    <div id="wact"></div>
+    <p id="wout" class="muted"></p>
+  </section>
   <p class="muted"><a href="./">Try the shop with your own passkey</a></p>
 </main>
 <script type="module" src="./supplier.js"></script>

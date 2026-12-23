@@ -16,7 +16,7 @@ await build({
   inject: [path.join(HERE, 'buffer-shim.mjs')],
 });
 for (const f of ['index.html', 'supplier.html']) fs.copyFileSync(path.join(HERE, f), path.join(OUT, f));
-for (const f of ['testnet.json', 'shop_account.wasm', 'testnet-demo.json']) {
+for (const f of ['testnet.json', 'shop_account.wasm', 'testnet-demo.json', 'early-pay.json']) {
   const src = path.join(ROOT, 'deployments', f);
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(OUT, f));
 }

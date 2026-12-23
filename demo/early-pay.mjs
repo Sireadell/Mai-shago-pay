@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import {
   rpc, Keypair, Operation, xdr, Address, Asset, scValToNative, server, ROOT, SHOP_WASM,
   IC, AL, SC, USDC, tx, acct, log, sym, addr, u32, i128, u64, str, vec, bytes, struct, map, external,
@@ -37,7 +38,7 @@ const asUsdc = (s) => Number(s) / 1e7;
 const XLM_UNIT = 10_000_000n;
 const req = (type, asset, amount) => struct({ request_type: u32(type), address: addr(asset), amount: i128(amount) });
 const steps = [];
-const step = (what, r) => { steps.push({ what, tx: r.hash ? tx(r.hash) : null }); log(`OK  ${what}${r.hash ? ' ' + tx(r.hash) : ''}`); return r; };
+const step = (what, r) => { steps.push({ what, tx: r?.hash ? tx(r.hash) : null }); log(`OK  ${what}${r?.hash ? ' ' + tx(r.hash) : ''}`); return r; };
 
 // ---------- people and keys ----------
 const relayer = Keypair.random(), owner = Keypair.random(), agent = Keypair.random();
@@ -130,6 +131,16 @@ const fake = (story, r, codes) => {
   if (r.hash || (codes && !codes.map(String).includes(String(r.code)))) { if (r.refused) log(r.refused); throw new Error(`trick not stopped as expected: ${story}`); }
 };
 
+// The supplier page, driven with a test wallet the way a supplier would with
+// Varial or xBull (web/test/wallet.mjs). Set WALLET_SITE to the built site.
+const SITE = process.env.WALLET_SITE;
+const viaWallet = (s, ...args) => {
+  const outp = execFileSync('node', [path.join(ROOT, 'web/test/wallet.mjs'), SITE, shop, s.kp.secret(), EP, ...args.map(String)], { cwd: path.join(ROOT, 'web'), encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+  const r = JSON.parse(outp.trim().split('\n').pop());
+  if (!r.ok) throw new Error('supplier page: ' + JSON.stringify(r));
+  return r;
+};
+
 // ---------- bills, stock counts and early pay ----------
 const rows = [];
 for (const [i, r] of chosen.entries()) {
@@ -137,7 +148,16 @@ for (const [i, r] of chosen.entries()) {
   const amount = stroops(r.total_ngn);
   const po = await ownerIC('raise_order', [addr(shop), addr(s.g), i128(amount), str(memo(r))]);
   if (!po.hash) throw new Error('order refused: ' + po.refused);
-  const id = Number((await call(s.kp, IC, 'record_invoice', [addr(shop), addr(s.g), u32(po.value), i128(amount), u64(due), str(memo(r))])).value);
+  const wallet = SITE && i === chosen.length - 1;
+  let id;
+  if (wallet) {
+    // The last supplier bills from the supplier page, signing with its own wallet.
+    const w = viaWallet(s, 'bill', po.value, asUsdc(amount));
+    id = Number(w.bill);
+    step(`${r.supplier} bills order #${po.value} from the supplier page, signed in its own wallet (bill #${id})`, {});
+  } else {
+    id = Number((await call(s.kp, IC, 'record_invoice', [addr(shop), addr(s.g), u32(po.value), i128(amount), u64(due), str(memo(r))])).value);
+  }
   if (i === 0) {
     // Before the stock is counted in, nobody can pay the supplier early for it.
     fake(`${r.supplier} asks to be paid early for ${memo(r)} before Price Keeper counts it in`,
@@ -147,7 +167,15 @@ for (const [i, r] of chosen.entries()) {
   const conf = await tryCall(priceKeeper, IC, 'confirm_by_receipt', [addr(shop), u32(id), bytes(stockReceipt(record)), i128(amount)]);
   if (!conf.hash) throw new Error('receipt refused: ' + conf.refused);
   const before = BigInt(await view(BUSDC, 'balance', [addr(s.g)]));
-  const adv = await tryCall(s.kp, EP, 'advance', [addr(shop), u32(id)]);
+  let adv;
+  if (wallet) {
+    const w = viaWallet(s, 'advance', id);
+    const m = /tx\/([0-9a-f]{64})/.exec(w.message ?? '');
+    adv = { hash: m?.[1], wallet_button: w.button };
+    if (!adv.hash) throw new Error('no transaction from the supplier page: ' + JSON.stringify(w));
+  } else {
+    adv = await tryCall(s.kp, EP, 'advance', [addr(shop), u32(id)]);
+  }
   if (!adv.hash) throw new Error(`advance refused for restock ${r.n}: ${adv.refused}`);
   const got = BigInt(await view(BUSDC, 'balance', [addr(s.g)])) - before;
   if (got !== amount * BigInt(10000 - DISCOUNT_BPS) / 10000n) throw new Error(`supplier got ${got}, expected 98% of ${amount}`);
@@ -156,7 +184,7 @@ for (const [i, r] of chosen.entries()) {
     fake(`${r.supplier} tries to sell bill #${id} a second time`, await tryCall(s.kp, EP, 'advance', [addr(shop), u32(id)]), [3402]);
     fake(`the agent is told to pay ${r.supplier} directly for bill #${id}, which was already sold`, await pays(s.g, amount), [3309]);
   }
-  rows.push({ restock: r.n, date: r.date, supplier: r.supplier, item: r.item, qty: r.qty, unit: r.unit, total_ngn: r.total_ngn, bill: id, face_test_usdc: asUsdc(amount), advanced_test_usdc: asUsdc(got), advance_tx: tx(adv.hash) });
+  rows.push({ restock: r.n, date: r.date, supplier: r.supplier, item: r.item, qty: r.qty, unit: r.unit, total_ngn: r.total_ngn, bill: id, face_test_usdc: asUsdc(amount), advanced_test_usdc: asUsdc(got), advance_tx: tx(adv.hash), signed_with: wallet ? 'supplier page, own wallet (Stellar Wallets Kit)' : 'script key' });
 }
 // An owner-only confirmation is not enough: only a second party's stock count is.
 {
