@@ -1,11 +1,11 @@
 name: Naira price feed check
 
-# Read-only check of Reflector's fiat oracle on testnet for a live NGN price.
+# Read-only check of Reflector's fiat oracle on testnet and mainnet for a live NGN price.
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["demo/fx-check.mjs", ".github/workflows/fx-check.yml"]
+    paths: ["demo/fx-check.mjs", "demo/fx-check-mainnet.mjs", ".github/workflows/fx-check.yml"]
 
 permissions:
   contents: write
@@ -24,10 +24,13 @@ jobs:
       - name: Check
         working-directory: demo
         run: node fx-check.mjs
+      - name: Check mainnet
+        working-directory: demo
+        run: node fx-check-mainnet.mjs
       - name: Save result
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add deployments/fx-check.json
+          git add deployments/fx-check.json deployments/fx-check-mainnet.json
           git commit -m "Naira price feed check [skip ci]" || exit 0
           git pull --rebase origin main && git push
