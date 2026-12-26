@@ -1,0 +1,42 @@
+name: Weaker guards compared
+
+# Runs the same real restocks and 12 fake bills against a spending cap only,
+# and a cap plus approved suppliers, to compare with Mai Shago Pay's guard.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: guard-compare
+  cancel-in-progress: false
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the demo
+        working-directory: demo
+        run: npm ci
+      - name: Run the weaker guards on testnet
+        run: node demo/compare.mjs
+      - name: Save the result in the repo 
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deployments/guard-compare.json
+          git commit -m "testnet: record weaker-guard comparison [skip ci]" || exit 0
+          git pull --rebase
+          git push
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guard-compare
+          path: deployments/guard-compare.json
+          if-no-files-found: ignore
