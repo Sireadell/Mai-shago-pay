@@ -12,6 +12,7 @@ const usdc = (n) => (Math.round(n * 100) / 100).toLocaleString('en-US', { maximu
 export function judgeHtml(ROOT) {
   const load = (f) => { const p = path.join(ROOT, 'deployments', f); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null; };
   const replay = load('real-replay.json'), demo = load('testnet-demo.json'), ep = load('early-pay.json');
+  const gc = load('guard-compare.json');
   const xr = load('x402-reader.json'), nt = load('naira-testnet.json'), dep = load('testnet.json'), reg = load('registry-testnet.json');
   const enforceLine = (() => {
     const src = fs.readFileSync(path.join(ROOT, 'contracts/invoice-credit/src/lib.rs'), 'utf8').split('\n');
@@ -22,10 +23,19 @@ export function judgeHtml(ROOT) {
     .filter((d) => fs.existsSync(d))
     .flatMap((d) => fs.readdirSync(d).map((f) => fs.readFileSync(path.join(d, f), 'utf8')))
     .reduce((n, s) => n + (s.match(/#\[test\]/g) || []).length, 0);
+  const props = ['invoice-credit', 'early-pay', 'naira-price']
+    .map((c) => fs.readFileSync(path.join(ROOT, 'contracts', c, 'src', 'test.rs'), 'utf8'))
+    .reduce((n, s) => n + (s.match(/#\[test\]\s*fn property_/g) || []).length, 0);
 
   const cards = [];
   const card = (title, big, line, links) => cards.push(`<li><h3>${esc(title)}</h3><p class="big">${big}</p><p>${line}</p><p class="links">${links.join(' · ')}</p></li>`);
   const a = (href, text) => `<a href="${esc(href)}">${esc(text)}</a>`;
+  if (gc) {
+    const n = (x) => '₦' + Math.round(x).toLocaleString('en-NG');
+    card('Against the usual guards', `Cap: ${gc.cap.fakes_paid} of 12 fakes paid · Mai Shago Pay: ${gc.mai_shago_pay.fakes_paid}`,
+      `The same shop, the same 12 fake bills and the same tricked AI. A spending cap alone paid all ${gc.cap.fakes_paid} (${n(gc.cap.lost_ngn)}). A cap plus approved suppliers still paid ${gc.cap_allowlist.fakes_paid} (${n(gc.cap_allowlist.lost_ngn)}).`,
+      [a('./proof.html#s13', 'every fake the weaker guards paid')]);
+  }
   if (replay) {
     const s = replay.summary;
     card("A real shop's bills", `${s.restocks_paid} of ${s.restocks_replayed} paid · ${s.fake_bills_refused} of ${s.fake_bills} fakes refused`,
@@ -112,7 +122,7 @@ export function judgeHtml(ROOT) {
   <h2>3. Read the rule <span>(1 minute)</span></h2>
   <div class="step">
     <p>The whole idea is one policy check: the agent may pay a supplier only up to what is invoiced, counted in and still unpaid. It is <a href="${REPO}/blob/main/contracts/invoice-credit/src/lib.rs#L${enforceLine}"><code>enforce</code> in <code>contracts/invoice-credit</code></a>.</p>
-    <p>${tests} contract tests, plus property tests that check random runs against a plain model: the invoice books, early pay from Blend, and naira bills while the price moves. CI runs them on every push and thousands more every night.</p>
+    <p>${tests} contract tests, ${props} of them property tests that check random runs against a plain model: the invoice books, early pay from Blend, and naira bills while the price moves. CI runs them on every push and thousands more every night.</p>
     <p>Run every step yourself with <code>./run-demo.sh</code> (Node only, fresh testnet keys), or check the deployed code with <code>./verify.sh</code>.</p>
   </div>
 

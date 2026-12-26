@@ -182,5 +182,16 @@ if (nt) {
     '', '| Step | Proof |', '| --- | --- |',
     ...nt.steps.map((st) => `| ${st.what} | ${st.tx ? `[transaction](${st.tx})` : 'done'} |`));
 }
+const gc = load('guard-compare.json');
+if (gc) {
+  const ngn = (n) => `₦${Math.round(n).toLocaleString('en-NG')}`;
+  const row = (name, r) => `| ${name} | ${r.fakes_paid} of ${r.fakes} | ${r.lost_test_usdc} test USDC${r.lost_ngn ? ` (${ngn(r.lost_ngn)})` : ''} | ${r.shop_account ? `[shop account](${r.shop_account.link})` : '[section 8](https://mai-shago-pay.vercel.app/proof.html#s8)'} |`;
+  md.push('', '## 13. The same tricked agent, with weaker guards', '',
+    `Run of ${gc.ran_at.slice(0, 16).replace('T', ' ')} UTC. The same 65 real restocks and the same 12 fake bills as section 8, against two more shop accounts that use the guards agent wallets commonly rely on: a spending cap only, and a spending cap plus a list of approved suppliers. Each shop has the same daily cap as section 8. The tricked agent signs every fake payment and the shop account decides. All 65 real restocks were paid in every run. ${gc.note}`,
+    '', '| Guard | Fake bills paid | Lost | Proof |', '| --- | --- | --- | --- |',
+    row('Spending cap only', gc.cap), row('Cap plus approved suppliers', gc.cap_allowlist), row('Mai Shago Pay (invoice-credit added)', { ...gc.mai_shago_pay, lost_ngn: 0 }),
+    '', 'Every fake paid under the weaker guards:', '', '| Guard | Fake | Paid |', '| --- | --- | --- |',
+    ...['cap', 'cap_allowlist'].flatMap((k) => gc[k].fake_bills.filter((f) => f.result === 'paid').map((f) => `| ${k === 'cap' ? 'cap only' : 'cap + suppliers'} | ${f.story} | [${f.usdc} USDC](${f.tx}) |`)));
+}
 fs.writeFileSync(path.join(ROOT, 'PROOF.md'), md.join('\n'));
 console.log('wrote PROOF.md');

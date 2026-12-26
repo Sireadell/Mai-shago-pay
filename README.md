@@ -2,6 +2,8 @@
 
 **An AI can pay your suppliers, but only for goods that actually arrived.**
 
+Same shop, same 12 fake bills, same tricked AI: **a spending cap paid all 12 (₦861,570), a cap plus approved suppliers paid 10 (₦778,575), Mai Shago Pay paid 0** ([section 13 of the proof](https://mai-shago-pay.vercel.app/proof.html#s13)).
+
 AI agents are starting to pay bills, and a fake or tampered invoice can trick one into paying the wrong person. The usual guard, a spending cap, still lets an agent pay for stock that never came. Mai Shago Pay puts the accounts-payable three-way match inside the shop's own Stellar smart account. The owner raises a purchase order, the supplier invoices against it on-chain, and when the stock arrives the shop confirms how much was actually received. Mai Shago, an AI shopkeeper, can then pay that supplier in USDC, but only the lowest of what was ordered, invoiced and received, oldest invoice first. Any other payment fails on-chain, even if the agent is tricked. No server is trusted.
 
 ## Judge it in 3 minutes
@@ -39,7 +41,7 @@ Entry for **Stellar Hacks: Full Orbit** (Dec 2026). Work in progress: this READM
 - **Muxed addresses**: each invoice can get its own payment address (supplier plus invoice number), so a payment can target one invoice only.
 - **Soroban events**: orders, invoices, confirmations and payments are all public events a lender or auditor can follow.
 - **Blend v2.1**: early pay borrows USDC from a Blend pool against a financier's XLM collateral and repays it when the shop pays. Without Blend there is no money to pay a supplier early.
-- **Stellar Wallets Kit (Varial, xBull, Lobstr and others)**: a supplier bills an order and sells a bill for early pay from the supplier page, signing in their own wallet. The invoice policy accepts a bill only with the supplier's own signature.
+- **Stellar Wallets Kit (Varial, xBull, Lobstr and others)**: a supplier bills an order and sells a bill for early pay from the supplier page, signing in their own wallet. The invoice policy accepts a bill only with the supplier's own signature. The recorded run signs through Wallets Kit with a stand-in wallet module that holds a test key; it hasn't been recorded with a browser wallet extension.
 - **Smart Account Kit**: signs every authorization the shop gives, the agent's payments and the owner's orders, in the demos, the live page and the x402 payer.
 - **x402**: Mai Shago pays a bill-reading service 0.01 USDC a read from the shop's account, under a second rule that can pay only the reader, up to a daily budget.
 - **Reflector**: `naira-price` turns naira orders, bills and stock counts into USDC with Reflector's live NGN price, and refuses a price older than 15 minutes. Reflector lists NGN on mainnet only, so on testnet a small feed (`contracts/test-price-feed`) holds Reflector's mainnet price, copied with Reflector's own timestamp.
@@ -78,6 +80,7 @@ The `Testnet demo` GitHub Action (`demo/run.mjs`) sets up real shop smart accoun
 10. **Bill reads paid with x402:** `demo/x402-reader.mjs` has Mai Shago pay 0.01 USDC per bill read from the shop's account. The sixth read in a day, the reading budget paying anyone else, and the supplier budget paying the reader are all refused.
 11. **Code in the Stellar Registry:** the `Publish to the Stellar Registry` Action publishes every contract and names the live ones; the demos deploy new shops from that code.
 12. **A naira restock at Reflector's rate:** `demo/naira.mjs` (the `Naira restock priced by Reflector` Action) runs one of the shop's real restocks in naira: 3 cartons of YUGO ordered and billed for ₦21,450, 2 arrive and are counted in at ₦14,300, and the agent pays 10.23 test USDC, the naira value of what arrived at Reflector's live rate. Paying the full bill is refused, and so is a naira order while the price is an hour old.
+13. **The same tricked agent, with weaker guards:** `demo/compare.mjs` (the `Weaker guards compared` GitHub Action) runs the same 65 restocks and 12 fake bills against a shop with only a spending cap, and one with a cap plus approved suppliers. The cap alone paid all 12 fakes, ₦861,570 at the replay's rate; the cap plus approved suppliers paid 10, refusing only the two "new bank account" fakes.
 
 ## The tricked agent
 
@@ -101,11 +104,21 @@ Then the same agent pays the 40 USDC of beans that really arrived. The attacker 
 
 ## Tests
 
-- Contract unit tests in every contract (`cargo test`), including a property test that checks the invoice books against a plain model after every step.
-- `Long randomized run`: 4,000 random runs of 200 steps each (bills, confirmations, rejections, payments, write-offs, time passing) on every change to the invoice contract and nightly.
+- Contract tests in every contract (`cargo test`), 94 in all. Three are property tests that check random runs against a plain model after every step: the invoice books, early pay from Blend, and naira bills while the price moves and stalls.
+- `Long randomized run`: 4,000 random runs of 200 steps each on the invoice contract (bills, confirmations, rejections, payments, write-offs, time passing), plus 500 each on early pay and naira pricing, on every change to those contracts and nightly.
 - `agent/`: tests for the bill reader and payment proposals (`npm test`).
 - `Live page`: the browser flow end to end with a virtual passkey.
 - `Stranger run`: `./run-demo.sh` on a clean machine.
+
+## The four judging questions
+
+**Working product (does it build, run and do what this README says?)** Every claim here has a transaction on Stellar testnet, collected on the [judge page](https://mai-shago-pay.vercel.app/judge.html) and the [proof page](https://mai-shago-pay.vercel.app/proof.html). `./run-demo.sh` runs every step and attack again with fresh keys and needs only Node. `./verify.sh` and a daily GitHub Action check that the code on testnet is the code in this repo. The [live page](https://mai-shago-pay.vercel.app) runs the whole flow in a browser with your own passkey.
+
+**Innovation (new for Stellar, or a real twist?)** Spending caps and approved-supplier lists stop an agent from overspending or paying a stranger. They don't stop it paying an approved supplier for stock that never came. Mai Shago Pay moves the accountant's three-way match into the smart account's own authorization, so the network refuses any payment above what was ordered, billed and counted in. The same check makes each counted-in bill something a lender can fund: early pay from Blend is paid only against bills the stock app confirmed, and the shop's rules then pay the lender, never the supplier.
+
+**Market fit (who is it for, and would they use it?)** Small shops that buy stock on credit: 31.6% of Nigerian firms pay for stock with supplier or customer credit. The shop in the replay is a real provision store in Bauchi, and its 65 restocks from 7 suppliers ran through the full flow. Naira bills are priced at Reflector's rate, and suppliers can be paid early instead of waiting on credit. Not yet: other shops or the suppliers themselves using it.
+
+**Code quality (would another developer trust it and build on it?)** Nine small contracts, each with its own tests (94 in all, 3 of them property tests against a plain model), CI on every push and thousands of random runs nightly. Eight of them are published by name in the Stellar Registry (all but the testnet price feed), and new shops are deployed from that published code. The [threat model](THREAT_MODEL.md) says what is and isn't covered.
 
 ## How this compares
 

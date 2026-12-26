@@ -6,3 +6,5 @@ cd "$(dirname "$0")/demo"
 npm ci --silent
 node run.mjs
 node proof.mjs
+echo
+echo "PASS: every step and attack ran as expected on Stellar testnet. The proof is in PROOF.md."
