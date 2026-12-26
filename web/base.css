@@ -1,0 +1,19 @@
+:root{--bg:#f1f0ec;--card:#fff;--ink:#101312;--lime:#c9f45b;--mute:#5d635f;--line:#e2e1dc;--red:#c53a22;--coral:#ff6a4d;--ok:#2f6b12}
+*{box-sizing:border-box}
+body{margin:0;padding:18px 18px 40px;font:16px/1.55 Manrope,'Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap,main{max-width:1160px;margin:0 auto}
+a{color:var(--ink);text-underline-offset:3px}
+code{font-size:.85em;word-break:break-all}
+.top{max-width:1160px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center;background:var(--card);border-radius:18px;padding:16px 24px}
+.top .brand{font-weight:800;font-size:18px;text-decoration:none}
+.top nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;font-weight:600}
+.top nav a{text-decoration:none}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.08;letter-spacing:-.03em;margin:44px 0 12px}
+h2{font-size:22px;letter-spacing:-.02em;line-height:1.25;margin:0 0 8px}
+.lead{color:var(--mute);font-size:18px;max-width:64ch;margin:0 0 26px}
+.btn,button{display:inline-block;font:800 14px/1.2 Manrope,'Segoe UI',system-ui,sans-serif;padding:13px 20px;border-radius:12px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;text-decoration:none;cursor:pointer}
+.btn.line{background:none;color:var(--ink)}
+button:disabled{background:none;border-color:var(--line);color:var(--mute);cursor:default}
+.c{background:var(--card);border-radius:26px;padding:28px}
+.small,.muted{color:var(--mute);font-size:14px}
+footer{color:var(--mute);font-size:13px;margin:34px 0 0}

@@ -80,30 +80,28 @@ export function judgeHtml(ROOT) {
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mai Shago Pay in 3 minutes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
 <style>
-  :root { --ink:#1b1f23; --muted:#5b6470; --line:#dfe3e8; --ok:#137333; --accent:#0b57d0; --bg:#fbfbf8; }
-  * { box-sizing: border-box; }
-  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
-  main { max-width: 820px; margin: 0 auto; padding: 32px 20px 64px; }
-  h1 { font-size: 1.6rem; margin: 0 0 4px; }
-  h2 { font-size: 1.1rem; margin: 28px 0 10px; }
-  h2 span { color: var(--muted); font-weight: 400; }
-  .lead { color: var(--muted); margin: 0 0 8px; }
-  ul.cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-  ul.cards li { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: #fff; }
-  ul.cards h3 { font-size: .9rem; color: var(--muted); margin: 0 0 4px; font-weight: 600; }
-  .big { font-size: 1.05rem; font-weight: 700; color: var(--ok); margin: 0 0 6px; }
-  ul.cards p { margin: 0 0 6px; font-size: .92rem; }
-  .links { font-size: .88rem; }
-  .step { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: #fff; }
-  .step p { margin: 0 0 6px; }
-  a { color: var(--accent); }
-  code { font-size: .88em; }
-  .btn { display: inline-block; padding: 8px 16px; border-radius: 8px; background: var(--accent); color: #fff; text-decoration: none; }
-  footer { margin-top: 28px; font-size: .85rem; color: var(--muted); }
+/*BASE*/
+  h2{margin:40px 0 14px}
+  h2 span{color:var(--mute);font-weight:400}
+  ul.cards{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+  ul.cards li{background:var(--card);border-radius:24px;padding:24px}
+  ul.cards li:first-child{background:var(--ink);color:#fff;grid-column:1/-1}
+  ul.cards li:first-child a{color:var(--lime)}
+  ul.cards li:first-child h3{color:#a9b0ac}
+  ul.cards li:first-child .big{color:var(--lime);font-size:clamp(26px,3.6vw,40px)}
+  ul.cards li:nth-child(2){background:var(--lime)}
+  ul.cards li:nth-child(2) h3{color:var(--ink)}
+  ul.cards h3{font-size:14px;color:var(--mute);margin:0 0 8px}
+  .big{font-size:23px;line-height:1.2;font-weight:800;letter-spacing:-.02em;margin:0 0 10px}
+  ul.cards p{margin-top:0;font-size:14px}
+  .step{background:var(--card);border-radius:24px;padding:24px}
+  .step p{margin:0 0 10px}
 </style>
 </head>
 <body>
+<header class="top"><a class="brand" href="./">Mai Shago Pay</a><nav><a href="./">Try it</a><a href="./judge.html">Judge in 3 minutes</a><a href="./proof.html">Proof</a><a href="./supplier.html">Suppliers</a><a href="./threat.html">Threat model</a><a href="https://github.com/Sireadell/Mai-shago-pay">Code</a></nav></header>
 <main>
   <h1>Mai Shago Pay in 3 minutes</h1>
   <p class="lead">An AI can pay your suppliers, but only for goods that actually arrived. The shop's own Stellar smart account enforces it, so a tricked AI still can't overpay. Everything below ran on Stellar testnet, and every number links to its transactions.</p>

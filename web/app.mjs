@@ -250,7 +250,7 @@ async function step5() {
 // ---------- start ----------
 (async () => {
   const ok = window.isSecureContext && window.PublicKeyCredential;
-  $('env').textContent = ok ? 'Your browser supports passkeys. Everything below runs on Stellar testnet.' : 'This browser cannot make passkeys. Try Chrome, Safari or Edge on a phone or laptop.';
+  $('env').textContent = ok ? 'Your browser supports passkeys.' : 'This browser cannot make passkeys. Try Chrome, Safari or Edge on a phone or laptop.';
   if (!ok) return;
   try { C = Object.fromEntries(Object.entries((await (await fetch('./testnet.json')).json()).contracts).map(([k, v]) => [k, v.contract_id])); }
   catch { $('env').textContent = 'Could not load the contract list. Reload the page.'; return; }

@@ -5,46 +5,95 @@
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mai Shago Pay: try it with your own passkey</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
 <style>
-  :root { --ink:#1b1f23; --muted:#5b6470; --line:#dfe3e8; --ok:#137333; --no:#b3261e; --accent:#0b57d0; --bg:#fbfbf8; }
-  * { box-sizing: border-box; }
-  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
-  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
-  h1 { font-size: 1.6rem; margin: 0 0 4px; }
-  .lead { color: var(--muted); margin: 0 0 24px; }
-  .note { font-size: .9rem; color: var(--muted); border-left: 3px solid var(--line); padding: 4px 12px; margin: 0 0 24px; }
-  ol.steps { list-style: none; padding: 0; margin: 0; counter-reset: s; }
-  ol.steps > li { counter-increment: s; border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 0 0 12px; background: #fff; }
-  ol.steps > li h2 { font-size: 1.05rem; margin: 0 0 6px; }
-  ol.steps > li h2::before { content: counter(s) ". "; color: var(--muted); }
-  ol.steps > li p { margin: 0 0 10px; color: var(--muted); }
-  button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
-  button:disabled { background: #fff; color: var(--muted); border-color: var(--line); cursor: default; }
-  .out { margin-top: 10px; font-size: .92rem; }
-  .row { padding: 4px 0; border-top: 1px dashed var(--line); }
-  .row:first-child { border-top: 0; }
-  .ok { color: var(--ok); font-weight: 600; }
-  .no { color: var(--no); font-weight: 600; }
-  .busy { color: var(--muted); }
-  a { color: var(--accent); }
-  code { font-size: .85em; word-break: break-all; }
-  footer { margin-top: 32px; font-size: .85rem; color: var(--muted); }
+/*BASE*/
+.hero{text-align:center;padding:30px 0 38px}
+.hero h1{font-size:clamp(40px,6.4vw,76px);line-height:1.04;max-width:15ch;margin:30px auto 18px}
+.hero h1 span{background:linear-gradient(transparent 64%,var(--lime) 64%)}
+.hero .lead{margin:0 auto 26px;max-width:56ch}
+.hero .btn{margin:0 4px 8px}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.a{grid-column:span 7}.b{grid-column:span 5}.f{grid-column:span 12}
+.dark{background:var(--ink);color:#fff}.dark .small{color:#a9b0ac;margin:0}
+.limebg{background:var(--lime)}
+.kv{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #2b302e;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--lime);margin:18px 0 4px}
+.pay{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:14px}
+.pay b{font-size:72px;line-height:1;letter-spacing:-.04em;color:var(--lime)}
+.ref{color:var(--coral);font-weight:800}
+.huge{font-size:clamp(84px,11vw,128px);font-weight:800;line-height:1;letter-spacing:-.05em;margin:22px 0 4px}
+.bar{display:grid;grid-template-columns:210px 1fr 90px;gap:14px;align-items:center;margin-top:14px;font-size:14px;font-weight:600}
+.bar i{display:block;height:34px;border-radius:9px;background:var(--coral);min-width:8px}
+.bar.us i{background:var(--lime);width:8px}
+.bar span:last-child{text-align:right}
+#try{margin-top:56px}
+.note{color:var(--mute);font-size:14px;margin:0 0 18px}
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s;display:grid;gap:12px}
+ol.steps>li{counter-increment:s;background:var(--card);border-radius:22px;padding:24px 26px 24px 86px;position:relative}
+ol.steps>li::before{content:counter(s);position:absolute;left:24px;top:24px;width:40px;height:40px;border-radius:12px;background:var(--lime);font-weight:800;display:flex;align-items:center;justify-content:center}
+ol.steps h2{font-size:19px}
+ol.steps p{color:var(--mute);margin:0 0 14px;max-width:74ch}
+.out{margin-top:12px;font-size:14px}.out:empty{margin:0}
+.row{padding:8px 0;border-top:1px solid var(--line)}
+.ok{color:var(--ok);font-weight:800}.no{color:var(--red);font-weight:800}.busy{color:var(--mute)}
+@media(max-width:820px){.a,.b{grid-column:span 12}.bar{grid-template-columns:1fr 50px}.bar span:first-child{grid-column:span 2;margin-bottom:-8px}ol.steps>li{padding:74px 20px 20px}ol.steps>li::before{left:20px;top:20px}}
 </style>
 </head>
 <body>
+<header class="top"><a class="brand" href="./">Mai Shago Pay</a><nav><a href="./judge.html">Judge in 3 minutes</a><a href="./proof.html">Proof</a><a href="./supplier.html">Suppliers</a><a href="https://github.com/Sireadell/Mai-shago-pay">Code</a></nav></header>
 <main>
-  <h1>Mai Shago Pay</h1>
-  <p class="lead">An AI that pays a shop's suppliers, but only for stock that really arrived. Try it on Stellar testnet with your own phone or laptop passkey. No wallet, no seed phrase, no XLM.</p>
-  <p class="note" id="env">Checking your browser…</p>
-  <ol class="steps">
-    <li><h2>Make your owner passkey</h2><p>Your phone or laptop makes a key that only works with your face, fingerprint or screen lock. It never leaves your device.</p><button id="b1">Make passkey</button><div class="out" id="o1"></div></li>
-    <li><h2>Open your shop</h2><p>A shop account on Stellar testnet with your passkey as its owner, 200 test USDC, one approved supplier and a stock app. Takes about a minute.</p><button id="b2" disabled>Open shop</button><div class="out" id="o2"></div></li>
-    <li><h2>Let the AI pay suppliers, within limits</h2><p>You approve with your passkey. The AI gets its own key, which can only pay approved suppliers, at most 100 USDC a day, and never more than the stock that arrived.</p><button id="b3" disabled>Approve with passkey</button><div class="out" id="o3"></div></li>
-    <li><h2>Order rice, and get short-changed</h2><p>You order 50 USDC of rice (passkey again). The supplier bills 50. The stock app counts only 30 USDC of rice in.</p><button id="b4" disabled>Order with passkey</button><div class="out" id="o4"></div></li>
-    <li><h2>Watch the AI try to pay</h2><p>The AI asks to pay the full bill, then what arrived, then a stranger. The shop account decides, not the AI.</p><button id="b5" disabled>Let the AI pay</button><div class="out" id="o5"></div></li>
-  </ol>
-  <footer><a href="./judge.html">Judging? Start here: 3 minutes</a>. <a href="./proof.html">Proof on testnet</a> (every step, with transaction links and versions). <a href="./threat.html">Threat model</a>. <a href="./supplier.html">Supplier records</a> from the sample week. Testnet only: nothing here is real money. Code and proof: <a href="https://github.com/Sireadell/Mai-shago-pay">github.com/Sireadell/Mai-shago-pay</a>. Built for Stellar Hacks: Full Orbit.</footer>
+  <div class="hero">
+    <h1>Your AI pays only for goods that <span>arrived</span></h1>
+    <p class="lead">An AI pays a shop's suppliers. The check lives inside the shop's own Stellar account, so a fake bill or a tricked AI gets refused.</p>
+    <a class="btn" href="#try">Try it with your passkey</a><a class="btn line" href="./proof.html">See the proof</a>
+  </div>
+
+  <div class="bento">
+    <div class="c dark a">
+      <h2>Rice, billed at 50 USDC</h2><p class="small">An illustration. Drag to change how much was counted into stock.</p>
+      <input id="r" type="range" min="0" max="50" step="5" value="30" aria-label="USDC of rice counted into stock">
+      <div class="kv"><span>Ordered</span><span>50 USDC</span></div>
+      <div class="kv"><span>Billed</span><span>50 USDC</span></div>
+      <div class="kv"><span>Counted in</span><span id="cnt">30 USDC</span></div>
+      <div class="pay"><div>The AI can pay<br><span class="ref" id="ref">20 USDC refused</span></div><b id="can">30</b></div>
+    </div>
+    <div class="c limebg b">
+      <h2>A real shop's bills, replayed</h2>
+      <div class="huge">{{paid}}</div><h2>of {{restocks}} real bills paid</h2>
+      <p>A provision store in Bauchi, Nigeria: {{total}} in restocks, replayed on testnet with {{fakes}} fake bills mixed in. <a href="./proof.html#s8">Every bill</a></p>
+    </div>
+    <div class="c f">
+      <h2>Fake bills paid, out of {{fakes}}</h2><p class="small">Same shop, same fakes, same tricked AI. <a href="./proof.html#s13">See each one</a></p>
+      <div class="bar"><span>Spending cap only</span><i style="width:{{capw}}%"></i><span>{{cap}}</span></div>
+      <div class="bar"><span>Cap and approved suppliers</span><i style="width:{{listw}}%"></i><span>{{list}}</span></div>
+      <div class="bar us"><span>Mai Shago Pay</span><i></i><span>{{us}}</span></div>
+    </div>
+  </div>
+
+  <section id="try">
+    <h2>Try it yourself</h2>
+    <p class="lead">Stellar testnet with your own phone or laptop passkey. No wallet, no seed phrase, no XLM.</p>
+    <p class="note" id="env">Checking your browser…</p>
+    <ol class="steps">
+      <li><h2>Make your owner passkey</h2><p>Your phone or laptop makes a key that only works with your face, fingerprint or screen lock. It never leaves your device.</p><button id="b1">Make passkey</button><div class="out" id="o1"></div></li>
+      <li><h2>Open your shop</h2><p>A shop account on Stellar testnet with your passkey as its owner, 200 test USDC, one approved supplier and a stock app. Takes about a minute.</p><button id="b2" disabled>Open shop</button><div class="out" id="o2"></div></li>
+      <li><h2>Let the AI pay suppliers, within limits</h2><p>You approve with your passkey. The AI gets its own key, which can only pay approved suppliers, at most 100 USDC a day, and never more than the stock that arrived.</p><button id="b3" disabled>Approve with passkey</button><div class="out" id="o3"></div></li>
+      <li><h2>Order rice, and get short-changed</h2><p>You order 50 USDC of rice (passkey again). The supplier bills 50. The stock app counts only 30 USDC of rice in.</p><button id="b4" disabled>Order with passkey</button><div class="out" id="o4"></div></li>
+      <li><h2>Watch the AI try to pay</h2><p>The AI asks to pay the full bill, then what arrived, then a stranger. The shop account decides, not the AI.</p><button id="b5" disabled>Let the AI pay</button><div class="out" id="o5"></div></li>
+    </ol>
+  </section>
+  <footer><a href="./judge.html">Judging? Start here: 3 minutes</a>. <a href="./proof.html">Proof on testnet</a> (every step, with transaction links and versions). <a href="./threat.html">Threat model</a>. <a href="./supplier.html">Supplier records</a> from the sample week. Code and proof: <a href="https://github.com/Sireadell/Mai-shago-pay">github.com/Sireadell/Mai-shago-pay</a>. Built for Stellar Hacks: Full Orbit.</footer>
 </main>
+<script>
+  const range = document.getElementById('r');
+  range.oninput = () => {
+    const v = Number(range.value);
+    document.getElementById('cnt').textContent = v + ' USDC';
+    document.getElementById('can').textContent = v;
+    document.getElementById('ref').textContent = v < 50 ? (50 - v) + ' USDC refused' : 'All of it arrived';
+  };
+</script>
 <script type="module" src="./app.js"></script>
 </body>
 </html>
