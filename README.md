@@ -120,26 +120,6 @@ Then the same agent pays the 40 USDC of beans that really arrived. The attacker 
 
 **Code quality (would another developer trust it and build on it?)** Nine small contracts, each with its own tests (94 in all, 3 of them property tests against a plain model), CI on every push and thousands of random runs nightly. Eight of them are published by name in the Stellar Registry (all but the testnet price feed), and new shops are deployed from that published code. The [threat model](THREAT_MODEL.md) says what is and isn't covered.
 
-## How this compares
-
-Many Full Orbit entries give an AI agent a spending wallet, and several do invoices. This is how the closest ones differ, from their own READMEs as of 16 Dec 2026.
-
-| Entry | What it does | Where the rules run | Does it know the goods arrived? |
-| --- | --- | --- | --- |
-| **Mai Shago Pay** (this) | An AI pays a shop's suppliers in USDC | Inside the shop's smart account (`__check_auth`) | Yes: at most the quantity the owner (or the stock app) records as received, per invoice |
-| [Kola](https://github.com/Excellency001-boop/kola) | Invoice financing: a buyer confirms a debt, a funder pays the supplier early | Its own contract, which holds no funds | No: the buyer confirms the debt, which its README says stands in for delivery. It records no received quantity |
-| [Leash](https://github.com/ALFA117/leash-orbit-mou) | An AI pays per token for inference through payment channels | A custom policy in an OpenZeppelin smart account | Per token, off-chain: the agent signs a voucher only for tokens it received. The on-chain guard checks who and how much |
-| [Counterfoil](https://github.com/promptbiblejp/counterfoil), [OrbitDesk](https://github.com/Vyacheslav-Derybin/orbitdesk-stellar) | Match incoming payments to invoices, for the seller | A Soroban contract (Counterfoil); a Horizon check on a server (OrbitDesk) | No: they track money in |
-| [Agent Purse](https://github.com/dragonacademy4/stellar-agent-purse), [LumenGuard](https://github.com/hafidz76/lumenguard) | Caps, allowlist and memo for an agent wallet | Off-chain policy engine (Agent Purse adds signer weights) | No |
-| [Stellar Policy Pay](https://github.com/Stellar-Policy-Pay/frontend) | USDC vaults with spending limits for agents paying APIs | A Soroban vault enforces caps after an AI review on GenLayer | No: it reviews the agent's stated purpose before buying |
-| Many other entries (40+ on GitHub), and OpenZeppelin's `spending_limit` and `recipient_guard` | On-chain caps and allowlists | Soroban | No. We reuse `spending_limit` as our daily cap |
-
-What we haven't seen in any other entry we read: the agent's limit is not a fixed budget but what the shop owes on invoices that a purchase order and a stock receipt back up. A cap stops an agent spending too much; it doesn't stop it paying for rice that never came. Here that payment fails on-chain.
-
-Where others are ahead: Kola has a hosted app anyone can click through with real buyer and funder roles, and a buyer credit record. Leash and Counterfoil have demo videos already. Ours comes on 27 Dec.
-
-These fit together rather than compete. `financeable_invoices` lists the bills a stock receipt confirmed and the shop hasn't paid yet, which is exactly what a financier like Kola could fund with delivery proven, not just promised.
-
 ## Earlier work (not part of this entry)
 
 Everything in this repo was written during the hackathon, from 14 Dec 2026. Mai Shago, the AI shopkeeper that will propose payments, is earlier work in its own repo, [Sireadell/mai-shago](https://github.com/Sireadell/mai-shago) (created 11 Dec 2026). It holds the agent itself, reading supplier price lists sent on WhatsApp, the shop's credit book and the voice replies. None of that code is copied here, and the demo above doesn't need it.
