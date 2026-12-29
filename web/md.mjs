@@ -11,7 +11,7 @@ const inline = (t) => {
   return t.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
 };
 export function mdToHtml(md) {
-  const lines = md.split('\n');
+  const lines = md.split(/\r?\n/);
   const out = [];
   for (let i = 0; i < lines.length; ) {
     const l = lines[i];

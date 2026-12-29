@@ -195,7 +195,7 @@ const wdDone = wd.sep24
   : await waitTx(wd.id, ['completed']);
 log('Cash-out status at the anchor', { status: wdDone?.status, amount_out: wdDone?.amount_out || null, srt_left: await bal() });
 
-const out = { ran_at: new Date().toISOString(), anchor: ANCHOR, asset_cashed_out: useSrt ? 'SRT' : 'XLM', note: 'Stellar test anchor with test assets; the bank is simulated. No real money or naira.', supplier: sup.publicKey(), cashed_out: wdDone?.status === 'completed', steps };
+const out = { ran_at: new Date().toISOString(), anchor: ANCHOR, asset_cashed_out: useSrt ? 'SRT' : 'XLM', note: 'Stellar test anchor with test assets; the bank is simulated.', supplier: sup.publicKey(), cashed_out: wdDone?.status === 'completed', steps };
 fs.writeFileSync(path.join(ROOT, 'deployments/anchor-cashout.json'), JSON.stringify(out, null, 2));
 console.log(out.cashed_out ? 'CASH-OUT COMPLETED' : 'CASH-OUT NOT COMPLETED: ' + wdDone?.status);
 if (!out.cashed_out) process.exit(1);

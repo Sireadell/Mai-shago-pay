@@ -2,7 +2,7 @@
   "ran_at": "2026-12-15T17:02:35.131Z",
   "anchor": "https://testanchor.stellar.org",
   "asset_cashed_out": "XLM",
-  "note": "Stellar test anchor with test assets; the bank is simulated. No real money or naira.",
+  "note": "Stellar test anchor with test assets; the bank is simulated.",
   "supplier": "GCWTDUYLI2O455BFSCUZMNSPCZ5QQ37WDQMWMUOM43N5FGG4XP2FRXZD",
   "cashed_out": true,
   "steps": [

@@ -37,7 +37,11 @@ function busy(out, text) { return say(out, text + '…', 'busy'); }
 async function run(btn, out, f, next) {
   $(btn).disabled = true;
   try { await f(); if (next) $(next).disabled = false; }
-  catch (e) { console.error(e); say(out, `Something went wrong: <code>${String(e.message ?? e).slice(0, 300)}</code>. Reload the page to start again.`, 'no'); }
+  catch (e) {
+    console.error(e);
+    if (e.name === 'NotAllowedError') { say(out, 'The passkey prompt was closed. Press the button to try again.', 'no'); $(btn).disabled = false; return; }
+    say(out, `Something went wrong: <code>${String(e.message ?? e).replace(/\.+$/, '').slice(0, 300)}</code>. Reload the page to start again.`, 'no');
+  }
 }
 const link = (h, text = 'transaction') => `<a href="${tx(h)}" target="_blank" rel="noopener">${text}</a>`;
 
@@ -150,7 +154,7 @@ async function asShop({ who, ruleId, contract, fn, args }) {
 }
 const REASONS = {
   3205: 'that address is not one of your approved suppliers',
-  3221: "that would pass the AI's 100 USDC daily limit",
+  3221: "that would pass the agent's 100 USDC daily limit",
   3309: 'that is more than you owe for stock that arrived',
   3310: 'there is no bill to pay', 3312: 'no delivery has been counted in yet',
 };
@@ -178,7 +182,7 @@ async function step2() {
   st.stranger = Keypair.random(); st.stock = Keypair.random(); st.agent = Keypair.random();
   let b = busy('o2', 'Getting free testnet XLM for the fee payer, supplier and stock app');
   await Promise.all([st.relayer, st.issuer, st.supplier, st.stranger, st.stock].map(fund));
-  b.textContent = 'Fee accounts funded. Your passkey and the AI key hold no XLM at all.'; b.className = 'row';
+  b.textContent = 'Fee accounts funded. Your passkey and the agent key hold no XLM at all.'; b.className = 'row';
   b = busy('o2', 'Making test USDC');
   const usdc = new Asset('USDC', st.issuer.publicKey());
   st.sac = (await soroban(st.issuer, Operation.createStellarAssetContract({ asset: usdc }))).value;
@@ -199,7 +203,7 @@ async function step2() {
 async function step3() {
   const b = busy('o3', 'Waiting for your passkey');
   const r = await asShop({ who: 'owner', ruleId: 0, contract: st.shop, fn: 'add_context_rule', args: [
-    vec([sym('CallContract'), addr(st.sac)]), str('AI pays suppliers'), xdr.ScVal.scvVoid(), vec([agentSigner()]),
+    vec([sym('CallContract'), addr(st.sac)]), str('agent pays suppliers'), xdr.ScVal.scvVoid(), vec([agentSigner()]),
     map([
       [addr(C.invoice_credit), struct({ receipt_confirmer: addr(st.stock.publicKey()) })],
       [addr(C.supplier_allowlist), struct({ suppliers: vec([addr(st.supplier.publicKey())]) })],
@@ -209,7 +213,7 @@ async function step3() {
   b.remove();
   if (!r.hash) throw new Error('the shop did not accept your passkey: ' + r.reason);
   st.rule = Number(r.value.id);
-  say('o3', `<span class="ok">Approved with your passkey.</span> The AI may pay one supplier, up to 100 USDC a day, only for counted stock. ${link(r.hash)}`);
+  say('o3', `<span class="ok">Approved with your passkey.</span> The agent may pay one supplier, up to 100 USDC a day, only for counted stock. ${link(r.hash)}`);
 }
 
 async function step4() {
@@ -232,9 +236,9 @@ async function step4() {
 async function step5() {
   const pay = (to, n) => asShop({ who: 'agent', ruleId: st.rule, contract: st.sac, fn: 'transfer', args: [addr(st.shop), addr(to), i128(BigInt(n) * USDC)] });
   const tries = [
-    ['The AI tries to pay the full 50 USDC bill', st.supplier.publicKey(), 50],
-    ['The AI tries to pay a stranger 10 USDC', st.stranger.publicKey(), 10],
-    ['The AI pays the 30 USDC that arrived', st.supplier.publicKey(), 30],
+    ['The agent tries to pay the full 50 USDC bill', st.supplier.publicKey(), 50],
+    ['The agent tries to pay a stranger 10 USDC', st.stranger.publicKey(), 10],
+    ['The agent pays the 30 USDC that arrived', st.supplier.publicKey(), 30],
   ];
   for (const [what, to, n] of tries) {
     const b = busy('o5', what);
@@ -244,7 +248,7 @@ async function step5() {
   }
   say('o5', `See this shop's <a href="./supplier.html?shop=${st.shop}&supplier=${st.supplier.publicKey()}">supplier record</a>, the history a supplier or lender can check.`);
   window.__st = { shop: st.shop, supplier: st.supplier.publicKey() };
-  say('o5', 'Your passkey never left your device, and the AI could only pay what your shop\'s rules allowed. Reload to try again.');
+  say('o5', 'Your passkey never left your device, and the agent could only pay what your shop\'s rules allowed. Reload to try again.');
 }
 
 // ---------- start ----------

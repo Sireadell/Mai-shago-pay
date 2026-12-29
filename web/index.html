@@ -44,8 +44,8 @@ ol.steps p{color:var(--mute);margin:0 0 14px;max-width:74ch}
 <header class="top"><a class="brand" href="./">Mai Shago Pay</a><nav><a href="./judge.html">Judge in 3 minutes</a><a href="./proof.html">Proof</a><a href="./supplier.html">Suppliers</a><a href="https://github.com/Sireadell/Mai-shago-pay">Code</a></nav></header>
 <main>
   <div class="hero">
-    <h1>Your AI pays only for goods that <span>arrived</span></h1>
-    <p class="lead">An AI pays a shop's suppliers. The check lives inside the shop's own Stellar account, so a fake bill or a tricked AI gets refused.</p>
+    <h1>Your agent pays only for goods that <span>arrived</span></h1>
+    <p class="lead">An agent pays a shop's suppliers. The check lives inside the shop's own Stellar account, so a fake bill or a tricked agent gets refused.</p>
     <a class="btn" href="#try">Try it with your passkey</a><a class="btn line" href="./proof.html">See the proof</a>
   </div>
 
@@ -56,7 +56,7 @@ ol.steps p{color:var(--mute);margin:0 0 14px;max-width:74ch}
       <div class="kv"><span>Ordered</span><span>50 USDC</span></div>
       <div class="kv"><span>Billed</span><span>50 USDC</span></div>
       <div class="kv"><span>Counted in</span><span id="cnt">30 USDC</span></div>
-      <div class="pay"><div>The AI can pay<br><span class="ref" id="ref">20 USDC refused</span></div><b id="can">30</b></div>
+      <div class="pay"><div>The agent can pay<br><span class="ref" id="ref">20 USDC refused</span></div><b id="can">30</b></div>
     </div>
     <div class="c limebg b">
       <h2>A real shop's bills, replayed</h2>
@@ -64,7 +64,7 @@ ol.steps p{color:var(--mute);margin:0 0 14px;max-width:74ch}
       <p>A provision store in Bauchi, Nigeria: {{total}} in restocks, replayed on testnet with {{fakes}} fake bills mixed in. <a href="./proof.html#s8">Every bill</a></p>
     </div>
     <div class="c f">
-      <h2>Fake bills paid, out of {{fakes}}</h2><p class="small">Same shop, same fakes, same tricked AI. <a href="./proof.html#s13">See each one</a></p>
+      <h2>Fake bills paid, out of {{fakes}}</h2><p class="small">Same shop, same fakes, same tricked agent. <a href="./proof.html#s13">See each one</a></p>
       <div class="bar"><span>Spending cap only</span><i style="width:{{capw}}%"></i><span>{{cap}}</span></div>
       <div class="bar"><span>Cap and approved suppliers</span><i style="width:{{listw}}%"></i><span>{{list}}</span></div>
       <div class="bar us"><span>Mai Shago Pay</span><i></i><span>{{us}}</span></div>
@@ -78,9 +78,9 @@ ol.steps p{color:var(--mute);margin:0 0 14px;max-width:74ch}
     <ol class="steps">
       <li><h2>Make your owner passkey</h2><p>Your phone or laptop makes a key that only works with your face, fingerprint or screen lock. It never leaves your device.</p><button id="b1">Make passkey</button><div class="out" id="o1"></div></li>
       <li><h2>Open your shop</h2><p>A shop account on Stellar testnet with your passkey as its owner, 200 test USDC, one approved supplier and a stock app. Takes about a minute.</p><button id="b2" disabled>Open shop</button><div class="out" id="o2"></div></li>
-      <li><h2>Let the AI pay suppliers, within limits</h2><p>You approve with your passkey. The AI gets its own key, which can only pay approved suppliers, at most 100 USDC a day, and never more than the stock that arrived.</p><button id="b3" disabled>Approve with passkey</button><div class="out" id="o3"></div></li>
+      <li><h2>Let the agent pay suppliers, within limits</h2><p>You approve with your passkey. The agent gets its own key, which can only pay approved suppliers, at most 100 USDC a day, and never more than the stock that arrived.</p><button id="b3" disabled>Approve with passkey</button><div class="out" id="o3"></div></li>
       <li><h2>Order rice, and get short-changed</h2><p>You order 50 USDC of rice (passkey again). The supplier bills 50. The stock app counts only 30 USDC of rice in.</p><button id="b4" disabled>Order with passkey</button><div class="out" id="o4"></div></li>
-      <li><h2>Watch the AI try to pay</h2><p>The AI asks to pay the full bill, then what arrived, then a stranger. The shop account decides, not the AI.</p><button id="b5" disabled>Let the AI pay</button><div class="out" id="o5"></div></li>
+      <li><h2>Watch the agent try to pay</h2><p>The agent asks to pay the full bill, then what arrived, then a stranger. The shop account decides, not the agent.</p><button id="b5" disabled>Let the agent pay</button><div class="out" id="o5"></div></li>
     </ol>
   </section>
   <footer><a href="./judge.html">Judging? Start here: 3 minutes</a>. <a href="./proof.html">Proof on testnet</a> (every step, with transaction links and versions). <a href="./threat.html">Threat model</a>. <a href="./supplier.html">Supplier records</a> from the sample week. Code and proof: <a href="https://github.com/Sireadell/Mai-shago-pay">github.com/Sireadell/Mai-shago-pay</a>. Built for Stellar Hacks: Full Orbit.</footer>

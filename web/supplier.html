@@ -23,6 +23,8 @@
   th{color:var(--mute)}
   .Settled{color:var(--ok);font-weight:800}.Pending,.Rejected{color:#8a5200;font-weight:800}
   .wallet{margin-top:28px;background:var(--card);border-radius:26px;padding:28px}
+  .swipe{display:none}
+  @media(max-width:600px){th,td{padding:9px 6px;font-size:12px}.swipe{display:block}}
   .row{border:1.5px solid var(--line);border-radius:14px;padding:14px;margin:8px 0;display:grid;gap:8px;justify-items:start}
 </style>
 </head>
@@ -37,6 +39,7 @@
     <select id="pick"><option value="">Or pick one from the sample week…</option></select>
     <button>Show record</button>
   </form>
+  <p class="small swipe">Swipe the table sideways to see every column.</p>
   <div id="out" class="muted">Pick a shop and supplier.</div>
   <section class="wallet">
     <h2>Are you the supplier?</h2>

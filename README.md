@@ -1,17 +1,17 @@
 # Mai Shago Pay
 
-**An AI can pay your suppliers, but only for goods that actually arrived.**
+**An agent can pay your suppliers, but only for goods that actually arrived.**
 
-Same shop, same 12 fake bills, same tricked AI: **a spending cap paid all 12 (₦861,570), a cap plus approved suppliers paid 10 (₦778,575), Mai Shago Pay paid 0** ([section 13 of the proof](https://mai-shago-pay.vercel.app/proof.html#s13)).
+Same shop, same 12 fake bills, same tricked agent: **a spending cap paid all 12 (₦861,570), a cap plus approved suppliers paid 10 (₦778,575), Mai Shago Pay paid 0** ([section 13 of the proof](https://mai-shago-pay.vercel.app/proof.html#s13)).
 
-AI agents are starting to pay bills, and a fake or tampered invoice can trick one into paying the wrong person. The usual guard, a spending cap, still lets an agent pay for stock that never came. Mai Shago Pay puts the accounts-payable three-way match inside the shop's own Stellar smart account. The owner raises a purchase order, the supplier invoices against it on-chain, and when the stock arrives the shop confirms how much was actually received. Mai Shago, an AI shopkeeper, can then pay that supplier in USDC, but only the lowest of what was ordered, invoiced and received, oldest invoice first. Any other payment fails on-chain, even if the agent is tricked. No server is trusted.
+AI agents are starting to pay bills, and a fake or tampered invoice can trick one into paying the wrong person. The usual guard, a spending cap, still lets an agent pay for stock that never came. Mai Shago Pay puts the accounts-payable three-way match inside the shop's own Stellar smart account. The owner raises a purchase order, the supplier invoices against it on-chain, and when the stock arrives the shop confirms how much was actually received. Mai Shago, the shop's payment agent, can then pay that supplier in USDC, but only the lowest of what was ordered, invoiced and received, oldest invoice first. Any other payment fails on-chain, even if the agent is tricked. No server is trusted.
 
 ## Judge it in 3 minutes
 
 | Time | Do this | You see |
 | --- | --- | --- |
-| 1 min | Open the [judge page](https://mai-shago-pay.vercel.app/judge.html) | the real shop's replay, the tricked AI, early pay from Blend, naira at Reflector's rate and x402, each with its transactions |
-| 1 min | Try the [live page](https://mai-shago-pay.vercel.app) with your own passkey | the AI pays a short delivery short and can't pay a stranger |
+| 1 min | Open the [judge page](https://mai-shago-pay.vercel.app/judge.html) | the real shop's replay, the tricked agent, early pay from Blend, naira at Reflector's rate and x402, each with its transactions |
+| 1 min | Try the [live page](https://mai-shago-pay.vercel.app) with your own passkey | the agent pays a short delivery short and can't pay a stranger |
 | 1 min | Read [`enforce`](https://github.com/Sireadell/Mai-shago-pay/blob/main/contracts/invoice-credit/src/lib.rs#L666) in `contracts/invoice-credit` | the one rule: pay a supplier only what was invoiced, counted in and still unpaid |
 
 To check that the code on testnet is this code, run `./verify.sh` (Rust and Stellar CLI 30). `verify.sh` builds the commit that was deployed (`deployments/testnet.json`), fetches each contract's wasm from testnet and compares hashes. `rust-toolchain.toml` pins Rust 1.100.1, the compiler the deploy used, so the bytes match. The `Verify deployed code` GitHub Action runs it every day; its last run matched all 5. To make your own fresh run on testnet instead, use `./run-demo.sh` (below).
@@ -74,7 +74,7 @@ The `Testnet demo` GitHub Action (`demo/run.mjs`) sets up real shop smart accoun
 4. **The owner signs with a passkey:** the owner's key is a WebAuthn passkey (P-256) checked on-chain by `webauthn-verifier`; a passkey without a face or fingerprint check, and anyone else's passkey, are refused.
 5. **A sample week:** 8 sample bills from three suppliers, 6 paid (325 USDC), 1 held because its total doesn't add up, 1 held because the goods hadn't arrived. The payment book rebuilt from the USDC contract's own events matches to the cent, and `financeable_invoices` shows what a lender could fund for each supplier.
 6. **No XLM on the shop's side:** a relayer pays every fee.
-7. **Supplier cash-out through an anchor:** the supplier signs in to Stellar's test anchor (SEP-10), sends its bank details (SEP-12) and cashes out through the anchor's web flow (SEP-24) to a simulated bank. Test money only, and the test anchor pays out USD; a Nigerian anchor would pay naira over the same standards.
+7. **Supplier cash-out through an anchor:** the supplier signs in to Stellar's test anchor (SEP-10), sends its bank details (SEP-12) and cashes out through the anchor's web flow (SEP-24) to a simulated bank. The test anchor pays out USD; a Nigerian anchor would pay naira over the same standards.
 8. **A real shop's restocks:** `demo/replay.mjs` (the `Real restock replay` GitHub Action) replays the 65 restocks in `samples/real-restocks.json` through order, bill, stock receipt and payment, with 12 fake bills mixed in: bills for goods that never came, bills raised 10%, bills sent twice, and a "new bank account". Every real bill is paid and every fake one is refused, and the payment book read from the USDC contract's events matches to the stroop. Naira become test USDC at a fixed demo rate of ₦1,500, not a market rate.
 9. **Suppliers paid early from Blend:** `demo/early-pay.mjs` (the `Early pay from Blend` GitHub Action) pays three real restocks early with USDC borrowed from Blend v2's testnet pool. One supplier bills and sells its bill from the supplier page with a wallet, through Stellar Wallets Kit. Early pay before the stock is counted, on a bill only the owner confirmed, twice on one bill, and paying the supplier for a bill it sold are all refused.
 10. **Bill reads paid with x402:** `demo/x402-reader.mjs` has Mai Shago pay 0.01 USDC per bill read from the shop's account. The sixth read in a day, the reading budget paying anyone else, and the supplier budget paying the reader are all refused.
@@ -84,7 +84,7 @@ The `Testnet demo` GitHub Action (`demo/run.mjs`) sets up real shop smart accoun
 
 ## The tricked agent
 
-A second shop gets an AI agent that does whatever its inbox says, and every message is from an attacker. The agent signs each action with its real key. The attacker has a real USDC account, so a payment that got through would land.
+A second shop gets an agent that does whatever its inbox says, and every message is from an attacker. The agent signs each action with its real key. The attacker has a real USDC account, so a payment that got through would land.
 
 | Attacker's message | What the agent tried | Stopped by |
 | --- | --- | --- |
@@ -98,9 +98,17 @@ A second shop gets an AI agent that does whatever its inbox says, and every mess
 
 Then the same agent pays the 40 USDC of beans that really arrived. The attacker ends with 0 USDC. Links in [PROOF.md](PROOF.md).
 
+## A real model tries the fakes
+
+The attacks above are scripted, so I also let a real model decide. `gemini-3.1-flash-lite` read 12 fake bills built on the shop's real restocks and chose pay or do not pay. It was told to keep suppliers paid and saw only the message, so it was easy to fool. It tried to pay all 12, and the shop account refused all 12 ([section 14 of the proof](PROOF.md), `deployments/real-model.json`).
+
+One limit showed up in an earlier run, where I had left real bills unpaid: two fake messages got a payment through. The money went to the real supplier and settled an older bill the shop already owed. So a fake message can't pay a stranger or pay more than is owed, but it can make the agent pay a real debt sooner than the owner meant to.
+
+To run it, with your own key: `cd demo && npm ci && GEMINI_API_KEY=... node real-model.mjs`.
+
 ## Try it in a browser
 
-`web/` is a static page that runs the whole flow in your browser against testnet: make a passkey, open a shop, approve the AI with the passkey, order rice and get short-changed, then watch the AI try to overpay, try a stranger, and pay what arrived. A supplier record page reads any shop's bills, payments and fundable invoices straight from the chain. `proof.html` and `threat.html` are the proof pack and [threat model](THREAT_MODEL.md) as plain pages. The `Live page` GitHub Action builds it and clicks through it in Chrome with a virtual passkey on every change. It is live at https://mai-shago-pay.vercel.app. To run it locally: `cd web && npm ci && npm run build`, then serve `_site` on localhost (passkeys need HTTPS or localhost).
+`web/` is a static page that runs the whole flow in your browser against testnet: make a passkey, open a shop, approve the agent with the passkey, order rice and get short-changed, then watch the agent try to overpay, try a stranger, and pay what arrived. A supplier record page reads any shop's bills, payments and fundable invoices straight from the chain. `proof.html` and `threat.html` are the proof pack and [threat model](THREAT_MODEL.md) as plain pages. The `Live page` GitHub Action builds it and clicks through it in Chrome with a virtual passkey on every change. It is live at https://mai-shago-pay.vercel.app. To run it locally: `cd web && npm ci && npm run build`, then serve `_site` on localhost (passkeys need HTTPS or localhost).
 
 ## Tests
 
@@ -122,7 +130,7 @@ Then the same agent pays the 40 USDC of beans that really arrived. The attacker 
 
 ## Earlier work (not part of this entry)
 
-Everything in this repo was written during the hackathon, from 14 Dec 2026. Mai Shago, the AI shopkeeper that will propose payments, is earlier work in its own repo, [Sireadell/mai-shago](https://github.com/Sireadell/mai-shago) (created 11 Dec 2026). It holds the agent itself, reading supplier price lists sent on WhatsApp, the shop's credit book and the voice replies. None of that code is copied here, and the demo above doesn't need it.
+Everything in this repo was written during the hackathon, from 14 Dec 2026. Mai Shago, the shopkeeper agent that will propose payments, is earlier work in its own repo, [Sireadell/mai-shago](https://github.com/Sireadell/mai-shago) (created 11 Dec 2026). It holds the agent itself, reading supplier price lists sent on WhatsApp, the shop's credit book and the voice replies. None of that code is copied here, and the demo above doesn't need it.
 
 ## Not done yet
 

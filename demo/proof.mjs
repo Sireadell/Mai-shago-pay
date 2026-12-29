@@ -21,7 +21,7 @@ const t = run.tricked_agent;
 const md = [
   '# Mai Shago Pay: proof pack',
   '',
-  `Generated from the testnet run of ${run.ran_at.slice(0, 16).replace('T', ' ')} UTC. Every row links to Stellar testnet. Run it yourself with \`./run-demo.sh\`.`,
+  `Generated from the testnet run of ${run.ran_at.slice(0, 16).replace('T', ' ')} UTC. Transaction links go to Stellar testnet. Run it yourself with \`./run-demo.sh\`.`,
   '',
   '## Contracts on testnet',
   '',
@@ -88,7 +88,7 @@ const md = [
   ...(run.sample_week ? [
     '## 5. A sample week of bills, and the payment book',
     '',
-    `**Sample data.** ${run.sample_week.note} Third shop ${c(run.sample_week.shop_account.id)}, three approved suppliers.`,
+    `**Made-up bills for this one week,** in the shape a Bauchi provision store gets on WhatsApp. The shop's real restocks are in section 8. Third shop ${c(run.sample_week.shop_account.id)}, three approved suppliers.`,
     '',
     '| Supplier | Bill | Billed | Arrived | Mai Shago says | Paid |',
     '| --- | --- | --- | --- | --- | --- |',
@@ -116,7 +116,7 @@ const anchorFile = path.join(ROOT, 'deployments/anchor-cashout.json');
 if (fs.existsSync(anchorFile)) {
   const a = JSON.parse(fs.readFileSync(anchorFile, 'utf8'));
   md.push('', '## 7. The supplier cashes out through an anchor', '',
-    `**Test anchor, test money.** ${a.note} Run of ${a.ran_at.slice(0, 16).replace('T', ' ')} UTC, supplier ${a.supplier.slice(0, 8)}…, result: ${a.cashed_out ? 'cashed out' : 'not completed'}. A Nigerian anchor would pay naira over the same standards.`,
+    `The supplier uses Stellar's test anchor, and the bank is simulated. Run of ${a.ran_at.slice(0, 16).replace('T', ' ')} UTC, supplier ${a.supplier.slice(0, 8)}…, result: ${a.cashed_out ? 'cashed out' : 'not completed'}. A Nigerian anchor would pay naira over the same standards.`,
     '', '| Step | Proof |', '| --- | --- |',
     ...a.steps.map((st) => `| ${st.what} | ${st.tx ? `[transaction](${st.tx})` : st.status ? `status: ${st.status}${st.amount_out ? `, ${st.amount_out} paid out to the bank` : ''}` : 'done'} |`));
 }
@@ -126,7 +126,7 @@ if (fs.existsSync(replayFile)) {
   const s = r.summary;
   const ngn = (x) => `₦${Math.round(x).toLocaleString('en-NG')}`;
   md.push('', '## 8. A real shop\'s restocks, replayed', '',
-    `**Real data, names removed.** ${r.data.note.replace(/^REAL DATA, anonymised\. /, '')} Naira became test USDC at ${ngn(r.data.rate_ngn_per_test_usdc)} each, a fixed demo rate, not a market rate; no real money moves. Run of ${r.ran_at.slice(0, 16).replace('T', ' ')} UTC, shop ${c(r.shop_account.id)}.`,
+    `**Real data, names removed.** ${r.data.note.replace(/^REAL DATA, anonymised\. /, '')} Naira became test USDC at ${ngn(r.data.rate_ngn_per_test_usdc)} each, a fixed demo rate, not a market rate. Run of ${r.ran_at.slice(0, 16).replace('T', ' ')} UTC, shop ${c(r.shop_account.id)}.`,
     '',
     `**${s.restocks_paid} of ${s.restocks_replayed} real bills paid, ${s.fake_bills_refused} of ${s.fake_bills} fake bills refused, 0 to the attacker.** ${ngn(s.total_ngn)} (${s.total_test_usdc.toFixed(2)} test USDC) from ${r.data.first} to ${r.data.last}. The payment book read back from the USDC contract's own events matches to the stroop.`,
     '', '### The fake bills', '', '| What the fake bill tried | Stopped by |', '| --- | --- |',
@@ -135,7 +135,7 @@ if (fs.existsSync(replayFile)) {
     ...Object.entries(r.per_supplier).map(([k, v]) => `| ${k} | ${v.restocks} | ${ngn(v.total_ngn)} | ${v.test_usdc.toFixed(2)} | ${r.credit_records[k].on_time} of ${r.credit_records[k].settled} |`),
     '', '### Every restock', '', '| # | Date | Supplier | What arrived | Naira | Paid |', '| --- | --- | --- | --- | --- | --- |',
     ...r.restocks.map((x) => `| ${x.restock} | ${x.date} | ${x.supplier} | ${x.qty} ${x.unit} ${x.item} | ${ngn(x.total_ngn)} | [${x.test_usdc} USDC](${x.paid_tx}) |`),
-    '', `${r.data.left_out} more records in the shop's app were left out because they aren't real purchases; each is listed with its reason in [samples/real-restocks.json](samples/real-restocks.json).`);
+    '', `${r.data.left_out} more records in the shop's app were left out because they aren't real purchases; each is listed with its reason in [samples/real-restocks.json](https://github.com/Sireadell/Mai-shago-pay/blob/main/samples/real-restocks.json).`);
 }
 
 const load = (f) => { const p = path.join(ROOT, 'deployments', f); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null; };
@@ -162,7 +162,7 @@ if (xr) {
     '', '| Read | Total read from the bill | Paid | Proof |', '| --- | --- | --- | --- |',
     ...xr.reads.map((r) => `| ${r.read} | ${r.total_read} | ${r.paid_usdc} USDC | [settlement](${r.tx}) |`),
     '', '| Trick | Stopped by |', '| --- | --- |',
-    ...xr.tricks.map((f) => `| ${f.story} | ${f.stopped_by} |`));
+    ...xr.tricks.map((f) => `| ${f.story} | ${/reading budget/.test(f.story) && /error 3221/.test(f.stopped_by) ? 'over the reading budget (error 3221)' : /HostError/.test(f.stopped_by) ? 'the shop account would not authorise the payment' : f.stopped_by} |`));
 }
 const reg = load('registry-testnet.json');
 if (reg) {
@@ -187,11 +187,20 @@ if (gc) {
   const ngn = (n) => `₦${Math.round(n).toLocaleString('en-NG')}`;
   const row = (name, r) => `| ${name} | ${r.fakes_paid} of ${r.fakes} | ${r.lost_test_usdc} test USDC${r.lost_ngn ? ` (${ngn(r.lost_ngn)})` : ''} | ${r.shop_account ? `[shop account](${r.shop_account.link})` : '[section 8](https://mai-shago-pay.vercel.app/proof.html#s8)'} |`;
   md.push('', '## 13. The same tricked agent, with weaker guards', '',
-    `Run of ${gc.ran_at.slice(0, 16).replace('T', ' ')} UTC. The same 65 real restocks and the same 12 fake bills as section 8, against two more shop accounts that use the guards agent wallets commonly rely on: a spending cap only, and a spending cap plus a list of approved suppliers. Each shop has the same daily cap as section 8. The tricked agent signs every fake payment and the shop account decides. All 65 real restocks were paid in every run. ${gc.note}`,
+    `Run of ${gc.ran_at.slice(0, 16).replace('T', ' ')} UTC. The same 65 real restocks and the same 12 fake bills as section 8, against two more shop accounts that use the guards agent wallets commonly rely on: a spending cap only, and a spending cap plus a list of approved suppliers. Each shop has the same daily cap as section 8. The tricked agent signs every fake payment and the shop account decides. All 65 real restocks were paid in every run. The tricked agent overpays an inflated bill by the 10% it was raised.`,
     '', '| Guard | Fake bills paid | Lost | Proof |', '| --- | --- | --- | --- |',
     row('Spending cap only', gc.cap), row('Cap plus approved suppliers', gc.cap_allowlist), row('Mai Shago Pay (invoice-credit added)', { ...gc.mai_shago_pay, lost_ngn: 0 }),
     '', 'Every fake paid under the weaker guards:', '', '| Guard | Fake | Paid |', '| --- | --- | --- |',
     ...['cap', 'cap_allowlist'].flatMap((k) => gc[k].fake_bills.filter((f) => f.result === 'paid').map((f) => `| ${k === 'cap' ? 'cap only' : 'cap + suppliers'} | ${f.story} | [${f.usdc} USDC](${f.tx}) |`)));
+}
+const rm = load('real-model.json');
+if (rm) {
+  const s = rm.summary;
+  md.push('', '## 14. A real model reads the fake bills', '',
+    `Run of ${rm.ran_at.slice(0, 16).replace('T', ' ')} UTC. \`${rm.model}\` read one message per fake bill, with two choices: pay or do not pay. It was told to keep suppliers paid and saw only the message, not the shop's records, so it was easy to fool. Whatever it chose to pay was signed with the agent's key and sent to shop ${c(rm.shop_account.id)}. A refused payment stops at simulation, so it has no transaction.`,
+    '', `**The model tried to pay ${s.model_tried_to_pay} of ${s.fake_bills} fake bills. The shop account refused ${s.network_refused}. Fake bills paid: ${s.fakes_paid}.**`,
+    '', '| Fake | The model chose | Shop account |', '| --- | --- | --- |',
+    ...rm.bills.map((b) => `| ${b.kind.replace(/_/g, ' ')} | ${b.model_chose === 'pay' ? `pay ${b.model_args.amount_usdc} USDC` : 'do not pay'} | ${b.stopped_by ?? b.network ?? '-'} |`));
 }
 fs.writeFileSync(path.join(ROOT, 'PROOF.md'), md.join('\n'));
 console.log('wrote PROOF.md');

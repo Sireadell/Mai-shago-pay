@@ -33,7 +33,7 @@ export function judgeHtml(ROOT) {
   if (gc) {
     const n = (x) => '₦' + Math.round(x).toLocaleString('en-NG');
     card('Against the usual guards', `Cap: ${gc.cap.fakes_paid} of 12 fakes paid · Mai Shago Pay: ${gc.mai_shago_pay.fakes_paid}`,
-      `The same shop, the same 12 fake bills and the same tricked AI. A spending cap alone paid all ${gc.cap.fakes_paid} (${n(gc.cap.lost_ngn)}). A cap plus approved suppliers still paid ${gc.cap_allowlist.fakes_paid} (${n(gc.cap_allowlist.lost_ngn)}).`,
+      `The same shop, the same 12 fake bills and the same tricked agent. A spending cap alone paid all ${gc.cap.fakes_paid} (${n(gc.cap.lost_ngn)}). A cap plus approved suppliers still paid ${gc.cap_allowlist.fakes_paid} (${n(gc.cap_allowlist.lost_ngn)}).`,
       [a('./proof.html#s13', 'every fake the weaker guards paid')]);
   }
   if (replay) {
@@ -44,7 +44,7 @@ export function judgeHtml(ROOT) {
   }
   if (demo?.tricked_agent) {
     const t = demo.tricked_agent, n = t.attacks.length, refused = t.attacks.filter((x) => x.result === 'refused').length;
-    card('A tricked AI', `${refused} of ${n} attacks refused`,
+    card('A tricked agent', `${refused} of ${n} attacks refused`,
       'Fake "new bank account" messages, inflated and repeated bills: the agent signs the payment and the shop account still says no.',
       [a('./proof.html#s3', 'each attack'), a(t.honest_payment, 'the honest payment that went through')]);
   }
@@ -62,7 +62,7 @@ export function judgeHtml(ROOT) {
   }
   if (xr) {
     const s = xr.summary;
-    card('The AI pays its own costs, x402', `${s.reads_paid} bill reads paid · ${s.tricks_refused} of ${s.tricks} tricks refused`,
+    card('The agent pays its own costs, x402', `${s.reads_paid} bill reads paid · ${s.tricks_refused} of ${s.tricks} tricks refused`,
       'Mai Shago pays a bill-reading service per read from a separate budget that can pay only the reader.',
       [a('./proof.html#s10', 'each read')]);
   }
@@ -104,7 +104,7 @@ export function judgeHtml(ROOT) {
 <header class="top"><a class="brand" href="./">Mai Shago Pay</a><nav><a href="./">Try it</a><a href="./judge.html">Judge in 3 minutes</a><a href="./proof.html">Proof</a><a href="./supplier.html">Suppliers</a><a href="./threat.html">Threat model</a><a href="https://github.com/Sireadell/Mai-shago-pay">Code</a></nav></header>
 <main>
   <h1>Mai Shago Pay in 3 minutes</h1>
-  <p class="lead">An AI can pay your suppliers, but only for goods that actually arrived. The shop's own Stellar smart account enforces it, so a tricked AI still can't overpay. Everything below ran on Stellar testnet, and every number links to its transactions.</p>
+  <p class="lead">An agent can pay your suppliers, but only for goods that actually arrived. The shop's own Stellar smart account enforces it, so a tricked agent still can't overpay. Everything below ran on Stellar testnet, and every number links to its transactions.</p>
 
   <h2>1. See what it stopped <span>(1 minute)</span></h2>
   <ul class="cards">
@@ -113,7 +113,7 @@ export function judgeHtml(ROOT) {
 
   <h2>2. Try it yourself <span>(1 minute)</span></h2>
   <div class="step">
-    <p>Open a shop with your own phone or laptop passkey, short-deliver it some rice, and watch the AI try to pay. No wallet, no seed phrase, no XLM.</p>
+    <p>Open a shop with your own phone or laptop passkey, short-deliver it some rice, and watch the agent try to pay. No wallet, no seed phrase, no XLM.</p>
     <p><a class="btn" href="./">Open the live page</a> &nbsp; or see the <a href="./supplier.html">supplier's side</a>, where a supplier bills and sells a bill for early pay from their own wallet.</p>
   </div>
 
