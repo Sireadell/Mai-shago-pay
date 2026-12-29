@@ -1,9 +1,9 @@
 {
-  "ran_at": "2026-12-15T17:02:35.131Z",
+  "ran_at": "2026-12-29T19:06:20.200Z",
   "anchor": "https://testanchor.stellar.org",
   "asset_cashed_out": "XLM",
   "note": "Stellar test anchor with test assets; the bank is simulated.",
-  "supplier": "GCWTDUYLI2O455BFSCUZMNSPCZ5QQ37WDQMWMUOM43N5FGG4XP2FRXZD",
+  "supplier": "GBVZXVZZNWSWIOVUKRU6MM4QAKFDVVKPNC2AEH2OSXL3HVH642RMVXYX",
   "cashed_out": true,
   "steps": [
     {
@@ -15,15 +15,15 @@
     },
     {
       "what": "Supplier wallet opened and trusts the anchor's test asset",
-      "supplier": "GCWTDUYLI2O455BFSCUZMNSPCZ5QQ37WDQMWMUOM43N5FGG4XP2FRXZD",
-      "tx": "https://stellar.expert/explorer/testnet/tx/4ef88f4c0626a51cc9ddb75d3d1b5bc9e22478a45f9d84bd3abbf6efb32d0c17"
+      "supplier": "GBVZXVZZNWSWIOVUKRU6MM4QAKFDVVKPNC2AEH2OSXL3HVH642RMVXYX",
+      "tx": "https://stellar.expert/explorer/testnet/tx/7b4dde6ce3003b5f05258072970bae2c58bc7224c018461e8de62916500f777c"
     },
     {
       "what": "Supplier signed in to the anchor with its wallet key (SEP-10)"
     },
     {
       "what": "Supplier sent its (test) bank details to the anchor (SEP-12)",
-      "customer": "200fd92a-4f7d-42fa-bb04-96260feba0a1"
+      "customer": "80088da8-2ab5-428b-ab03-6979793e042e"
     },
     {
       "what": "Read what the anchor can do (SEP-6 info)",
@@ -40,7 +40,7 @@
     },
     {
       "what": "Asked the anchor for a test deposit of 10 SRT",
-      "id": "d8cfea83-3b94-4eb1-a072-2b19ddab5f40",
+      "id": "3503efd3-665d-4871-b745-2d9be3579a12",
       "how": "Check the transaction for more information about how to deposit."
     },
     {
@@ -51,12 +51,12 @@
     },
     {
       "what": "Direct cash-out stalled, so the supplier opened the anchor's cash-out page (SEP-24)",
-      "id": "17c6bb93-e2c6-4224-825d-21b91291ca15"
+      "id": "33e02348-efac-4af5-84b8-651c7e59320e"
     },
     {
       "what": "Supplier sent 5.00 test XLM to the anchor to cash out to its bank",
-      "id": "17c6bb93-e2c6-4224-825d-21b91291ca15",
-      "tx": "https://stellar.expert/explorer/testnet/tx/d939e694df43bd53e50468c2c06db1accdb6725835ca719e08f629ad198d010a"
+      "id": "33e02348-efac-4af5-84b8-651c7e59320e",
+      "tx": "https://stellar.expert/explorer/testnet/tx/4ca477c2427873a4fc2b0d7df455e46116f2bc39967b6ad6340e1908fd5b6873"
     },
     {
       "what": "Cash-out status at the anchor",
