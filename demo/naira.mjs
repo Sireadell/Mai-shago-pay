@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import * as S from '@stellar/stellar-sdk';
-import {
+import { PAY_EARLY,
   rpc, Keypair, Operation, xdr, Address, Asset, scValToNative, server, ROOT, SHOP_WASM,
   IC, AL, SC, USDC, tx, acct, log, sym, addr, u32, i128, u64, str, vec, bytes, struct, map, external,
   fund, codeHash, build, call, classic, soroban, asShop, why,
@@ -69,7 +69,7 @@ await call(issuer, sac, 'mint', [addr(shop), i128(50n * USDC)]);
 const rule = await asShop({ relayer, shop, signer: owner, ruleId: 0, contract: shop, fn: 'add_context_rule', args: [
   vec([sym('CallContract'), addr(sac)]), str('agent pays suppliers'), xdr.ScVal.scvVoid(), vec([external(agent)]),
   map([
-    [addr(IC), struct({ receipt_confirmer: addr(priceKeeper.publicKey()) })],
+    [addr(IC), struct({ pay_early_secs: u64(PAY_EARLY), receipt_confirmer: addr(priceKeeper.publicKey()) })],
     [addr(AL), struct({ suppliers: vec([addr(supplier.publicKey())]) })],
     [addr(SC), struct({ spending_limit: i128(100n * USDC), period_ledgers: u32(17280) })],
   ]),

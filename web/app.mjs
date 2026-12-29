@@ -20,6 +20,7 @@ const sym = (s) => xdr.ScVal.scvSymbol(s);
 const addr = (a) => Address.fromString(a).toScVal();
 const u32 = (n) => xdr.ScVal.scvU32(n);
 const i128 = (n) => S.nativeToScVal(BigInt(n), { type: 'i128' });
+const PAY_EARLY = 30 * 86400; // the owner lets the agent pay on delivery
 const u64 = (n) => S.nativeToScVal(BigInt(n), { type: 'u64' });
 const str = (s) => S.nativeToScVal(s, { type: 'string' });
 const vec = (xs) => xdr.ScVal.scvVec(xs);
@@ -156,6 +157,7 @@ const REASONS = {
   3205: 'that address is not one of your approved suppliers',
   3221: "that would pass the agent's 100 USDC daily limit",
   3309: 'that is more than you owe for stock that arrived',
+  3328: 'that bill is not due yet',
   3310: 'there is no bill to pay', 3312: 'no delivery has been counted in yet',
 };
 // Which shop rule said no: the first contract error raised by one of our policies.
@@ -205,7 +207,7 @@ async function step3() {
   const r = await asShop({ who: 'owner', ruleId: 0, contract: st.shop, fn: 'add_context_rule', args: [
     vec([sym('CallContract'), addr(st.sac)]), str('agent pays suppliers'), xdr.ScVal.scvVoid(), vec([agentSigner()]),
     map([
-      [addr(C.invoice_credit), struct({ receipt_confirmer: addr(st.stock.publicKey()) })],
+      [addr(C.invoice_credit), struct({ pay_early_secs: u64(PAY_EARLY), receipt_confirmer: addr(st.stock.publicKey()) })],
       [addr(C.supplier_allowlist), struct({ suppliers: vec([addr(st.supplier.publicKey())]) })],
       [addr(C.spending_cap), struct({ spending_limit: i128(100n * USDC), period_ledgers: u32(17280) })],
     ]),

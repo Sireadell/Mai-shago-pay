@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import {
+import { PAY_EARLY,
   rpc, Keypair, Operation, xdr, Address, Asset, scValToNative, server, ROOT, SHOP_WASM,
   IC, AL, SC, USDC, tx, acct, log, sym, addr, u32, i128, u64, str, vec, bytes, struct, map, external,
   fund, codeHash, retry, build, call, tryCall, stockReceipt, classic, soroban, asShop, why,
@@ -67,7 +67,7 @@ const rule = await asShop({
     xdr.ScVal.scvVoid(),
     vec([external(agent)]),
     map([
-      [addr(IC), struct({ receipt_confirmer: addr(priceKeeper.publicKey()) })],
+      [addr(IC), struct({ pay_early_secs: u64(PAY_EARLY), receipt_confirmer: addr(priceKeeper.publicKey()) })],
       [addr(AL), struct({ suppliers: vec(Object.values(sup).map((x) => addr(x.g))) })],
       [addr(SC), struct({ spending_limit: i128(CAP), period_ledgers: u32(17280) })],
     ]),

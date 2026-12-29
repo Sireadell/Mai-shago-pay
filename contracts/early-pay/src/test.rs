@@ -31,6 +31,9 @@ enum PoolKey {
 #[contract]
 pub struct MockPool;
 
+/// Lets the agent pay bills long before they are due.
+const ANY_DAY: u64 = u64::MAX;
+
 #[contractimpl]
 impl MockPool {
     pub fn __constructor(e: &Env, usdc: Address, xlm: Address) {
@@ -171,7 +174,7 @@ fn setup<'a>() -> T<'a> {
     };
     ic.install(
         &InstallParams {
-            receipt_confirmer: Some(confirmer.clone()),
+            receipt_confirmer: Some(confirmer.clone()), pay_early_secs: ANY_DAY
         },
         &token_rule,
         &shop,

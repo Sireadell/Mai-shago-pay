@@ -30,6 +30,9 @@ const NOW: u64 = 1_765_800_000;
 const DAY: u64 = 86_400;
 const EXPIRATION_LEDGER: u32 = 100;
 
+/// Lets the agent pay bills long before they are due.
+const ANY_DAY: u64 = u64::MAX;
+
 /// Stands in for the agent's key: approves whatever it is asked to.
 /// The policies, not this signer, decide what the agent may pay.
 #[contract]
@@ -109,7 +112,7 @@ impl Shop {
         let ic_id = e.register(InvoiceCredit, ());
         let al_id = e.register(SupplierAllowlist, ());
         let mut policies: Map<Address, Val> = Map::new(&e);
-        policies.set(ic_id.clone(), InstallParams { receipt_confirmer: None }.into_val(&e));
+        policies.set(ic_id.clone(), InstallParams { receipt_confirmer: None, pay_early_secs: ANY_DAY }.into_val(&e));
         policies.set(
             al_id.clone(),
             AllowlistParams { suppliers: vec![&e, supplier.clone()] }.into_val(&e),

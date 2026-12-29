@@ -31,6 +31,7 @@ const ERRORS = {
   3205: 'supplier is not on the approved list',
   3221: "over the agent's 100 USDC daily limit",
   3309: 'more than the shop owes for goods that arrived',
+  3328: 'the bill is not due yet',
   3312: 'no confirmed delivery to pay for',
   3310: 'no invoice to pay',
   3323: 'this stock receipt already confirmed another invoice',
@@ -46,6 +47,7 @@ const sym = (s) => xdr.ScVal.scvSymbol(s);
 const addr = (a) => Address.fromString(a).toScVal();
 const u32 = (n) => xdr.ScVal.scvU32(n);
 const i128 = (n) => S.nativeToScVal(BigInt(n), { type: 'i128' });
+const PAY_EARLY = 30 * 86400; // the owner lets the agent pay on delivery
 const u64 = (n) => S.nativeToScVal(BigInt(n), { type: 'u64' });
 const str = (s) => S.nativeToScVal(s, { type: 'string' });
 const vec = (xs) => xdr.ScVal.scvVec(xs);
@@ -260,7 +262,7 @@ const rule = await asShop({
     xdr.ScVal.scvVoid(),
     vec([external(agent)]),
     map([
-      [addr(IC), struct({ receipt_confirmer: addr(priceKeeper.publicKey()) })],
+      [addr(IC), struct({ pay_early_secs: u64(PAY_EARLY), receipt_confirmer: addr(priceKeeper.publicKey()) })],
       [addr(AL), struct({ suppliers: vec([addr(supplier.publicKey())]) })],
       [addr(SC), struct({ spending_limit: i128(100n * USDC), period_ledgers: u32(17280) })],
     ]),
@@ -356,7 +358,7 @@ const rule2 = await asShop({
     xdr.ScVal.scvVoid(),
     vec([external(agent)]),
     map([
-      [addr(IC), struct({ receipt_confirmer: addr(priceKeeper.publicKey()) })],
+      [addr(IC), struct({ pay_early_secs: u64(PAY_EARLY), receipt_confirmer: addr(priceKeeper.publicKey()) })],
       [addr(AL), struct({ suppliers: vec([addr(sp)]) })],
       [addr(SC), struct({ spending_limit: i128(100n * USDC), period_ledgers: u32(17280) })],
     ]),
@@ -472,7 +474,7 @@ const ruleArgs4 = [
   xdr.ScVal.scvVoid(),
   vec([external(agent)]),
   map([
-    [addr(IC), struct({ receipt_confirmer: addr(priceKeeper.publicKey()) })],
+    [addr(IC), struct({ pay_early_secs: u64(PAY_EARLY), receipt_confirmer: addr(priceKeeper.publicKey()) })],
     [addr(AL), struct({ suppliers: vec([addr(sp)]) })],
     [addr(SC), struct({ spending_limit: i128(100n * USDC), period_ledgers: u32(17280) })],
   ]),
@@ -520,7 +522,7 @@ const rule3 = await asShop({
     xdr.ScVal.scvVoid(),
     vec([external(agent)]),
     map([
-      [addr(IC), struct({ receipt_confirmer: addr(priceKeeper.publicKey()) })],
+      [addr(IC), struct({ pay_early_secs: u64(PAY_EARLY), receipt_confirmer: addr(priceKeeper.publicKey()) })],
       [addr(AL), struct({ suppliers: vec(Object.values(sup).map((x) => addr(x.g))) })],
       [addr(SC), struct({ spending_limit: i128(500n * USDC), period_ledgers: u32(17280) })],
     ]),

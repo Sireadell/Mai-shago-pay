@@ -93,6 +93,7 @@ pub struct AccountConfig {
     pub receipt_confirmer: Option<Address>,
     pub next_id: u32,
     pub next_order_id: u32,
+    pub pay_early_secs: u64,
 }
 
 // ---------- this contract ----------

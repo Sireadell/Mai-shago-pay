@@ -40,6 +40,7 @@ if (!RETURN_TO || !StrKey.isValidEd25519PublicKey(RETURN_TO)) throw new Error('R
 
 // ---------- helpers ----------
 const sym = (s) => xdr.ScVal.scvSymbol(s), addr = (a) => Address.fromString(a).toScVal(), u32 = (n) => xdr.ScVal.scvU32(Number(n));
+const PAY_EARLY = 30 * 86400; // the owner lets the agent pay on delivery
 const i128 = (n) => S.nativeToScVal(BigInt(n), { type: 'i128' }), u64 = (n) => S.nativeToScVal(BigInt(n), { type: 'u64' });
 const str = (s) => S.nativeToScVal(s, { type: 'string' }), vec = (x) => xdr.ScVal.scvVec(x), bytes = (b) => xdr.ScVal.scvBytes(Buffer.from(b));
 const struct = (o) => xdr.ScVal.scvMap(Object.keys(o).sort().map((k) => new xdr.ScMapEntry({ key: sym(k), val: o[k] })));
@@ -153,7 +154,7 @@ async function asShop({ signer, ruleId, contract, fn, args, simulateOnly = false
 const rule = await asShop({ signer: owner, ruleId: 0, contract: shop, fn: 'add_context_rule', args: [
   vec([sym('CallContract'), addr(USDC)]), str('agent pays suppliers'), xdr.ScVal.scvVoid(), vec([external(agent)]),
   map([
-    [addr(ids.invoice_credit), struct({ receipt_confirmer: addr(D.publicKey()) })],
+    [addr(ids.invoice_credit), struct({ pay_early_secs: u64(PAY_EARLY), receipt_confirmer: addr(D.publicKey()) })],
     [addr(ids.supplier_allowlist), struct({ suppliers: vec([addr(sup.publicKey())]) })],
     [addr(ids.spending_cap), struct({ spending_limit: i128(20_000_000n), period_ledgers: u32(17280) })],
   ]),

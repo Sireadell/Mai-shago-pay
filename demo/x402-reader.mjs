@@ -20,7 +20,7 @@ import { encodePaymentRequiredHeader, decodePaymentSignatureHeader, encodePaymen
 import { createEd25519Signer } from '@x402/stellar';
 import { ExactStellarScheme as ClientScheme } from '@x402/stellar/exact/client';
 import { ExactStellarScheme as FacilitatorScheme } from '@x402/stellar/exact/facilitator';
-import {
+import { PAY_EARLY, u64,
   S, rpc, Keypair, Operation, xdr, Address, Asset, scValToNative, server, ROOT, SHOP_WASM,
   IC, AL, SC, USDC, tx, acct, log, sym, addr, u32, i128, vec, struct, map, external,
   fund, codeHash, build, call, classic, soroban, asShop, why, kitSigner, signAuthEntryWithSigners,
@@ -53,7 +53,7 @@ log('shop', shop);
 const payRule = await asShop({ relayer, shop, signer: owner, ruleId: 0, contract: shop, fn: 'add_context_rule', args: [
   vec([sym('CallContract'), addr(sac)]), S.nativeToScVal('agent pays suppliers', { type: 'string' }), xdr.ScVal.scvVoid(), vec([external(agent)]),
   map([
-    [addr(IC), struct({ receipt_confirmer: xdr.ScVal.scvVoid() })],
+    [addr(IC), struct({ pay_early_secs: u64(PAY_EARLY), receipt_confirmer: xdr.ScVal.scvVoid() })],
     [addr(AL), struct({ suppliers: vec([addr(supplier.publicKey())]) })],
     [addr(SC), struct({ spending_limit: i128(100n * USDC), period_ledgers: u32(17280) })],
   ]),

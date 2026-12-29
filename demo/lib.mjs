@@ -34,6 +34,7 @@ const ERRORS = {
   3205: 'supplier is not on the approved list',
   3221: "over the agent's 100 USDC daily limit",
   3309: 'more than the shop owes for goods that arrived',
+  3328: 'the bill is not due yet',
   3312: 'no confirmed delivery to pay for',
   3310: 'no invoice to pay',
   3323: 'this stock receipt already confirmed another invoice',
@@ -234,3 +235,7 @@ export {
   sym, addr, u32, i128, u64, str, vec, bytes, struct, map, external,
   fund, retry, submit, build, call, tryCall, stockReceipt, classic, soroban, asShop, why, kitSigner, signAuthEntryWithSigners, codeHash, registry,
 };
+
+// The owner's choice for a shop that pays on delivery: the agent may pay a bill
+// up to 30 days before it is due. The default (0) waits for the due date.
+export const PAY_EARLY = 30 * 86400;

@@ -20,7 +20,9 @@
 //!    invoice nobody confirmed, or paying someone with no open invoice all
 //!    fail on-chain.
 //! 5. Payments go to the oldest due invoice first. A muxed recipient whose id
-//!    is an invoice number pays that invoice only.
+//!    is an invoice number pays that invoice only. A bill that is not due yet
+//!    can't be paid, unless the owner allowed early payment at install
+//!    (`pay_early_secs`), so a bill message can't make the agent pay sooner.
 //! 6. When an invoice is fully paid, the supplier's credit record counts it as
 //!    on time or late. That record is readable by anyone.
 //! 7. Early pay: once an invoice is confirmed by a stock receipt, the supplier
@@ -114,6 +116,9 @@ pub enum InvoiceError {
     InvoiceAssigned = 3326,
     /// An invoice can't be sold to the shop or back to its own supplier.
     BadAssignee = 3327,
+    /// The money is owed, but the bill is not due yet and the owner did not
+    /// allow paying it this early.
+    NotDueYet = 3328,
 }
 
 #[contracttype]
@@ -218,6 +223,9 @@ pub struct InstallParams {
     /// Who besides the owner may confirm an invoice with a stock receipt
     /// (for example Price Keeper's signing key). `None` means owner only.
     pub receipt_confirmer: Option<Address>,
+    /// How many seconds before a bill's due date the agent may pay it.
+    /// 0 means only once it is due.
+    pub pay_early_secs: u64,
 }
 
 #[contracttype]
@@ -228,6 +236,7 @@ pub struct AccountConfig {
     pub receipt_confirmer: Option<Address>,
     pub next_id: u32,
     pub next_order_id: u32,
+    pub pay_early_secs: u64,
 }
 
 #[contracttype]
@@ -479,6 +488,20 @@ fn unpaid_to(e: &Env, account: &Address, to: &Address) -> i128 {
     total
 }
 
+/// The part of `unpaid_to` on bills due no later than `until`.
+fn unpaid_due_by(e: &Env, account: &Address, to: &Address, until: u64) -> i128 {
+    let mut total: i128 = 0;
+    for id in open_ids(e, account, to).iter() {
+        let inv = invoice(e, account, id);
+        // The list is sorted by due date.
+        if inv.due > until {
+            break;
+        }
+        total += inv.payable - inv.paid;
+    }
+    total
+}
+
 /// Adds a confirmed invoice to the open list, keeping it sorted by due date
 /// (then by id), so payments always go to the oldest debt first.
 fn open_invoice(e: &Env, account: &Address, inv: &Invoice) {
@@ -679,6 +702,8 @@ impl Policy for InvoiceCredit {
             panic_with_error!(e, InvoiceError::WrongRule)
         }
         let p = read_transfer(e, &cfg.token, &context, &smart_account);
+        // Bills due after this moment can't be paid yet.
+        let payable_until = e.ledger().timestamp().saturating_add(cfg.pay_early_secs);
 
         match p.invoice_id {
             Some(id) => {
@@ -693,6 +718,9 @@ impl Policy for InvoiceCredit {
                 if p.amount > inv.payable - inv.paid {
                     panic_with_error!(e, InvoiceError::MoreThanOwed)
                 }
+                if inv.due > payable_until {
+                    panic_with_error!(e, InvoiceError::NotDueYet)
+                }
                 pay_invoice(e, &smart_account, &mut inv, p.amount);
             }
             None => {
@@ -700,6 +728,9 @@ impl Policy for InvoiceCredit {
                 // recipient is a supplier or a lender an invoice was sold to.
                 if p.amount > unpaid_to(e, &smart_account, &p.supplier) {
                     panic_with_error!(e, InvoiceError::MoreThanOwed)
+                }
+                if p.amount > unpaid_due_by(e, &smart_account, &p.supplier, payable_until) {
+                    panic_with_error!(e, InvoiceError::NotDueYet)
                 }
                 let mut left = p.amount;
                 for id in open_ids(e, &smart_account, &p.supplier).iter() {
@@ -741,6 +772,7 @@ impl Policy for InvoiceCredit {
                     token,
                     context_rule_id: context_rule.id,
                     receipt_confirmer: install_params.receipt_confirmer,
+                    pay_early_secs: install_params.pay_early_secs,
                     next_id: old.next_id,
                     next_order_id: old.next_order_id,
                 },
@@ -754,6 +786,7 @@ impl Policy for InvoiceCredit {
                 token,
                 context_rule_id: context_rule.id,
                 receipt_confirmer: install_params.receipt_confirmer,
+                pay_early_secs: install_params.pay_early_secs,
                 next_id: 1,
                 next_order_id: 1,
             },

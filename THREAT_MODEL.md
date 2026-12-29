@@ -22,6 +22,7 @@ What can go wrong when an agent pays a shop's suppliers, and what stops it. Each
 | --- | --- | --- |
 | Agent is talked into paying a stranger | Supplier allowlist policy: only approved suppliers can be paid (error 3205) | `supplier-allowlist` tests; PROOF section 13 |
 | Agent pays a bill before the stock arrives | Invoice policy: only bills confirmed by the owner or a stock receipt can be paid (error 3309) | `refuses_unconfirmed_invoice`; PROOF section 1 |
+| A fake message rushes the agent into paying a real bill early | Invoice policy: a bill can't be paid before its due date, unless the owner allowed paying early (error 3328) | `a_bill_is_not_paid_before_it_is_due`; PROOF section 14 |
 | Supplier bills more than it delivered | A bill's payable amount is the lowest of the bill, the stock counted in and the order | `short_delivery_pays_only_what_arrived`; PROOF section 1 |
 | Supplier bills more than was ordered | Bills must point to an open order, and the order caps what can be billed | `order_caps_what_the_supplier_can_invoice` |
 | Supplier gets paid twice for one delivery | Paid amounts are tracked per bill; one stock receipt can confirm only one bill (error 3323) | `refuses_paying_twice`, `one_receipt_confirms_one_invoice` |
@@ -35,6 +36,7 @@ What can go wrong when an agent pays a shop's suppliers, and what stops it. Each
 
 ## What is not covered yet
 
+- **An owner who allows early payment** (the demo shops allow 30 days, to pay on delivery) can have a real bill paid sooner by a fake message. The money still goes only to that supplier, for stock that arrived. Due dates are set by the supplier on the bill.
 - **A stolen stock app key** can confirm bills up to what the owner ordered from approved suppliers. It cannot pay anyone. The owner can reinstall the policy with a new confirmer.
 - **A supplier and the stock app working together** could confirm stock that never arrived. This needs a second count or spot checks, which are not built.
 - **A lost phone:** passkey recovery is left to the phone's own passkey sync. There is no second owner key yet.

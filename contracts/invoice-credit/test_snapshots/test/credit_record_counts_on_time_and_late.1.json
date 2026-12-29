@@ -19,6 +19,14 @@
                   "map": [
                     {
                       "key": {
+                        "symbol": "pay_early_secs"
+                      },
+                      "val": {
+                        "u64": "18446744073709551615"
+                      }
+                    },
+                    {
+                      "key": {
                         "symbol": "receipt_confirmer"
                       },
                       "val": {
@@ -652,6 +660,14 @@
                     },
                     "val": {
                       "u32": 2
+                    }
+                  },
+                  {
+                    "key": {
+                      "symbol": "pay_early_secs"
+                    },
+                    "val": {
+                      "u64": "18446744073709551615"
                     }
                   },
                   {

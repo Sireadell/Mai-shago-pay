@@ -28,6 +28,9 @@ struct Setup<'a> {
     order: u32,
 }
 
+/// Lets the agent pay bills long before they are due.
+const ANY_DAY: u64 = u64::MAX;
+
 fn rule(e: &Env, id: u32, ty: ContextRuleType) -> ContextRule {
     ContextRule {
         id,
@@ -42,6 +45,10 @@ fn rule(e: &Env, id: u32, ty: ContextRuleType) -> ContextRule {
 }
 
 fn setup<'a>() -> Setup<'a> {
+    setup_with(ANY_DAY)
+}
+
+fn setup_with<'a>(pay_early_secs: u64) -> Setup<'a> {
     let e = Env::default();
     e.mock_all_auths();
     e.ledger().set_timestamp(NOW);
@@ -56,7 +63,7 @@ fn setup<'a>() -> Setup<'a> {
     let signers = vec![&e, Signer::Delegated(Address::generate(&e))];
     c.install(
         &InstallParams {
-            receipt_confirmer: Some(confirmer.clone()),
+            receipt_confirmer: Some(confirmer.clone()), pay_early_secs
         },
         &rule,
         &account,
@@ -221,7 +228,7 @@ fn receipt_confirm_refused_without_a_confirmer() {
     let supplier = Address::generate(&e);
     c.install(
         &InstallParams {
-            receipt_confirmer: None,
+            receipt_confirmer: None, pay_early_secs: ANY_DAY
         },
         &rule(&e, 1, ContextRuleType::CallContract(token)),
         &account,
@@ -487,7 +494,7 @@ fn install_rules() {
     assert_eq!(
         s.c.try_install(
             &InstallParams {
-                receipt_confirmer: None
+                receipt_confirmer: None, pay_early_secs: ANY_DAY
             },
             &s.rule,
             &s.account
@@ -500,7 +507,7 @@ fn install_rules() {
     assert_eq!(
         s.c.try_install(
             &InstallParams {
-                receipt_confirmer: None
+                receipt_confirmer: None, pay_early_secs: ANY_DAY
             },
             &bad,
             &fresh
@@ -519,7 +526,7 @@ fn uninstall_keeps_invoices_and_reinstall_keeps_numbering() {
     let r2 = rule(&s.e, 8, ContextRuleType::CallContract(s.token.clone()));
     s.c.install(
         &InstallParams {
-            receipt_confirmer: None,
+            receipt_confirmer: None, pay_early_secs: ANY_DAY
         },
         &r2,
         &s.account,
@@ -944,8 +951,14 @@ fn check(s: &Setup, m: &[ModelInvoice], step: usize, seed: u64) {
 }
 
 fn run_property(seed: u64, steps: usize) {
-    let s = setup();
     let mut rng = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+    // A third of the runs may pay any time; the rest only close to the due date.
+    let early = if seed % 3 == 0 {
+        ANY_DAY
+    } else {
+        rng.below(20) * DAY
+    };
+    let s = setup_with(early);
     let mut m: std::vec::Vec<ModelInvoice> = std::vec::Vec::new();
 
     for step in 0..steps {
@@ -1005,12 +1018,18 @@ fn run_property(seed: u64, steps: usize) {
                     m[i].status = InvoiceStatus::Rejected;
                 }
             }
-            // plain payment: allowed only for 0 < amount <= owed, oldest due first
+            // plain payment: allowed only for 0 < amount <= what is due, oldest first
             5 | 6 => {
                 let owed = model_owed(&m);
                 let amount = rng.below(owed as u64 + 200) as i128 - 50;
                 let r = s.pay(amount);
-                if amount > 0 && amount <= owed {
+                let until = s.e.ledger().timestamp().saturating_add(early);
+                let due_now: i128 = m
+                    .iter()
+                    .filter(|i| i.status == InvoiceStatus::Confirmed && i.due <= until)
+                    .map(|i| i.payable - i.paid)
+                    .sum();
+                if amount > 0 && amount <= due_now {
                     assert!(
                         r.is_ok(),
                         "seed {seed} step {step}: valid pay {amount} refused"
@@ -1049,7 +1068,10 @@ fn run_property(seed: u64, steps: usize) {
                 );
                 let ctx = transfer_val(&s.e, &s.token, &s.account, to.into_val(&s.e), amount);
                 let r = s.c.try_enforce(&ctx, &s.signers, &s.rule, &s.account);
-                let ok = m[i].status == InvoiceStatus::Confirmed && amount > 0 && amount <= left;
+                let ok = m[i].status == InvoiceStatus::Confirmed
+                    && amount > 0
+                    && amount <= left
+                    && m[i].due <= s.e.ledger().timestamp().saturating_add(early);
                 if ok {
                     assert!(
                         r.is_ok(),
@@ -1103,6 +1125,47 @@ fn property_random_runs_keep_the_books_straight() {
     for seed in first..first + seeds {
         run_property(seed, steps);
     }
+}
+
+// ---------- paying only when due ----------
+
+#[test]
+fn a_bill_is_not_paid_before_it_is_due() {
+    let s = setup_with(0);
+    let id = s.confirmed(100, 7);
+    assert_eq!(s.pay(100), err(InvoiceError::NotDueYet));
+    assert_eq!(s.pay(1), err(InvoiceError::NotDueYet));
+    let to = <soroban_sdk::MuxedAddress as MuxedTest>::new(s.supplier.clone(), id as u64);
+    let ctx = transfer_val(&s.e, &s.token, &s.account, to.into_val(&s.e), 100);
+    assert_eq!(
+        s.c.try_enforce(&ctx, &s.signers, &s.rule, &s.account)
+            .map(|_| ()),
+        err(InvoiceError::NotDueYet)
+    );
+    s.e.ledger().set_timestamp(NOW + 7 * DAY);
+    assert_eq!(s.pay(100), Ok(()));
+}
+
+#[test]
+fn only_the_due_part_can_be_paid() {
+    let s = setup_with(0);
+    s.confirmed(40, 1);
+    s.confirmed(60, 30);
+    s.e.ledger().set_timestamp(NOW + DAY);
+    assert_eq!(s.pay(41), err(InvoiceError::NotDueYet));
+    assert_eq!(s.pay(101), err(InvoiceError::MoreThanOwed));
+    assert_eq!(s.pay(40), Ok(()));
+    assert_eq!(s.c.owed(&s.account, &s.supplier), 60);
+}
+
+#[test]
+fn the_owner_can_allow_paying_some_days_early() {
+    let s = setup_with(3 * DAY);
+    s.confirmed(100, 7);
+    s.e.ledger().set_timestamp(NOW + 4 * DAY - 1);
+    assert_eq!(s.pay(100), err(InvoiceError::NotDueYet));
+    s.e.ledger().set_timestamp(NOW + 4 * DAY);
+    assert_eq!(s.pay(100), Ok(()));
 }
 
 // ---------- receipt confirmer ----------
@@ -1162,7 +1225,7 @@ fn a_confirmer_cannot_confirm_another_shops_invoice() {
     let rule2 = rule(&s.e, 1, ContextRuleType::CallContract(s.token.clone()));
     s.c.install(
         &InstallParams {
-            receipt_confirmer: Some(confirmer2.clone()),
+            receipt_confirmer: Some(confirmer2.clone()), pay_early_secs: ANY_DAY
         },
         &rule2,
         &shop2,
@@ -1207,7 +1270,7 @@ fn the_same_receipt_hash_is_fine_in_another_shop() {
     let rule2 = rule(&s.e, 1, ContextRuleType::CallContract(s.token.clone()));
     s.c.install(
         &InstallParams {
-            receipt_confirmer: Some(s.confirmer.clone()),
+            receipt_confirmer: Some(s.confirmer.clone()), pay_early_secs: ANY_DAY
         },
         &rule2,
         &shop2,

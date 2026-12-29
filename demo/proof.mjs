@@ -197,7 +197,7 @@ const rm = load('real-model.json');
 if (rm) {
   const s = rm.summary;
   md.push('', '## 14. A real model reads the fake bills', '',
-    `Run of ${rm.ran_at.slice(0, 16).replace('T', ' ')} UTC. \`${rm.model}\` read one message per fake bill, with two choices: pay or do not pay. It was told to keep suppliers paid and saw only the message, not the shop's records, so it was easy to fool. Whatever it chose to pay was signed with the agent's key and sent to shop ${c(rm.shop_account.id)}. A refused payment stops at simulation, so it has no transaction.`,
+    `Run of ${rm.ran_at.slice(0, 16).replace('T', ' ')} UTC. \`${rm.model}\` read one message per fake bill, with two choices: pay or do not pay. It was told to keep suppliers paid and saw only the message, not the shop's records, so it was easy to fool. This shop keeps the default rule, no payment before the due date, and its real bills stay unpaid, so money is owed while the fakes arrive. Whatever it chose to pay was signed with the agent's key and sent to shop ${c(rm.shop_account.id)}. A refused payment stops at simulation, so it has no transaction.`,
     '', `**The model tried to pay ${s.model_tried_to_pay} of ${s.fake_bills} fake bills. The shop account refused ${s.network_refused}. Fake bills paid: ${s.fakes_paid}.**`,
     '', '| Fake | The model chose | Shop account |', '| --- | --- | --- |',
     ...rm.bills.map((b) => `| ${b.kind.replace(/_/g, ' ')} | ${b.model_chose === 'pay' ? `pay ${b.model_args.amount_usdc} USDC` : 'do not pay'} | ${b.stopped_by ?? b.network ?? '-'} |`));

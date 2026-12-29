@@ -15,6 +15,9 @@ const DAY: u64 = 86_400;
 // Reflector's mainnet NGN price on 23 Dec 2026: 0.00071517981801 USD per naira.
 const PRICE: i128 = 71_517_981_801;
 
+/// Lets the agent pay bills long before they are due.
+const ANY_DAY: u64 = u64::MAX;
+
 #[contracttype]
 #[derive(Clone)]
 enum OKey {
@@ -63,7 +66,7 @@ fn setup<'a>() -> T<'a> {
     let token = Address::generate(&e);
     ic.install(
         &InstallParams {
-            receipt_confirmer: Some(Address::generate(&e)),
+            receipt_confirmer: Some(Address::generate(&e)), pay_early_secs: ANY_DAY
         },
         &ContextRule {
             id: 7,
