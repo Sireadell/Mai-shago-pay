@@ -1,6 +1,6 @@
 {
   "network": "testnet",
-  "ran_at": "2026-12-23T22:07:01.239Z",
+  "ran_at": "2026-12-30T18:20:19.644Z",
   "blend": {
     "pool": "CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF",
     "pool_link": "https://stellar.expert/explorer/testnet/contract/CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF",
@@ -9,22 +9,22 @@
     "source": "blend-capital/blend-utils testnet.contracts.json"
   },
   "early_pay": {
-    "id": "CD7Y533SPQYJX5DUOMB4O43SAS6DILKPCTSDUSAF4FBZWW5PI26NWWFF",
-    "link": "https://stellar.expert/explorer/testnet/contract/CD7Y533SPQYJX5DUOMB4O43SAS6DILKPCTSDUSAF4FBZWW5PI26NWWFF",
+    "id": "CDK66BKMWZZ524OHSQFQ2QVABZSOCTQQJOJ7YYDOVV7KFIXPSQINHNBM",
+    "link": "https://stellar.expert/explorer/testnet/contract/CDK66BKMWZZ524OHSQFQ2QVABZSOCTQQJOJ7YYDOVV7KFIXPSQINHNBM",
     "discount_bps": 200,
     "code": "unverified/mai-shago-early-pay@1.0.0"
   },
   "shop_code": "unverified/mai-shago-shop-account@1.0.0",
   "shop_account": {
-    "id": "CATLD772VIJHWCRATC5QKVEKLKILHNQUBTAO64NHKLE2BCPXTS2I7P6H",
-    "link": "https://stellar.expert/explorer/testnet/contract/CATLD772VIJHWCRATC5QKVEKLKILHNQUBTAO64NHKLE2BCPXTS2I7P6H"
+    "id": "CDWC53ELL7O3GJQULEZKDKHKSZKWEGFNMZCAJSLOYFVC7GDMEH4W6KE7",
+    "link": "https://stellar.expert/explorer/testnet/contract/CDWC53ELL7O3GJQULEZKDKHKSZKWEGFNMZCAJSLOYFVC7GDMEH4W6KE7"
   },
   "summary": {
     "bills_advanced": 3,
     "face_test_usdc": 164.1333334,
     "advanced_test_usdc": 160.8506666,
     "blend_repaid": true,
-    "financier_margin_test_usdc": 3.2825636,
+    "financier_margin_test_usdc": 3.2825784,
     "tricks": 4,
     "tricks_refused": 4
   },
@@ -40,9 +40,9 @@
       "bill": 1,
       "face_test_usdc": 46.6666667,
       "advanced_test_usdc": 45.7333333,
-      "advance_tx": "https://stellar.expert/explorer/testnet/tx/66c963a308e07673a749dbc40268f08a439a4e50ef023a4478ae64d4c24de0dc",
+      "advance_tx": "https://stellar.expert/explorer/testnet/tx/35176e934f19f1e0bd483e1cca82ef40828795c120127ce2dd609cc12126c856",
       "signed_with": "script key",
-      "paid_to_lender_tx": "https://stellar.expert/explorer/testnet/tx/2de8e841a88616d4c1a09978baaf5067e8e2d6ef66e57fe12927edc357768e66",
+      "paid_to_lender_tx": "https://stellar.expert/explorer/testnet/tx/758a7ca04c1d2d95d338a0508b7749bbe687f96020dec920fd1dad6c9380109e",
       "status": "Settled"
     },
     {
@@ -56,9 +56,9 @@
       "bill": 2,
       "face_test_usdc": 53.6666667,
       "advanced_test_usdc": 52.5933333,
-      "advance_tx": "https://stellar.expert/explorer/testnet/tx/503d84cd572e530ca8525a2ebeaddccb957395298594e9a881090d5c84e5aa2b",
+      "advance_tx": "https://stellar.expert/explorer/testnet/tx/f0e6b6e87b4b6978fe8657387aab59aefdec029cd71eac9db4c06e831b2ccff0",
       "signed_with": "script key",
-      "paid_to_lender_tx": "https://stellar.expert/explorer/testnet/tx/9540bbe082096d213d2f827ac98afb2cfaa42fa4f9609435300a4bc544106422",
+      "paid_to_lender_tx": "https://stellar.expert/explorer/testnet/tx/8a0f5365d8c82b9da4ad6985a64731b86397704eeeee5741a7cd19b44ec2cdd8",
       "status": "Settled"
     },
     {
@@ -72,9 +72,9 @@
       "bill": 3,
       "face_test_usdc": 63.8,
       "advanced_test_usdc": 62.524,
-      "advance_tx": "https://stellar.expert/explorer/testnet/tx/40b3f31ab27ad2ae708b49eae7abeb4f2b90253ac35b951e6ef3ce675d9de1b8",
+      "advance_tx": "https://stellar.expert/explorer/testnet/tx/e75b83506fc570856d280395e15aab798c32b033181b22d6a4677f8b434e19a3",
       "signed_with": "supplier page, own wallet (Stellar Wallets Kit)",
-      "paid_to_lender_tx": "https://stellar.expert/explorer/testnet/tx/424e2e64cd8773745cf34ef27036f95d949ff817916e6ac91c3ca6d70f3a003c",
+      "paid_to_lender_tx": "https://stellar.expert/explorer/testnet/tx/fecdea8b24080bf009420d72115e62b20bb49e8d6946ac501ad5f70e607a11bc",
       "status": "Settled"
     }
   ],
@@ -107,51 +107,51 @@
   "steps": [
     {
       "what": "financier puts up 9000 XLM, which goes into the Blend pool as collateral",
-      "tx": "https://stellar.expert/explorer/testnet/tx/dee16c19c79f64878219de5e24bbe6e5b2056c61fa7f098fa4797a57dc9df8b9"
+      "tx": "https://stellar.expert/explorer/testnet/tx/6ed00cb7a0f4e6289bd577c108b883980b575258f5080f785a752904572abe50"
     },
     {
       "what": "the owner approves the suppliers and the early-pay contract for the agent",
-      "tx": "https://stellar.expert/explorer/testnet/tx/2dea7d6a9f3a306b6689594c01806f078eb5cb538d7bb87b7053cb158fe0c324"
+      "tx": "https://stellar.expert/explorer/testnet/tx/bc814ef45e73b57ad7b4fcb1de8d248b051be0ed7bc05dbe0b4c0b3318ac9efe"
     },
     {
       "what": "S4 sells the stock-checked bill #1 (4 row matches/Ashana, 46.6666667 USDC) and is paid 45.7333333 USDC from Blend at once",
-      "tx": "https://stellar.expert/explorer/testnet/tx/66c963a308e07673a749dbc40268f08a439a4e50ef023a4478ae64d4c24de0dc"
+      "tx": "https://stellar.expert/explorer/testnet/tx/35176e934f19f1e0bd483e1cca82ef40828795c120127ce2dd609cc12126c856"
     },
     {
       "what": "S2 sells the stock-checked bill #2 (5 carton KREMELA 12G, 53.6666667 USDC) and is paid 52.5933333 USDC from Blend at once",
-      "tx": "https://stellar.expert/explorer/testnet/tx/503d84cd572e530ca8525a2ebeaddccb957395298594e9a881090d5c84e5aa2b"
+      "tx": "https://stellar.expert/explorer/testnet/tx/f0e6b6e87b4b6978fe8657387aab59aefdec029cd71eac9db4c06e831b2ccff0"
     },
     {
       "what": "S3 bills order #3 from the supplier page, signed in its own wallet (bill #3)",
-      "tx": "https://stellar.expert/explorer/testnet/tx/0366c5f13b8ec8ecb270c316e90fc3000a4c7d4c7d2a318eb084d29c2f998701"
+      "tx": "https://stellar.expert/explorer/testnet/tx/b01bff1f0e61a909937d2d73a8b64c37ddc90a2e54e6c1c46eb48e357df736c1"
     },
     {
       "what": "S3 sells the stock-checked bill #3 (3 carton Maggi star, 63.8 USDC) and is paid 62.524 USDC from Blend at once",
-      "tx": "https://stellar.expert/explorer/testnet/tx/40b3f31ab27ad2ae708b49eae7abeb4f2b90253ac35b951e6ef3ce675d9de1b8"
+      "tx": "https://stellar.expert/explorer/testnet/tx/e75b83506fc570856d280395e15aab798c32b033181b22d6a4677f8b434e19a3"
     },
     {
       "what": "Mai Shago pays bill #1 (46.6666667 USDC) to the early-pay contract, as the shop's rules require",
-      "tx": "https://stellar.expert/explorer/testnet/tx/2de8e841a88616d4c1a09978baaf5067e8e2d6ef66e57fe12927edc357768e66"
+      "tx": "https://stellar.expert/explorer/testnet/tx/758a7ca04c1d2d95d338a0508b7749bbe687f96020dec920fd1dad6c9380109e"
     },
     {
       "what": "Mai Shago pays bill #2 (53.6666667 USDC) to the early-pay contract, as the shop's rules require",
-      "tx": "https://stellar.expert/explorer/testnet/tx/9540bbe082096d213d2f827ac98afb2cfaa42fa4f9609435300a4bc544106422"
+      "tx": "https://stellar.expert/explorer/testnet/tx/8a0f5365d8c82b9da4ad6985a64731b86397704eeeee5741a7cd19b44ec2cdd8"
     },
     {
       "what": "Mai Shago pays bill #3 (63.8 USDC) to the early-pay contract, as the shop's rules require",
-      "tx": "https://stellar.expert/explorer/testnet/tx/424e2e64cd8773745cf34ef27036f95d949ff817916e6ac91c3ca6d70f3a003c"
+      "tx": "https://stellar.expert/explorer/testnet/tx/fecdea8b24080bf009420d72115e62b20bb49e8d6946ac501ad5f70e607a11bc"
     },
     {
       "what": "the early-pay contract repays Blend",
-      "tx": "https://stellar.expert/explorer/testnet/tx/f50c8440a74b9c6f05abea8c9dd54ecede6e703fa0c44f21b45ca00bb3202a1a"
+      "tx": "https://stellar.expert/explorer/testnet/tx/07dd20bec00f6e314d240092d11584b311c412c2f451dcccc49d1dc9cf9670c7"
     },
     {
-      "what": "the financier takes the margin, 3.2825636 USDC",
-      "tx": "https://stellar.expert/explorer/testnet/tx/18a3891ba76ccf0d58591ab04db6e942e1b5d5caef2726149ad2ad5839b856ca"
+      "what": "the financier takes the margin, 3.2825784 USDC",
+      "tx": "https://stellar.expert/explorer/testnet/tx/957ad6728ddc12945fa5bbf14696f68195814f80ab6b7581e2d4ea92f84de62d"
     },
     {
       "what": "the financier takes back 8990 XLM of collateral",
-      "tx": "https://stellar.expert/explorer/testnet/tx/51eecd109c9f1e878aa62781582086fc14ace45cbe491584efaae3d8cd60d0f7"
+      "tx": "https://stellar.expert/explorer/testnet/tx/4ab95c04647b8df85f9cac19371a170cae45b4341f096f4dbf10a14281e692c1"
     }
   ]
 }
