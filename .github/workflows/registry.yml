@@ -1,7 +1,7 @@
 name: Publish to the Stellar Registry
 
 # Publishes every Mai Shago Pay contract's code to the Stellar Registry on
-# testnet under unverified/mai-shago-*, names the contracts already deployed,
+# testnet under unverified/mai-shago-pay-*, names the contracts already deployed,
 # and checks each published hash against this repo's build and the live code.
 on:
   workflow_dispatch:
@@ -50,7 +50,7 @@ jobs:
           echo '{"network":"testnet","version":"'"$VERSION"'","published_at":"'"$(date -u +%Y-%m-%dT%H:%M:%SZ)"'","author":"'"$(stellar keys address publisher)"'","commit":"'"$(git rev-parse --short HEAD)"'","wasm":{},"contracts":{}}' > reg.json
           for f in target/wasm32v1-none/release/*.wasm; do
             name=$(basename "$f" .wasm)
-            reg="unverified/mai-shago-${name//_/-}"
+            reg="unverified/mai-shago-pay-${name//_/-}"
             stellar registry publish --wasm "$f" --wasm-name "$reg" --binver "$VERSION"
             hash=$(stellar registry fetch-hash "$reg" --version "$VERSION")
             built=$(sha256sum "$f" | cut -d' ' -f1)
@@ -61,7 +61,7 @@ jobs:
           # Name the shared contracts that are live on testnet, if their code matches.
           for name in $(jq -r '.contracts | keys[]' deployments/testnet.json); do
             id=$(jq -r ".contracts.$name.contract_id" deployments/testnet.json)
-            reg="unverified/mai-shago-${name//_/-}"
+            reg="unverified/mai-shago-pay-${name//_/-}"
             stellar contract fetch --id "$id" --network testnet -o live.wasm
             live=$(sha256sum live.wasm | cut -d' ' -f1)
             want=$(jq -r --arg n "$name" '.wasm[$n].wasm_hash' reg.json)

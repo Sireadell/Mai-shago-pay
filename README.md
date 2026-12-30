@@ -45,7 +45,7 @@ Entry for **Stellar Hacks: Full Orbit** (Dec 2026). Work in progress: this READM
 - **Smart Account Kit**: signs every authorization the shop gives, the agent's payments and the owner's orders, in the demos, the live page and the x402 payer.
 - **x402**: Mai Shago pays a bill-reading service 0.01 USDC a read from the shop's account, under a second rule that can pay only the reader, up to a daily budget.
 - **Reflector**: `naira-price` turns naira orders, bills and stock counts into USDC with Reflector's live NGN price, and refuses a price older than 15 minutes. Reflector lists NGN on mainnet only, so on testnet a small feed (`contracts/test-price-feed`) holds Reflector's mainnet price, copied with Reflector's own timestamp.
-- **Stellar Registry**: every contract's code is published as `unverified/mai-shago-*`; new shops and the early-pay contract are deployed from that published code, and the daily check compares every live contract with it.
+- **Stellar Registry**: every contract's code is published as `unverified/mai-shago-pay-*`; new shops and the early-pay contract are deployed from that published code, and the daily check compares every live contract with it.
 
 ## What's here now
 
