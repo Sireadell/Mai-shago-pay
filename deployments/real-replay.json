@@ -1,6 +1,6 @@
 {
   "network": "testnet",
-  "ran_at": "2026-12-23T15:14:45.615Z",
+  "ran_at": "2026-12-30T18:45:29.137Z",
   "data": {
     "note": "REAL DATA, anonymised. The restocks a provision store in Bauchi, Nigeria, recorded in its stock app (Price Keeper) from 29 May to 15 Oct 2026. Supplier names are replaced by S1 to S8 (S8 only appears in rows left out) and the shop's name is left out. Item names, quantities, naira prices and dates are as recorded. Rows the shop's records can't support as a real purchase are kept under left_out with the reason, and are not replayed.",
     "source": "Price Keeper restock records (supplier price entries marked as purchases), exported 23 Dec 2026",
@@ -11,19 +11,19 @@
     "left_out": 30
   },
   "shop_account": {
-    "id": "CDVNRY35H33HFSGICPU5XASTQK65URV4F6SOYWYIKQ4IMJICWLMBOOSR",
-    "link": "https://stellar.expert/explorer/testnet/contract/CDVNRY35H33HFSGICPU5XASTQK65URV4F6SOYWYIKQ4IMJICWLMBOOSR"
+    "id": "CAYAERSQUNGSOGXPSV7YV3X55F2ENQQXCWHD6YH7T6S4RXABOH5MFYPI",
+    "link": "https://stellar.expert/explorer/testnet/contract/CAYAERSQUNGSOGXPSV7YV3X55F2ENQQXCWHD6YH7T6S4RXABOH5MFYPI"
   },
-  "test_usdc": "CANUVNHWZDIHM557FSFD3UK4NXWGYJFFY2S7XFCC5KYBCEDPFKABYCTW",
+  "test_usdc": "CD27QHWIUTAB7TBXJDE3D67NL3H2BSIQT3BTKDFMXZ2HC4DLOZEV5MS6",
   "daily_cap_test_usdc": 5000,
   "suppliers": {
-    "S1": "GB7E36ZF6F253KEJM3673R4ROHDN5FLLWRDWQ6SZ5PXMWDXUPBWTIREH",
-    "S3": "GDVL4Q3LSRXUBOX5GJ76ZAQNQA4QTRDMHVZQIBJDE5OQKDHFOYTURM5H",
-    "S5": "GBSX4CIGYXMZUFI6VDBRFVG2YMMBESAPK5IHE74M7U7SFTU6NWCB3NZX",
-    "S2": "GCYZ7QHVXF6EV62BIMV3YW3HFPUIBVOF3SG4UGCREMDPB3BWDH3E6VQ6",
-    "S6": "GCMOWISZ5STZR6AFYDEH6BSRSNC5GCBNFJW3Q6EL3GVWKRS6LG6UPOVK",
-    "S7": "GAPVZCBUR4BQADCW524T7LJXXH6SX7U2B7VKYAVP3WI7GOW7KHYOBMLH",
-    "S4": "GAMHJJJFQPNEQQQD5SRGEWIRWVNGGBYSJ2PVNRBK6EWERUNH5EBDWNMH"
+    "S1": "GCUUYJV6KG6PHS2Q7WDK5G7YCANHKX2VO4AR7MMVSLRUHRZUMHI7WB25",
+    "S3": "GDPY4GJLQNC4RTMZBJASKSYBI7ECQQN7UAHSCFZ4EKV4KQNZS43JYOYR",
+    "S5": "GCWE5LDAV6SZYH55X23ONFTTLYFYVESTBMHCWVWBWMDJYUCJPC76PB7Q",
+    "S2": "GBCOL7CMWQBCBUEVMB5TDOXDQK3LQV5G4EHTLGM7VO4DQDTXX4HOAZBR",
+    "S6": "GDZZNDHUWN76IDIA3XCITK5FOEZPEQKFO7GQSMI3JL6YGUY566HT573L",
+    "S7": "GDZEAYQXLEXUAVSZVADNU4MYJOCGQR625YMRUKL6GXD6JM7QDLEAIZKC",
+    "S4": "GA6R3RHMOKOI4RJWBGPTFBNOHPIUDJUG2BSY6362VTFOTKN2VUYA5EIO"
   },
   "summary": {
     "restocks_replayed": 65,
@@ -206,8 +206,8 @@
       "total_ngn": 2900,
       "test_usdc": 1.9333333,
       "bill": 1,
-      "stock_receipt_sha256": "deef9cf1e44bcd905180c61d425394c32ff8c3d8656f7b035dcd54e93ed8c15d",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/920138bf1945367e3d3ebc5dcfc92491d001bc7f4e193a88535ddd4778bfac1f"
+      "stock_receipt_sha256": "e11de49506785c905af71ba07eeadc574878c468c7a228837e343f8c329464c0",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/474b0a87f0164f8e56a0c26942f2dfc8aa99bbb7cd609fdb7b540e3b2077144b"
     },
     {
       "restock": 7,
@@ -219,8 +219,8 @@
       "total_ngn": 7600,
       "test_usdc": 5.0666667,
       "bill": 2,
-      "stock_receipt_sha256": "87cd58ee270b42c006ac536531ebb1a38430187863d2f827df3d5e48442e287f",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/60e45e7dfe9aade77975de60c4891d865f4e3cbc024002ce338126d3ee378cb1"
+      "stock_receipt_sha256": "560f5837453d986306acd536556aa81667629f97a96d700d8fb87811ed9eb96d",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/481ff1c27b54179ca67eaf51390836893a9a7fe31e5fdcc26335629f04cc15c9"
     },
     {
       "restock": 8,
@@ -232,8 +232,8 @@
       "total_ngn": 21450,
       "test_usdc": 14.3,
       "bill": 3,
-      "stock_receipt_sha256": "779d21a24088bfcf528e32aa24ccd8d0103ba20d6b62dd9d115434159ea3fbcf",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/2886c9d1b711a315d92308afa0702b8242e90e105165a49f63ba607ea2c01b72"
+      "stock_receipt_sha256": "58b43e36b866ed0b75d60938833edb13b292decd7a22f37a9575c9f7c107b8a0",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/d02faad28c4d179da59562ea3e0ef1e014a3ef4da845d0e77a645e8ed387449f"
     },
     {
       "restock": 10,
@@ -245,8 +245,8 @@
       "total_ngn": 13200,
       "test_usdc": 8.8,
       "bill": 5,
-      "stock_receipt_sha256": "f9f0e6a275edfa09b6e4134a41c1385b6fc9118a5f5803be74b482a6ab356737",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/dce0220e3633672076553d0b034bd2faa3bed63129ff895e9c2686bfa5169433",
+      "stock_receipt_sha256": "105e6bd25ccc73b5ab07df4197c723ada59b79d1463f4772fd8479be45866837",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/2c3f48579f0cb4274e6d3626398b68f8f7306fbd23ec2ffc68d7a7a7ae09acaa",
       "fake_before": {
         "bill": 4,
         "mai_shago_says": "Don't pay yet: bill #4 is not counted in yet; pay after the stock arrives."
@@ -262,8 +262,8 @@
       "total_ngn": 18500,
       "test_usdc": 12.3333333,
       "bill": 6,
-      "stock_receipt_sha256": "159486d099c575b7c183f14824c89478b2d03f32ef8ae9dfbfe9f3091834c050",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/f70d78478e1aeee483ee2054963b109818bc0027cbd91bfcd867cc4bcfa81923"
+      "stock_receipt_sha256": "6c8620534a73ecb1d94ecc40c7f62c01054ee7b6efd8a56c4dd4e2d59e75bc39",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/ae3b072a3f32c335fbd54a5c440d959b573cca023a58d93931a9b0fefef7a617"
     },
     {
       "restock": 12,
@@ -275,8 +275,8 @@
       "total_ngn": 18500,
       "test_usdc": 12.3333333,
       "bill": 7,
-      "stock_receipt_sha256": "b49001af88cfa5984421ded325c868ea3fc967abe2d47c23d7fc35fa1c397ff5",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/eff3f07c82e7ec10bc773fe94b26afda0eb3d2ae6905b16655f04515107077aa"
+      "stock_receipt_sha256": "01f79532a83d74470841c36daf00fb8a032d4cbe59cad045d468e3628adee7e3",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/d2758049788b659d9eca6c70028ac6753f18e12d7ed367d095bfa6cd10cf5908"
     },
     {
       "restock": 13,
@@ -288,8 +288,8 @@
       "total_ngn": 12500,
       "test_usdc": 8.3333333,
       "bill": 8,
-      "stock_receipt_sha256": "b8f4e5ca0d9375ca111f741b1f3dd8caaed4a1e0527251d6dd91e210ec2a0d3b",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/7a1cc5101d72196200945dfe087c9662aba6fdaad4044873477e8c46afeff3a0"
+      "stock_receipt_sha256": "1496be863f72fb3ecdb53c640c951ae42bf59ddd044d257ff85b988396d70e18",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/daaa088b3c5e1f1a9d5a7a00d411f64ca87427ad46ceaaedbd230cfa96f95dcb"
     },
     {
       "restock": 14,
@@ -301,8 +301,8 @@
       "total_ngn": 10000,
       "test_usdc": 6.6666667,
       "bill": 9,
-      "stock_receipt_sha256": "490cb56a72e8b3defd2f318ef70442b9df65f3d07ce7e898eb1266185a3f9b16",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/e930d82718399f4d2abe5c9a2f00674c86bea84b0cb1b7223f21e6b63c12cb2a"
+      "stock_receipt_sha256": "122599db2864abf3e1781517c34a361d9f28d98372f078b98906b4ce7102c23c",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/0d09cf70b2bb66fd7f5b55e8da985f26e91b6727a99e4a8eea09b4d824032c71"
     },
     {
       "restock": 15,
@@ -314,8 +314,8 @@
       "total_ngn": 60300,
       "test_usdc": 40.2,
       "bill": 10,
-      "stock_receipt_sha256": "4349086b93377c8e191a6ac32a3b497b75640cde56e407742f1c1f84cc86cff7",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/15bebfc7329003796b302c81a462f74b84ab22b76d7fb7216ed46024cfd6d6f6"
+      "stock_receipt_sha256": "571f938a1fb37552908fe3055c0c95e4a31f9d87a7e505d111837f00a7a4d33d",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/08e73ead25cddd3fd8dec7a2f0afbfc34ff1dcce08dc4e74689fcdbd029ef766"
     },
     {
       "restock": 16,
@@ -327,8 +327,8 @@
       "total_ngn": 33100,
       "test_usdc": 22.0666667,
       "bill": 11,
-      "stock_receipt_sha256": "e28e2535d971c3bd60cd95131dc4e5306d5fa23deabb6478c335b5af983f1860",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/c60af94119ef4f86de7f6be276608402057e1f36f13655250644ef8fdab94b08"
+      "stock_receipt_sha256": "f1f6424aa7c467a9d258dfd14621996351993c3e3e14be43ad51d77e9566798c",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/e37818d300e788fee55c01451c0828e0b31ca5e6bde34191211c5a9ac7911529"
     },
     {
       "restock": 17,
@@ -340,8 +340,8 @@
       "total_ngn": 36000,
       "test_usdc": 24,
       "bill": 12,
-      "stock_receipt_sha256": "193e07d1a0b8054a583642a87f16f7586796e70106b43b6861aab6d602479458",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/3dff3611ba42a9ea7382e7fd1874cfd583c6a57eb4be7513969f690a2729043f"
+      "stock_receipt_sha256": "2066f5243178e35575d8cd4ca1891c65f10b643a245a58e5034ab0289744183f",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/035b42968a4080b5038e4ac4998873427927dc69c895524dcf0d445050af10e0"
     },
     {
       "restock": 18,
@@ -353,8 +353,8 @@
       "total_ngn": 31800,
       "test_usdc": 21.2,
       "bill": 13,
-      "stock_receipt_sha256": "ceaf3af81e04e4b79342d27b62c4fd544a81a8808eb16899d26d301f32389403",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/4bae318dcb374c0cd67c52fabf6bf1566440a1374cf8e39ba176ca2d440c9466"
+      "stock_receipt_sha256": "2253e7bbad2be9a4c28a558f6973a530a5e2c03279b5341302c1601c407050e9",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/9a4e5ccf54570ad04fbc63dbec169c677619999a04a386cc33c34a81f30b407d"
     },
     {
       "restock": 19,
@@ -366,8 +366,8 @@
       "total_ngn": 39500,
       "test_usdc": 26.3333333,
       "bill": 14,
-      "stock_receipt_sha256": "15f6588b4ed3d9de8ba396b0ffc2fd95d2239479fe84bfc56463327ca40a34af",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/36b5d2d704b75d0a9c58ba79bcbfa3c8c056e1e1f31ef92efef7a95082474a79"
+      "stock_receipt_sha256": "0be966430d46a818585c85df5dfdf4500bda926ce6014837bb2b1251eb67af4f",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/33c3ecc46e1529f17e6d96636c9e7d38a51464a2b476e557b079e8bd21f9ccd9"
     },
     {
       "restock": 20,
@@ -379,8 +379,8 @@
       "total_ngn": 14900,
       "test_usdc": 9.9333333,
       "bill": 15,
-      "stock_receipt_sha256": "581a327223b12d0c6587262f53707bfc751b9228b59395fe257b116e686a4785",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/1f860840755eeb6e529ca1872c32c13c9fd552fe53e474c264296158cf4ae7b3"
+      "stock_receipt_sha256": "1ed0b3c9073cc3bff2dce29d5d69542647522d8810dd9bf8e1b55582edff2ffd",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/f80911ae2ff4d7ff71fcca8ccd1b0559e9151c88ece85db95e66170d5b4c0f70"
     },
     {
       "restock": 22,
@@ -392,8 +392,8 @@
       "total_ngn": 52500,
       "test_usdc": 35,
       "bill": 16,
-      "stock_receipt_sha256": "38c9b2458594656f24236ff54d377763160d7bc393f2e1e31f6380b5eac93b33",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/735a797d6e92a3bfeed2bf4895777f81948d75e8ddde47a6b89581019143d69b"
+      "stock_receipt_sha256": "606097eea18aaceb425793e78784fecc053cdf80f587e9e001578255ba60a515",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/d422acf86c3f7a79613bf42b581aca07bad551ddf1f233cf1a24a49dc4acf4c4"
     },
     {
       "restock": 23,
@@ -405,8 +405,8 @@
       "total_ngn": 50000,
       "test_usdc": 33.3333333,
       "bill": 17,
-      "stock_receipt_sha256": "dd58d9e041e75f40784d6c978ce6b37c983b92446bdae7aa00562688f5268323",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/2607b9595e85f922824a2f913741d7158c62b5401b509f6541eee1b41f458349"
+      "stock_receipt_sha256": "c7d1b8d2df6f219e94bd89f429daec39ad82d09432d3d90482748328a07313d8",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/233ff9af0614c0713d3c92b3a48d5582de471df3fdf379c5e220a95b95cb7c2b"
     },
     {
       "restock": 24,
@@ -418,8 +418,8 @@
       "total_ngn": 20000,
       "test_usdc": 13.3333333,
       "bill": 18,
-      "stock_receipt_sha256": "5c83a89a47b2e33ac5cd9cf31af3bbdabb122e8540284f39b6819d3c60fb49a7",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/154873a079df52fff3a6d7a1c853e6086f71c2efdf1acb1c24ab27aaa106cf1e"
+      "stock_receipt_sha256": "cf538e6bf8e12730e0e780d7c5771cde39d56f50df4fa56f41bcdc4dfaf9f215",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/8387788dc0ed1f3e87de1bbaef282af2e530d47e1b8496f070acbc7ed5f09d69"
     },
     {
       "restock": 25,
@@ -431,8 +431,8 @@
       "total_ngn": 64200,
       "test_usdc": 42.8,
       "bill": 19,
-      "stock_receipt_sha256": "e46d5343327c32c074244627845398499b472b84856e294a96e84896263f17b3",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/78cb9db12ad79eeeac2cdb1ad91c4963f7f55fa2c2b79133620725db1578be48"
+      "stock_receipt_sha256": "b24cdc206135669c3af6ff048458dc48d2093979faf4d41c7d359937b7463cf9",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/665e88474015a6f915588959d5c348a14a3f28d9fa3824f98f9410de1620cb62"
     },
     {
       "restock": 26,
@@ -444,8 +444,8 @@
       "total_ngn": 67500,
       "test_usdc": 45,
       "bill": 20,
-      "stock_receipt_sha256": "0016f17b43a413b5e197eca24c5e1fe9f74d21415f2a2b40ff415fec2ccb6984",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/b29456b363c4e198e7695ffc8b39d87a0fef1f259bfd14b2f774dda3b4efda93"
+      "stock_receipt_sha256": "2f1d6fb27448f120944f39a228f39af8a3c05c1bb735fad7272ae78bfc8ba8bc",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/f0e3166574d0e09af248127276aa82cf43e428e1b879e8e77ec14919e72b268d"
     },
     {
       "restock": 27,
@@ -457,8 +457,8 @@
       "total_ngn": 13500,
       "test_usdc": 9,
       "bill": 22,
-      "stock_receipt_sha256": "c2036cbeb92c6473d2d5c0768530d7ca80f37dedb1c6af313e178c47fe0439a6",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/84c98f774131cee93f5b9d4fe82f15df3a83dd30cddb6114cb5fe49ad1652eac",
+      "stock_receipt_sha256": "ccabe1de1a4bc6ccdce8e4feb50fc2f496ba14c7d9125ade2c98828431a5767c",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/5433cb00bf43c319d406578cec585a19540c131fac8442b83407b6075ebf25d9",
       "fake_before": {
         "bill": 21,
         "mai_shago_says": "Don't pay yet: bill #21 is not counted in yet; pay after the stock arrives."
@@ -474,8 +474,8 @@
       "total_ngn": 31800,
       "test_usdc": 21.2,
       "bill": 23,
-      "stock_receipt_sha256": "6f61fce82edf58223831d422a46721cd5fa7510f4123bde1b1ff33bc920b00f3",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/a5dbf4e7252d8c9e5bc0530b6216dc0a2469cb201e703eaa535eab23b679c67b"
+      "stock_receipt_sha256": "9e208404bcc651145e401a4acf1917f98827aca5dd52a4db964031909f3da08a",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/ac60afd7d6a13e380f138ae581b0e7a344dee18ff64c7b19aec634c25bf2ec57"
     },
     {
       "restock": 29,
@@ -487,8 +487,8 @@
       "total_ngn": 27150,
       "test_usdc": 18.1,
       "bill": 24,
-      "stock_receipt_sha256": "b54049779f38c717470f7b4385b1388dd14af6b262f77fa5b201ebcaec714871",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/86a7b7749fc0ec8c0fe878d9b7be277a83c52ffb38ffe7ef2e94d7465b569219"
+      "stock_receipt_sha256": "b9dd2689d61666112f1e2f6af49149df3c45ff243dd17950f2d634fcc3b8a765",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/2aaf98be6cf47ac17f39b660d3cd39667da1868eac0468c73978260d46ac8881"
     },
     {
       "restock": 30,
@@ -500,8 +500,8 @@
       "total_ngn": 45000,
       "test_usdc": 30,
       "bill": 25,
-      "stock_receipt_sha256": "b0a80764ee153ac4aa582e14f347d808b5118b40eb9790fab88f237e53d24917",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/819f2068cb4a0c64b29a9a4fc80825fa67f4d363b430fc6c8e3412581ab7e053"
+      "stock_receipt_sha256": "797563c3c236a46c8c101ab073f108bd9fe07e122d1ba244b658a685980e4a66",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/cd5f2704924ef234d66337e97b1db9cfac0d89da692445faef7889a1f9a037ee"
     },
     {
       "restock": 31,
@@ -513,8 +513,8 @@
       "total_ngn": 42000,
       "test_usdc": 28,
       "bill": 26,
-      "stock_receipt_sha256": "033b049b33dc493fb535747f8a5c0918b05bd63e0f2570ae51c4a96b13bec59c",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/ad3c16f6a6b0521755b0e7189f34681bdadfea295147aaf90980d214a8e4ee1e"
+      "stock_receipt_sha256": "225a14cc04af6a8916a3b7a18c09ee32a63e9c2e8c2651e0dad911f1b6ecf59a",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/38b6650094715ee9ec021eb7adb813dc68e6526a165c5251f496002f29855dc1"
     },
     {
       "restock": 33,
@@ -526,8 +526,8 @@
       "total_ngn": 45000,
       "test_usdc": 30,
       "bill": 27,
-      "stock_receipt_sha256": "4ad42586932a653fd3e3fd583a87dcd7b4df22eabba60443fb05b23c4a5e7e7b",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/74b9ce1fdb3af95c399372310152030131cb98362ca5ea6930608e1ba8c6b1d4"
+      "stock_receipt_sha256": "d5d2a969b6878e11bfc7f703fd6cba3537c125b81bd8ff8fb23cd68b3323c4b8",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/9eeffa5856fb28170a3598f1f1a0e731be442808c002dc6e9f81d97292c65b90"
     },
     {
       "restock": 37,
@@ -539,8 +539,8 @@
       "total_ngn": 18000,
       "test_usdc": 12,
       "bill": 28,
-      "stock_receipt_sha256": "5e43f32257c851464908473fadeefc188fe4ac17c968b6803c8085eaeeff0f95",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/4c0b74826c6eab15520e3bf249e817ddd993d48435f2733a0b7864f6cf38c557"
+      "stock_receipt_sha256": "f6976843a9c972266e3fe32a3004127f18248f9c55fa7334a532859b10eca4ef",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/ea6d5877d0dc6f32225b182b48b8a1af23d9cf35fa54ef4c4e675e281adf0f01"
     },
     {
       "restock": 43,
@@ -552,8 +552,8 @@
       "total_ngn": 9000,
       "test_usdc": 6,
       "bill": 29,
-      "stock_receipt_sha256": "952f64b880062e9a6d1bc57a357a85108059e23cd1138d28de4f2d4686742fb2",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/196d27cecc177d14d55730c2e4ebeec9702de440456a585a4e399b7678db7955"
+      "stock_receipt_sha256": "22d0ea61b26752e72cf886b186cd9085075d0f43b397c24bfc525df2729df241",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/d129b2058cbd4822c39dcff78b906109baa09a604f1c61cb1435bedb57f2463c"
     },
     {
       "restock": 44,
@@ -565,8 +565,8 @@
       "total_ngn": 13496,
       "test_usdc": 8.9973333,
       "bill": 30,
-      "stock_receipt_sha256": "a2bf35b3db4232c244ab35103ff60e4f49b829d325749199d0bea367521d711e",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/ac3d3ccf63c5227c39d9201b4c4609effd23ced65914555dd748ab7a40c2dc50"
+      "stock_receipt_sha256": "31002ac7a9badbbca7265fe8964103656cf3e34e6683eb933b804600aa72a4c2",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/9766b0c9807382a9c74cfba384efcff483a8e5bbd57b7b6dc20789d718345415"
     },
     {
       "restock": 45,
@@ -578,8 +578,8 @@
       "total_ngn": 597500,
       "test_usdc": 398.3333333,
       "bill": 31,
-      "stock_receipt_sha256": "3794ddca57f0ee4d843bebb9d927ee677dd89d5c7e3c2edd13a798a4d38243ef",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/da41f4454ed0032e8d68b25a284a7f33418beb9571af3ed5ca95fe13334e3e00"
+      "stock_receipt_sha256": "c634ff43ff29b2bb5ec70be5d789701906ec6f6d3a3fe1f2833239e2e1d76c06",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/139c6dff21beb637f9a584f19199b5edb3d1175eaa7c360b3bfd60f77bb717fe"
     },
     {
       "restock": 46,
@@ -591,8 +591,8 @@
       "total_ngn": 69000,
       "test_usdc": 46,
       "bill": 32,
-      "stock_receipt_sha256": "d74522290f04635f0ae9a2f6ad40326b00b504efe91f447a79298f13c6a07407",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/9d302f7dd46f6221b126b9e51bdb0193af40f983a0210f9bfd3aab3ecf472771"
+      "stock_receipt_sha256": "5dfc077c852aa7d3d5a016e55817ca7dabfa77ded761fc7000c17045cabdfbf4",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/d914167f5e8f7c5826481e805ba9c819ace814ec9a8c2d1a59516b28fa595cf1"
     },
     {
       "restock": 47,
@@ -604,8 +604,8 @@
       "total_ngn": 10000,
       "test_usdc": 6.6666667,
       "bill": 33,
-      "stock_receipt_sha256": "31520011170de8ed3f603d2b9aeaec9e85687dcc76354b72b19bde0700149a05",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/bea21c3b5b20d7c64a00aba4e0c2e039d3c332951a94e12c0515f090384b1cb9"
+      "stock_receipt_sha256": "8bfca199be905786ab67fd661ca2c9e9e5f42122d9faac670be767ba0e813c08",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/1e6bea30ac06dce2857b203fd9e3186595de89a0c1329100d97c3b545d9e7815"
     },
     {
       "restock": 48,
@@ -617,8 +617,8 @@
       "total_ngn": 70000,
       "test_usdc": 46.6666667,
       "bill": 34,
-      "stock_receipt_sha256": "55f3cdf2cc7e5e3262e1a85c39e130925066e34560f0db188277b35a5250253d",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/439020c0f585fe4cc4c5b7012b006b2f4021b69e948415a3ec191ca88eb6cbea"
+      "stock_receipt_sha256": "d9678d5c45dea6db9f7337c86b8b600d04b7562967dc612a695e5e2d060d94e9",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/6b8b0e02db31d4158f302fc512da5ca48499ef3979ded9acdbe4498244fd5f95"
     },
     {
       "restock": 49,
@@ -630,8 +630,8 @@
       "total_ngn": 335500,
       "test_usdc": 223.6666667,
       "bill": 35,
-      "stock_receipt_sha256": "86c521038eddc3afbb126c21776d343f0c993b316ec7ffc762b4cce556a78ab1",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/24863c7762d42960085694f8aa0ea765e3a50220204c33fe0b5dae01866fd479"
+      "stock_receipt_sha256": "d0e861222d7b3e8e813068f6b2250d42f1890e65914b9e7ae32c20a5b5a96d2f",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/381e71eb9febfd953dbb416d82e85f18a31370417fbda73babf0a231c4f732df"
     },
     {
       "restock": 50,
@@ -643,8 +643,8 @@
       "total_ngn": 10000,
       "test_usdc": 6.6666667,
       "bill": 36,
-      "stock_receipt_sha256": "0902072a2746aff7d71047d027757cd8c98145fd8bbf398e74fca40b73f37d00",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/07cf7c37e083850b2af9e08ed5c91e97caef55d3b5a4440cb7450f0ba311b15e"
+      "stock_receipt_sha256": "82806c435b89cd4cd88e1d187f459c09e5c09793444feeb93427be8226a1e9a2",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/982fedb92893cbe7c3f15cedc02eb79abe9c4a094e2743d2a95bf56c03bd35d0"
     },
     {
       "restock": 52,
@@ -656,8 +656,8 @@
       "total_ngn": 30000,
       "test_usdc": 20,
       "bill": 37,
-      "stock_receipt_sha256": "5a9da3d9638b7c4b683f98fdf244750dea07fe055f2c141a807b407d2908df77",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/f6e3c17562f6f040f66393cfaa6c42d6eb3797d4d6a220cbc3fe0bd15694e243"
+      "stock_receipt_sha256": "197b3d037d59ebbf6f159514e1148215a7de8120ccb7b6ed888c41f9820741d6",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/a832a7d0159fe277cc21d04ae85a6e36b19f5f123e553e654a84a8952d03319e"
     },
     {
       "restock": 53,
@@ -669,8 +669,8 @@
       "total_ngn": 30000,
       "test_usdc": 20,
       "bill": 38,
-      "stock_receipt_sha256": "4b9ce2a3d73ea8e1d1d36c2fc69b2fb2e2a47ed5fe2fa75982b6d200a87643bd",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/abf57cbdd22af9cf7b68f46cc6e7aae19276342073de57560a20e6fc7933f754"
+      "stock_receipt_sha256": "439ed22cfa622eac91817a7a6d039bf073a0961229f8b97071a84c8d9e91c550",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/023b82f4d0f74caeedf21a9e9a5ef5a113c35fbf7f00ecca284394d99ac09e50"
     },
     {
       "restock": 58,
@@ -682,8 +682,8 @@
       "total_ngn": 35000,
       "test_usdc": 23.3333333,
       "bill": 39,
-      "stock_receipt_sha256": "b4d9d0dc3fdbc6b8381fa6d9cb30c173e67e2a9ccdaf6d0cb084845541353942",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/4725fbd3e557e6ede6a9546bbef3c1e821cc105d61e0db5c383f4e0729cbcacc"
+      "stock_receipt_sha256": "508642ff603a8736c6f495a1c8276ad521586927d1be50fdaf3caadc209a9308",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/00a85c9968b7e90ba04e72ada8f35ed4209a3aad344733d3d02014fcca03d80a"
     },
     {
       "restock": 66,
@@ -695,8 +695,8 @@
       "total_ngn": 200000,
       "test_usdc": 133.3333333,
       "bill": 41,
-      "stock_receipt_sha256": "5f52483aea03970d42f8963e9b514edbd7b9f077f0f5107c553db0612a4ca5d2",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/cd87580498822895f2e3cab319e906bda5cdc5c07732704d6222812c8b9288ca",
+      "stock_receipt_sha256": "8900c06d6b020f9a5f62197334b96bd2426c1dd76f827f4a03073be27009f187",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/0dd8080b55a066fffe5ac818db4d0ec2aa521638e3cffe6f40cd2d8bd3caca1e",
       "fake_before": {
         "bill": 40,
         "mai_shago_says": "Don't pay yet: bill #40 is not counted in yet; pay after the stock arrives."
@@ -712,8 +712,8 @@
       "total_ngn": 39000,
       "test_usdc": 26,
       "bill": 42,
-      "stock_receipt_sha256": "9c225794d6f781d4491842c275e83d101d469279e9008fb11196517f73cf157f",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/fdafe2c2b7a13d2642e1ce71f46fb29ee8f815a3ad16b0711cd2ba75a98d02d3"
+      "stock_receipt_sha256": "3231ee55d5a83aa20e2276e968b60f7b0acf64b55a950fb10da533898dc671f3",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/f5866d3cf7c32b0faf5cd9fa218e1f69026613b82c6739f72e1446ee1dd5f7e3"
     },
     {
       "restock": 68,
@@ -725,8 +725,8 @@
       "total_ngn": 62750,
       "test_usdc": 41.8333333,
       "bill": 43,
-      "stock_receipt_sha256": "d3c5f23215a860e30fb16ccdc0b36d1a6cf953a7076c146aa8e35f04069a8da0",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/aa36aed1e05132df0e1a6a8c02436680b9927b863afd43c4d37be2ae59be577a"
+      "stock_receipt_sha256": "1e14460e991d1992d5531863358030f759716591e5f7c931ab8d4b9b70edad08",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/3d061f17640afcf151c2cd599cfbf347a28433826d915a43bcf006e8ff1c0431"
     },
     {
       "restock": 69,
@@ -738,8 +738,8 @@
       "total_ngn": 84000,
       "test_usdc": 56,
       "bill": 44,
-      "stock_receipt_sha256": "ca39b9587f00b35e2b86989fd3f8fbacb7db221816b3305189be26fe22239593",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/b5eac83a9ecb82f013e9dbb8a54d0151ad48597fdfe9815258fb9b3561c02423"
+      "stock_receipt_sha256": "24bd656b898298e27925a7009d2c30c04d8913a6812088b15dc7adad67a479c3",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/5558c88fcebf22ee834e233831f6aa049a52c45fb6aa22185a94de0ef53b4bd6"
     },
     {
       "restock": 70,
@@ -751,8 +751,8 @@
       "total_ngn": 33600,
       "test_usdc": 22.4,
       "bill": 45,
-      "stock_receipt_sha256": "6ec3ee4359291d6a92598428c62dcb05b80c89215f21fa30d6ddc13295e1b875",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/c4af671d4aa4031e474b5026b7658b36ae04025580ee10cd259e7ea67c3cf74b"
+      "stock_receipt_sha256": "4323259a9180a7c8106c88bc010901f6f13c2ea32c8e14667cad4a737ad4eb6f",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/a8f832cc7aa9080c07cfe0c07fcff5861f188b0431066dfe7a4419f79fe0023e"
     },
     {
       "restock": 71,
@@ -764,8 +764,8 @@
       "total_ngn": 153000,
       "test_usdc": 102,
       "bill": 46,
-      "stock_receipt_sha256": "e8b686e8ce292a62042de8a0f304ce8ae81bdb3dee29a6faeefdfe22df6bdde1",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/529e70e5a2b7fa6a337705483104b226cc4eaf16ece0cca4041597de382e846c"
+      "stock_receipt_sha256": "66be03602eddfa35e9e249ab94815640ddb1d5975c08dd404d8824f1b574dbc3",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/36280c5fe332b5613493ffc76d585be5193f7d0bc14019eeb5789b7d59fe71c7"
     },
     {
       "restock": 72,
@@ -777,8 +777,8 @@
       "total_ngn": 149100,
       "test_usdc": 99.4,
       "bill": 47,
-      "stock_receipt_sha256": "758707acb946235eefcd244a8a5da6c448c31b4c954362596afa518b7f705577",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/9af113e086ff9c83792ddb1f8b401e1f5b7c9ae7d3b9ee6ebd3c5f754c79f9be"
+      "stock_receipt_sha256": "eeaa1f55124b91aa47acd336a365fab931f82a63f151b825b8ccbac3ce1f1c8a",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/8432d4e3b63e44518a55a05613a98e5a6fcb7dfc8672bac4d1e34bdb5a4857c7"
     },
     {
       "restock": 73,
@@ -790,8 +790,8 @@
       "total_ngn": 266000,
       "test_usdc": 177.3333333,
       "bill": 48,
-      "stock_receipt_sha256": "6c2d84b4020ce2092e05406699636b8a907916ed9e0570c08808e1e667224d2f",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/3f9ca58c52ffefeea255b917344ed8a865406baca817fd1176a50e76b197a9ec"
+      "stock_receipt_sha256": "3fe4b7a93309198856653a6969a29b0a2d4c1f1782f89e4006238cf7d2f2cd94",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/1efe13368ef899138d0524ec44193b676e2ea221f2e4d61f3d738c11a14c949d"
     },
     {
       "restock": 74,
@@ -803,8 +803,8 @@
       "total_ngn": 44700,
       "test_usdc": 29.8,
       "bill": 49,
-      "stock_receipt_sha256": "9df9336c372d4ba635e34abeb6926a7ad9cfacc41217fdf2f3a2cf8bb58987ba",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/c8edc1a3ba9da50d34dd153c5c9e19c37f8a7337917d8351b7119bf6732679d7"
+      "stock_receipt_sha256": "daea80cbc22dc41f8f5bee91ef9c57cc0c81420c6282b732bf693bc0be5b6af3",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/2bb97d1b72077c9ac8ed15fca9609926ea8c86389b16cfbd28a3991401b3cbcb"
     },
     {
       "restock": 75,
@@ -816,8 +816,8 @@
       "total_ngn": 76000,
       "test_usdc": 50.6666667,
       "bill": 50,
-      "stock_receipt_sha256": "239e2866e0040e98578121820fb3521e7ea71450a63429f3be25674877069246",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/2f28e1a5105d7077c6708482407837087510d0c13ff7ab82070dbce062ea2f64"
+      "stock_receipt_sha256": "959f9f62b4fb28f4a9e662de100a8bacd859f8afb7a596ad626388f30f8d315b",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/a6b3af3ede95a6fbb0aa98a1e87e881b4c0aaa905fbac72d0203a098ee2f52ab"
     },
     {
       "restock": 76,
@@ -829,8 +829,8 @@
       "total_ngn": 80500,
       "test_usdc": 53.6666667,
       "bill": 51,
-      "stock_receipt_sha256": "47379fe833a4dc7277a6e97e2c8b1a655711c0ab157e40bc9ea356448e33bae0",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/7079910891e4e0a17e22506efcd3a50d6e5fac2d2edbc8b1f67fa343409b0728"
+      "stock_receipt_sha256": "d3a13cc9fddd186d227213734b36944c42b4ab62d5e62ac5018673b55ee0f8d5",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/50707216102c6cd5a83fdc16a083eb210db36569202addcc50f2f07d3cb32342"
     },
     {
       "restock": 77,
@@ -842,8 +842,8 @@
       "total_ngn": 135000,
       "test_usdc": 90,
       "bill": 52,
-      "stock_receipt_sha256": "3765ccc31e77110f8315cd89c38c9473f2d3debee46ccc38712416846f8191e4",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/40f72c0d06368f045fd31baf751e113e47462ce6ca3b3a7741132f1c7a231b09"
+      "stock_receipt_sha256": "b8e38d2ddeb2513fbd814f1a88e3e39bd896c388a776a9f38043c23d4f880d19",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/0209275a0979c3085745a9d47caba7b377203e728959f48ebc5ebafdeb5a7cd0"
     },
     {
       "restock": 78,
@@ -855,8 +855,8 @@
       "total_ngn": 50250,
       "test_usdc": 33.5,
       "bill": 53,
-      "stock_receipt_sha256": "f0e5782b777830d768ac2aae26d2a048f9cf5a24f5ce948dbca4edba6e70a1f1",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/29b61a43916ab25f12d878953a2de22d694c2224dfbc8b45fbe970fd3d3825c6"
+      "stock_receipt_sha256": "2425347484e1bd5461f18b857829601a9c61f1d3baff5412c90961a5912b18b0",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/85ea74e10eeb242abbabc522babb35ef2e68eb5745bb7393fabe4e4eb8e6dbc9"
     },
     {
       "restock": 80,
@@ -868,8 +868,8 @@
       "total_ngn": 41000,
       "test_usdc": 27.3333333,
       "bill": 54,
-      "stock_receipt_sha256": "7e0b59f8c8e5083e53626fd815d734c1ad2f03032ec4102e5e16177d18baaa89",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/bb2cbc033d44307b179389c6e06b689df9c0ae5dc7696466840c4aa72545b4ea"
+      "stock_receipt_sha256": "4f31baf377e5f0574b19fa69d42a00feb4e4d10e8900be387de2af8a271ab1a9",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/4b98beeec161d89a89c876cfe2093afa8024c474e5a96ead678d117c99564772"
     },
     {
       "restock": 81,
@@ -881,8 +881,8 @@
       "total_ngn": 11304,
       "test_usdc": 7.536,
       "bill": 55,
-      "stock_receipt_sha256": "9537c26e1936e987736f448a19225dc81544287327fe6b76ba7728c43675f290",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/9191dcf1203d6b2cab807c5391e667d8df609a2e23e3384e9ac87939de830cde"
+      "stock_receipt_sha256": "66293590a060bd01953be32f8310a4fd4634eb17ab45e2013548c7cd2d59a3a3",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/fff07cfec456c24677b02a0179a56b4e519b396708dbd9d9c28bd150606d5a26"
     },
     {
       "restock": 82,
@@ -894,8 +894,8 @@
       "total_ngn": 11676,
       "test_usdc": 7.784,
       "bill": 56,
-      "stock_receipt_sha256": "01a764c82157038c3ec9c309443e45037f69284a16820077486ea7a40d055100",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/a4c84cadfd9b34a571ab14cf2c9fa65aed6fd3e4d9d3393098b828f07dc6e642"
+      "stock_receipt_sha256": "84db7fe7fd125448b65832ce2bfc4d20144586fa115633b516607c21b8a4ba4d",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/5c4101bb9d7270eddf1628a65a28d3689ee90ebe29f00b96917ff40177257b0b"
     },
     {
       "restock": 83,
@@ -907,8 +907,8 @@
       "total_ngn": 28050,
       "test_usdc": 18.7,
       "bill": 57,
-      "stock_receipt_sha256": "14aa9b16393685c84ae0ea8877b27512fe2db817ed3cc48a34018a57c1d6139a",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/5ed6e76a7870896d54f0d063a1d9e2bd441e5bb1ac2611c81841b86a42b7e3e8"
+      "stock_receipt_sha256": "d4b6a99b6725de01b3b9a196f150cddfb9c1fae0144e37981f7d2b7b6541b221",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/49432591de1f3764c4dc2142c6e66d24163fdbcbf2c29f9292140bba2d5a9331"
     },
     {
       "restock": 84,
@@ -920,8 +920,8 @@
       "total_ngn": 370000,
       "test_usdc": 246.6666667,
       "bill": 58,
-      "stock_receipt_sha256": "6bb59213b7b68f8587cdc24d1a4af4078e5eea66140e58bc6f0fd074acab5e07",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/7136f6c0c4c2e7afa5d2875e1b6c1f07b3527368e6e77cbdfed1b4daf855f304"
+      "stock_receipt_sha256": "32fba9bb5df4788730bf30c5b6c492543a5d5af49972acaa5c1499c3d764e0b8",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/ea8615923086d36b63875ca188f989481b9c5902d6d82cbfb70576bd21159d63"
     },
     {
       "restock": 85,
@@ -933,8 +933,8 @@
       "total_ngn": 125000,
       "test_usdc": 83.3333333,
       "bill": 60,
-      "stock_receipt_sha256": "2467efc98ece557e43bbfba4a65e2a28fcb753bf269e6b20cdf55995776cbee1",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/7b95eac4c6601256d6cdedbfd41f13dc128e2cbc89dc74b8c9410e73d05129fd",
+      "stock_receipt_sha256": "34b72d9ef3395da96299c5609d92a08926ad03b4c01e686a7a1329658c767816",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/76b61b1f68be83f5bd01c7984c52c2b8419a78c20c78e10a83001a20f7f87172",
       "fake_before": {
         "bill": 59,
         "mai_shago_says": "Don't pay yet: bill #59 is not counted in yet; pay after the stock arrives."
@@ -950,8 +950,8 @@
       "total_ngn": 62900,
       "test_usdc": 41.9333333,
       "bill": 61,
-      "stock_receipt_sha256": "307c5d97a1112bcd48b288d7e00eb2f9a7a7e667fedd6cc14effbb2d45b7657c",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/04b5cd54de7f76ad9d4bdf4a68eb264415897c4829b55ad2957ae6f0389c79bb"
+      "stock_receipt_sha256": "613e98b51432e2e8cef85f42f736c1bbc199ca6ecd479a9ce7b59c8654330ec2",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/45a91c236b82040c6a1cd4dda7eeafeddfc1dca6bcc83e4e8bc3ed69116d9893"
     },
     {
       "restock": 87,
@@ -963,8 +963,8 @@
       "total_ngn": 66000,
       "test_usdc": 44,
       "bill": 62,
-      "stock_receipt_sha256": "91a36ba174f45ece8c242e3f065b991cdcf90ac2a705056b14bb44599dd9c271",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/21d560b3826f61789f58614ae14257e2ae07ec07ba38e504b5f2943b744f07f1"
+      "stock_receipt_sha256": "eb1c9c0b6ea7a6ccc8f12011afb1e9e97cabaddc335939e6db4d4ff6c0ed58f5",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/0971069d115cce6b8e822517733a175b63c5d45f584ee56a35f8cf52e595290e"
     },
     {
       "restock": 88,
@@ -976,8 +976,8 @@
       "total_ngn": 83500,
       "test_usdc": 55.6666667,
       "bill": 63,
-      "stock_receipt_sha256": "80b329079712d116457723b2eaa374a5226ba5fbe21eece4fafba00c38cde8f1",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/e8b8544d56e676261d47d5fad4a62bb91e7a070d088417432086308a2a6f9f77"
+      "stock_receipt_sha256": "9aa4d76c1562bf731dc9df179969c2c9961315cad3f4db92ea28560368986784",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/059c83c6a2ede2b5b7790112ba6bb43edb5293523e22b562187f047efb64bdfa"
     },
     {
       "restock": 89,
@@ -989,8 +989,8 @@
       "total_ngn": 95700,
       "test_usdc": 63.8,
       "bill": 64,
-      "stock_receipt_sha256": "5b8f9eb99cfabd809b8ccebdce64637054294efa33d9bc5e92c6867471f9dbdb",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/15d350d809d9b1939a5c059784ec71d0f08ac404ebae4cd195999a2ae999e533"
+      "stock_receipt_sha256": "7de49f88e0ecd088bfedf8040476c339867af6447ee2ff0e20a6d21b49a1e411",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/7532bb87d4392a332e3e072a731e20c58166ed84caaf216d735994e769a65464"
     },
     {
       "restock": 90,
@@ -1002,8 +1002,8 @@
       "total_ngn": 387000,
       "test_usdc": 258,
       "bill": 65,
-      "stock_receipt_sha256": "457b06e199f5899f244cebe606b056de0e5abf729af848f5b1808feafecb8de5",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/b743026c935e60233a1cdf60acf7a6203dac0c8a3f60485762f5d2da3901ba5c"
+      "stock_receipt_sha256": "4d020420d0d3a2362a1ef4e28c146122c1e3f98a7d1093c875e614b9d407980d",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/f9cae8fb3ca4c4f5abbe7ea5228252ac2315e5ccfa2c01df3b49bd8a1b3998b5"
     },
     {
       "restock": 92,
@@ -1015,8 +1015,8 @@
       "total_ngn": 2500,
       "test_usdc": 1.6666667,
       "bill": 66,
-      "stock_receipt_sha256": "2812015ff6d834ffbf841f6f6a6fb9f92064f243afdfeeaaad71c9e95f502677",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/cc4a034453fde5408328ab72aca252ff897f11f7e6cd0ffdd2ef3a9b9e710b0c"
+      "stock_receipt_sha256": "3e42bb2a40bc0790a90830585419f9583a5feab8c10a8cf4414ffdb40782df28",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/acf45b844d390e3867d3e6b8831349885c5040bbf332242fcbe8a09d2cc68839"
     },
     {
       "restock": 93,
@@ -1028,8 +1028,8 @@
       "total_ngn": 9850,
       "test_usdc": 6.5666667,
       "bill": 67,
-      "stock_receipt_sha256": "503154cffb1ebc426e501a92fcc7a3a43f3835c897e519497eb6c85f31b29208",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/a294bd8331d152d4a995c40f381ed5cf405f1dd69992ebf8ffefbec84a4b4f48"
+      "stock_receipt_sha256": "6e5f7570028a3c4b18f6c5f06fa42f040b52828f7e1c0047c7210fc18540fa2d",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/f10ad7e4e2f38bd9658f2aa5dc26b809b64ed4b98013c8f147cf2b4212d91878"
     },
     {
       "restock": 94,
@@ -1041,8 +1041,8 @@
       "total_ngn": 263000,
       "test_usdc": 175.3333333,
       "bill": 68,
-      "stock_receipt_sha256": "155073d9354adbfd6ef4497b782c16f3e707b102e412bffda5dcc68073f3dcae",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/b517b132d36d170fe11225635f01860e4be8e90b7a9d782c10bf7c3189cced5e"
+      "stock_receipt_sha256": "96f52ddf6e00861b44b8958238341691ab6f1c09b6088745e76bae1bfdee8bbd",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/cd161c9de8f0d5fd4bfab33f1d780283acdbdb6910dab257754e8271f26b05cf"
     },
     {
       "restock": 95,
@@ -1054,8 +1054,8 @@
       "total_ngn": 9850,
       "test_usdc": 6.5666667,
       "bill": 69,
-      "stock_receipt_sha256": "987512fa4fbffdd2cc7bee224968914fe549cd3be277dd97d160334442a9772d",
-      "paid_tx": "https://stellar.expert/explorer/testnet/tx/24cb6204a083600744ccf157330d4ff1ea70a8585a0f46e311846c88b723d804"
+      "stock_receipt_sha256": "1b3ccfa8b47b9a747870324254ebd14cc53e06758074d570bcb2d12ff7df5ee5",
+      "paid_tx": "https://stellar.expert/explorer/testnet/tx/68ed1ce284900456fbaba0b8d73bf66169e8939eddb0840e9096bfd204dd6363"
     }
   ]
 }
