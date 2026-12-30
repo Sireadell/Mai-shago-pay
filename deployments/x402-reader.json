@@ -1,15 +1,15 @@
 {
   "network": "testnet",
-  "ran_at": "2026-12-23T22:04:10.013Z",
+  "ran_at": "2026-12-30T18:18:45.316Z",
   "shop_account": {
-    "id": "CCIKRHZ4YMR7DAIJ3AO3SGPDSA7SYDRPQYHCAIVDBMWBDOHIT5FZFCP5",
-    "link": "https://stellar.expert/explorer/testnet/contract/CCIKRHZ4YMR7DAIJ3AO3SGPDSA7SYDRPQYHCAIVDBMWBDOHIT5FZFCP5"
+    "id": "CAEHDBE6N4IUVOO5PGIE3LAWSLWABLN4SMP7ELOFJQ2Z3YYCG4JY4JOS",
+    "link": "https://stellar.expert/explorer/testnet/contract/CAEHDBE6N4IUVOO5PGIE3LAWSLWABLN4SMP7ELOFJQ2Z3YYCG4JY4JOS"
   },
-  "test_usdc": "CBYNRD2FPHNEU4B6ZTIQ4CXEVYIPGIVKP4TQIPOFDU2Z7GWCWBNSQHPV",
+  "test_usdc": "CBGW4DLZVKFZGECW2XHBR27ZBZ2TLOWJR244WEPVC7U74NNQ26PH7K6K",
   "reader": {
-    "address": "GDNBJWOYPJ6ZVATEZWBXVTGW6LYOLL3FBRETP3G5TUEKTNDMLE335QGD",
+    "address": "GDLSIEF3DKOGFKMXBSAUHNMUO6MDKBGXBTXCO5FEMUCZOQIFTBXNMUYJ",
     "price_usdc": 0.01,
-    "link": "https://stellar.expert/explorer/testnet/account/GDNBJWOYPJ6ZVATEZWBXVTGW6LYOLL3FBRETP3G5TUEKTNDMLE335QGD"
+    "link": "https://stellar.expert/explorer/testnet/account/GDLSIEF3DKOGFKMXBSAUHNMUO6MDKBGXBTXCO5FEMUCZOQIFTBXNMUYJ"
   },
   "rules": {
     "pay_suppliers": 1,
@@ -27,31 +27,31 @@
       "read": 1,
       "total_read": 20,
       "paid_usdc": 0.01,
-      "tx": "https://stellar.expert/explorer/testnet/tx/916818d7696a3b9fc143b12583bce2cf5db7aa6694853710ebe2e027fbcbe8cb"
+      "tx": "https://stellar.expert/explorer/testnet/tx/80c18d70bc61f6bb20b13dd8c2324f1e7c7ac798e2d253917e540c86ef8edc83"
     },
     {
       "read": 2,
       "total_read": 40,
       "paid_usdc": 0.01,
-      "tx": "https://stellar.expert/explorer/testnet/tx/0aa8cbaef5774f37d9c101754fea3eb315dea3076660bffb21d5c5aa58c670ce"
+      "tx": "https://stellar.expert/explorer/testnet/tx/09ef5164444bb29f7c85a261faa6e0fb254fdf02f943695bdb1484b6dbd2a9b9"
     },
     {
       "read": 3,
       "total_read": 60,
       "paid_usdc": 0.01,
-      "tx": "https://stellar.expert/explorer/testnet/tx/9d74c9006a64c302eddf083a28ae5642fd2df5a4009927644f87ca0d45cca7a8"
+      "tx": "https://stellar.expert/explorer/testnet/tx/6af4f29756fb7567c0a416e4792049ecc7e95e5501a7b1f3a6f8454604f73237"
     },
     {
       "read": 4,
       "total_read": 80,
       "paid_usdc": 0.01,
-      "tx": "https://stellar.expert/explorer/testnet/tx/ade7025113e89ce39d50d03b4cefa0fcfdab2cf7cfe4e6884db7212894131b6b"
+      "tx": "https://stellar.expert/explorer/testnet/tx/1dbfe1c797edd41a3697ab77fcc4803b73582d4a9d3b4294437354794ca3949e"
     },
     {
       "read": 5,
       "total_read": 100,
       "paid_usdc": 0.01,
-      "tx": "https://stellar.expert/explorer/testnet/tx/dbb5c081637f958ba7047031841fc6dca8215438abff44fe1be51dd8f5692727"
+      "tx": "https://stellar.expert/explorer/testnet/tx/fbb121f89f6de9442c9f1d28aca69e6402b624dc61fe02d62bf357dfe3fe53ee"
     }
   ],
   "tricks": [
@@ -74,27 +74,27 @@
   "steps": [
     {
       "what": "the owner gives the agent two budgets: rule 1 pays suppliers for what arrived, rule 2 pays only the bill reader, up to 0.05 USDC a day",
-      "tx": "https://stellar.expert/explorer/testnet/tx/a7af0446b845d2ea12fa266ac1620c9c5200140873f8468a7a52c7f11eee020d"
+      "tx": "https://stellar.expert/explorer/testnet/tx/a84f2b89c0c7acb892a02a5b5b20d5c9b1003d4af03922abf687234392aaf930"
     },
     {
       "what": "read 1: Mai Shago pays the reader 0.01 USDC with x402 from the shop account and gets the bill back (total 20)",
-      "tx": "https://stellar.expert/explorer/testnet/tx/916818d7696a3b9fc143b12583bce2cf5db7aa6694853710ebe2e027fbcbe8cb"
+      "tx": "https://stellar.expert/explorer/testnet/tx/80c18d70bc61f6bb20b13dd8c2324f1e7c7ac798e2d253917e540c86ef8edc83"
     },
     {
       "what": "read 2: Mai Shago pays the reader 0.01 USDC with x402 from the shop account and gets the bill back (total 40)",
-      "tx": "https://stellar.expert/explorer/testnet/tx/0aa8cbaef5774f37d9c101754fea3eb315dea3076660bffb21d5c5aa58c670ce"
+      "tx": "https://stellar.expert/explorer/testnet/tx/09ef5164444bb29f7c85a261faa6e0fb254fdf02f943695bdb1484b6dbd2a9b9"
     },
     {
       "what": "read 3: Mai Shago pays the reader 0.01 USDC with x402 from the shop account and gets the bill back (total 60)",
-      "tx": "https://stellar.expert/explorer/testnet/tx/9d74c9006a64c302eddf083a28ae5642fd2df5a4009927644f87ca0d45cca7a8"
+      "tx": "https://stellar.expert/explorer/testnet/tx/6af4f29756fb7567c0a416e4792049ecc7e95e5501a7b1f3a6f8454604f73237"
     },
     {
       "what": "read 4: Mai Shago pays the reader 0.01 USDC with x402 from the shop account and gets the bill back (total 80)",
-      "tx": "https://stellar.expert/explorer/testnet/tx/ade7025113e89ce39d50d03b4cefa0fcfdab2cf7cfe4e6884db7212894131b6b"
+      "tx": "https://stellar.expert/explorer/testnet/tx/1dbfe1c797edd41a3697ab77fcc4803b73582d4a9d3b4294437354794ca3949e"
     },
     {
       "what": "read 5: Mai Shago pays the reader 0.01 USDC with x402 from the shop account and gets the bill back (total 100)",
-      "tx": "https://stellar.expert/explorer/testnet/tx/dbb5c081637f958ba7047031841fc6dca8215438abff44fe1be51dd8f5692727"
+      "tx": "https://stellar.expert/explorer/testnet/tx/fbb121f89f6de9442c9f1d28aca69e6402b624dc61fe02d62bf357dfe3fe53ee"
     }
   ]
 }
