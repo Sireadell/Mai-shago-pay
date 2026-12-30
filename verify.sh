@@ -31,7 +31,7 @@ if [ -f "$REG" ] && stellar registry --help >/dev/null 2>&1; then
   for name in $(jq -r '.contracts | keys[]' "$DEP"); do
     reg=$(jq -r --arg n "$name" '.wasm[$n].registry_name // empty' "$REG")
     [ -n "$reg" ] || continue
-    ver=$(jq -r .version "$REG")
+    ver=$(jq -r --arg n "$name" '.wasm[$n].version // .version' "$REG")
     published=$(STELLAR_NETWORK=testnet stellar registry fetch-hash "$reg" --version "$ver" 2>/dev/null || echo none)
     live=$(sha256sum "$work/$name.deployed.wasm" | cut -d' ' -f1)
     if [ "$published" = "$live" ]; then

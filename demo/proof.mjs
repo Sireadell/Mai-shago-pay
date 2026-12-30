@@ -169,7 +169,7 @@ if (reg) {
   md.push('', '## 11. The code, by name, in the Stellar Registry', '',
     `Published ${reg.published_at.slice(0, 16).replace('T', ' ')} UTC at version ${reg.version} from commit \`${reg.commit}\`. New shops and the early-pay contract are deployed from this published code, and the daily \`Verify deployed code\` check compares every live contract with it.`,
     '', '| Contract | Registry name | Wasm hash | Live contract named |', '| --- | --- | --- | --- |',
-    ...Object.entries(reg.wasm).map(([n, w]) => `| \`${n.replace(/_/g, '-')}\` | \`${w.registry_name}@${reg.version}\` | \`${w.wasm_hash.slice(0, 12)}…\` | ${reg.contracts[n] ? c(reg.contracts[n].contract_id) : '(one per shop)'} |`));
+    ...Object.entries(reg.wasm).map(([n, w]) => `| \`${n.replace(/_/g, '-')}\` | \`${w.registry_name}@${w.version ?? reg.version}\` | \`${w.wasm_hash.slice(0, 12)}…\` | ${reg.contracts[n] ? c(reg.contracts[n].contract_id) : '(one per shop)'} |`));
 }
 const nt = load('naira-testnet.json');
 if (nt) {

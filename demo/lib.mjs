@@ -218,8 +218,8 @@ async function codeHash(source, name, wasmPath) {
   const local = crypto.createHash('sha256').update(wasm).digest('hex');
   const reg = registry?.wasm?.[name];
   if (reg && reg.wasm_hash === local) {
-    log(`  ${name}: deploying ${reg.registry_name}@${registry.version} from the Stellar Registry (${local.slice(0, 12)}…)`);
-    return { hash: Buffer.from(local, 'hex'), registry_name: reg.registry_name, version: registry.version };
+    log(`  ${name}: deploying ${reg.registry_name}@${reg.version ?? registry.version} from the Stellar Registry (${local.slice(0, 12)}…)`);
+    return { hash: Buffer.from(local, 'hex'), registry_name: reg.registry_name, version: reg.version ?? registry.version };
   }
   log(`  ${name}: no matching Stellar Registry entry, uploading the wasm`);
   return { hash: Buffer.from((await soroban(source, Operation.uploadContractWasm({ wasm }))).value) };
