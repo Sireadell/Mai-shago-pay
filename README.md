@@ -16,7 +16,7 @@ AI agents are starting to pay bills, and a fake or tampered invoice can trick on
 
 To check that the code on testnet is this code, run `./verify.sh` (Rust and Stellar CLI 30). `verify.sh` builds the commit that was deployed (`deployments/testnet.json`), fetches each contract's wasm from testnet and compares hashes. `rust-toolchain.toml` pins Rust 1.100.1, the compiler the deploy used, so the bytes match. The `Verify deployed code` GitHub Action runs it every day; its last run matched all 5. To make your own fresh run on testnet instead, use `./run-demo.sh` (below).
 
-**A real shop's bills, replayed:** a provision store in Bauchi, Nigeria, recorded 65 restocks from 7 suppliers in its stock app between 29 May and 15 Oct 2026, ₦4.95M in all, every one paid on trust. We replayed all 65 on Stellar testnet with 12 fake bills mixed in: **65 of 65 real bills paid, 12 of 12 fake bills refused, 0 to the attacker** ([section 8 of the proof](PROOF.md)). Supplier names are removed.
+**A real shop's bills, replayed:** my own provision store in Bauchi, Nigeria, recorded 65 restocks from 7 suppliers in its stock app between 29 May and 15 Oct 2026, ₦4.95M in all, every one paid on trust. We replayed all 65 on Stellar testnet with 12 fake bills mixed in: **65 of 65 real bills paid, 12 of 12 fake bills refused, 0 to the attacker** ([section 8 of the proof](PROOF.md)). Supplier names are removed.
 
 **Paid early, from Blend:** once the shop's stock app has counted a delivery in, the supplier can sell that bill and be paid at once, 2% off, with USDC an early-pay contract borrows from a [Blend](https://www.blend.capital/) lending pool. The shop's own rules then pay that bill to the lender, never to the supplier, and the lender repays Blend. On testnet, against Blend's own test pool: 3 real restocks paid early, Blend repaid in full, 4 of 4 tricks refused ([section 9 of the proof](PROOF.md)).
 
@@ -124,7 +124,7 @@ To run it, with your own key: `cd demo && npm ci && GEMINI_API_KEY=... node real
 
 **Innovation (new for Stellar, or a real twist?)** Spending caps and approved-supplier lists stop an agent from overspending or paying a stranger. They don't stop it paying an approved supplier for stock that never came. Mai Shago Pay moves the accountant's three-way match into the smart account's own authorization, so the network refuses any payment above what was ordered, billed and counted in. The same check makes each counted-in bill something a lender can fund: early pay from Blend is paid only against bills the stock app confirmed, and the shop's rules then pay the lender, never the supplier.
 
-**Market fit (who is it for, and would they use it?)** Small shops that buy stock on credit: 31.6% of Nigerian firms pay for stock with supplier or customer credit. The shop in the replay is a real provision store in Bauchi, and its 65 restocks from 7 suppliers ran through the full flow. Naira bills are priced at Reflector's rate, and suppliers can be paid early instead of waiting on credit. Not yet: other shops or the suppliers themselves using it.
+**Market fit (who is it for, and would they use it?)** Small shops that buy stock on credit: 31.6% of Nigerian firms pay for stock with supplier or customer credit. The shop in the replay is a real provision store in Bauchi, and its 65 restocks from 7 suppliers ran through the full flow. Naira bills are priced at Reflector's rate, and suppliers can be paid early instead of waiting on credit.
 
 **Code quality (would another developer trust it and build on it?)** Nine small contracts, each with its own tests (97 in all, 3 of them property tests against a plain model), CI on every push and thousands of random runs nightly. Eight of them are published by name in the Stellar Registry (all but the testnet price feed), and new shops are deployed from that published code. The [threat model](THREAT_MODEL.md) says what is and isn't covered.
 
@@ -132,9 +132,9 @@ To run it, with your own key: `cd demo && npm ci && GEMINI_API_KEY=... node real
 
 Everything in this repo was written during the hackathon, from 14 Dec 2026. Mai Shago, the shopkeeper agent that will propose payments, is earlier work in its own repo, [Sireadell/mai-shago](https://github.com/Sireadell/mai-shago) (created 11 Dec 2026). It holds the agent itself, reading supplier price lists sent on WhatsApp, the shop's credit book and the voice replies. None of that code is copied here, and the demo above doesn't need it.
 
-## Not done yet
+## Demo video
 
-The demo video.
+https://youtu.be/8F5d4-gGiQc (2 minutes)
 
 ## Run the demo yourself
 
@@ -142,7 +142,7 @@ The demo video.
 ./run-demo.sh
 ```
 
-Needs only Node 20 or newer: no Rust, no wallet, no XLM of your own. It makes fresh throwaway testnet keys, sets up two shops against the live contracts, runs every step and attack, and writes `PROOF.md`. The `Stranger run` GitHub Action checks this works on a clean machine.
+It takes about 10 minutes and needs only Node 20 or newer: no Rust, no wallet, no XLM of your own. It makes fresh throwaway testnet keys, sets up two shops against the live contracts, runs every step and attack, and writes `PROOF.md`. The `Stranger run` GitHub Action checks this works on a clean machine.
 
 ## How to build and test the contracts
 
